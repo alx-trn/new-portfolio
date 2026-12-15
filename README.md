@@ -25,11 +25,12 @@ compétences, médiathèque d’images, parcours, messages reçus, profil et CV.
 
 **Avec phpMyAdmin existant (XAMPP, WAMP, MAMP…)**
 
-1. Ouvrir phpMyAdmin, onglet **Importer**.
-2. Importer `database/schema.sql` (crée la base `portfolio` et ses tables).
-3. Importer `database/seed.sql` (contenu de démonstration, facultatif).
-4. Créer un utilisateur MySQL ayant accès à la base `portfolio`
-   (ou utiliser `root` en local).
+1. Ouvrir phpMyAdmin et créer une base (par exemple `portfolio`), en
+   interclassement `utf8mb4_unicode_ci`.
+2. Cliquer sur cette base dans la colonne de gauche, puis onglet **Importer**.
+3. Importer `database/schema.sql` (crée les tables dans la base sélectionnée).
+4. Importer `database/seed.sql` (contenu de démonstration, facultatif).
+5. Reporter le nom de la base dans `DB_NAME` du fichier `server/.env`.
 
 **Avec Docker** : `docker compose up -d` démarre MySQL et phpMyAdmin
 (http://localhost:8080, utilisateur `portfolio` / mot de passe `portfolio`).
@@ -41,7 +42,7 @@ Le schéma et les données de démonstration sont importés automatiquement.
 cp server/.env.example server/.env
 ```
 
-Adapter `DB_USER`, `DB_PASSWORD`… et définir `JWT_SECRET` (longue chaîne aléatoire).
+Adapter `DB_NAME` (nom exact de la base), `DB_USER`, `DB_PASSWORD`… et définir `JWT_SECRET` (longue chaîne aléatoire).
 
 ### 3. Dépendances et compte administrateur
 
