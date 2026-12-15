@@ -1,40 +1,98 @@
 # Portfolio
 
-## Architecture
+Portfolio full-stack avec un site public et un espace d’administration.
 
-- `client/` : interface React, servie en développement par Vite.
-- `server/` : API Node.js/Express, avec ses routes dans `server/src/routes/`.
-- `assets/` : ressources statiques du portfolio.
+| Partie | Technologies |
+| --- | --- |
+| Interface (`client/`) | React 19, React Router, Vite, **SASS** |
+| API (`server/`) | **Node.js**, Express 5, mysql2, JWT en cookie httpOnly, multer |
+| Base de données (`database/`) | **MySQL / MariaDB**, gérée avec **phpMyAdmin** |
 
+## Fonctionnalités
 
-## Démarrage en développement
+**Site public** : accueil (présentation, projets mis en avant, compétences,
+parcours), liste des projets filtrable par catégorie, page détail avec galerie
+et visionneuse, CV en PDF (affichage et téléchargement), formulaire de contact,
+thème clair/sombre, mise en page responsive.
 
-Installer les dépendances une première fois :
+**Administration** (`/admin`) : tableau de bord, gestion des projets (labels,
+couverture, galerie, brouillon/publié, mise en avant), catégories, labels,
+compétences, médiathèque d’images, parcours, messages reçus, profil et CV.
 
-```powershell
-cd client
-npm install
-cd ..\server
-npm install
+## Installation
+
+### 1. Base de données
+
+**Avec phpMyAdmin existant (XAMPP, WAMP, MAMP…)**
+
+1. Ouvrir phpMyAdmin, onglet **Importer**.
+2. Importer `database/schema.sql` (crée la base `portfolio` et ses tables).
+3. Importer `database/seed.sql` (contenu de démonstration, facultatif).
+4. Créer un utilisateur MySQL ayant accès à la base `portfolio`
+   (ou utiliser `root` en local).
+
+**Avec Docker** : `docker compose up -d` démarre MySQL et phpMyAdmin
+(http://localhost:8080, utilisateur `portfolio` / mot de passe `portfolio`).
+Le schéma et les données de démonstration sont importés automatiquement.
+
+### 2. Configuration de l’API
+
+```bash
+cp server/.env.example server/.env
 ```
 
-Lancer ensuite le serveur API et l’interface dans deux terminaux distincts :
+Adapter `DB_USER`, `DB_PASSWORD`… et définir `JWT_SECRET` (longue chaîne aléatoire).
 
-```powershell
-cd server
+### 3. Dépendances et compte administrateur
+
+```bash
+npm install
+npm run install:all
+npm run create-admin --prefix server
+```
+
+Le script demande l’e-mail et le mot de passe (12 caractères minimum) du compte
+administrateur. Il peut être relancé pour changer le mot de passe.
+
+### 4. Lancement en développement
+
+```bash
 npm run dev
 ```
 
-```powershell
-cd client
-npm run dev
+- Site : http://localhost:5173 — administration : http://localhost:5173/admin
+- API : http://localhost:3001 (Vite redirige `/api` et `/uploads` vers elle)
+
+## Production
+
+```bash
+npm run build
+NODE_ENV=production npm start
 ```
 
-Vite sert l’interface sur `http://localhost:5173` et transmet les requêtes `/api`
-au serveur sur `http://localhost:3001`. La route `GET /api/health` vérifie leur
-communication.
+Le serveur Node sert alors l’API **et** l’application React compilée sur le
+même port. Les fichiers envoyés (images, CV) sont stockés dans `server/uploads/`
+(à sauvegarder avec la base de données).
 
-## Routes API à prévoir
+## Organisation
 
-Les routes prévues sont documentées dans [`API_ROUTES.md`](./API_ROUTES.md).
-Pour l'instant, seule la route de santé `GET /api/health` est implémentée.
+```
+client/src/
+  api/            appels à l’API
+  components/     éléments communs (en-tête, cartes, visionneuse…)
+  pages/          pages publiques
+  admin/          écrans d’administration
+  styles/         SASS : abstracts (variables, mixins), base, layout,
+                  components, pages, admin — point d’entrée main.scss
+server/src/
+  routes/         routes publiques, authentification, admin
+  services/       requêtes SQL réutilisées
+  middleware/     session, envoi de fichiers, erreurs
+database/         schema.sql, seed.sql
+```
+
+La liste des routes de l’API est dans [`ROUTES.md`](./ROUTES.md).
+
+Le dossier `assets/` contient les styles et scripts de l’ancien site ; il n’est
+plus utilisé par la nouvelle application et peut être supprimé une fois la
+migration validée.

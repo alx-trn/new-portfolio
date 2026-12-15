@@ -1,0 +1,49 @@
+@use '../abstracts' as *;
+
+body {
+  font-family: $font-body;
+  font-size: 1rem;
+  color: var(--text);
+  background: var(--bg);
+  transition: background-color $duration $ease-out, color $duration $ease-out;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: $font-display;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--accent);
+  color: #fff;
+}
+
+.eyebrow {
+  @include eyebrow;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.visually-hidden {
+  @include visually-hidden;
+}
+
+.prose {
+  display: grid;
+  gap: 1em;
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  max-width: 68ch;
+}

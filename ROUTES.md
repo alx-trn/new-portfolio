@@ -1,43 +1,41 @@
-# Les routes
+# Routes de l’API
 
-React utilisera ces adresses pour demander ou envoyer des informations à
-l'API. Elles commenceront toutes par `/api`.
+Toutes les routes commencent par `/api`. Les réponses sont en JSON ; en cas
+d’erreur : `{ "error": "message", "details": { "champ": "message" } }`.
 
-Pour l'instant, seule la route suivante fonctionne :
+## Public
 
-- `GET /api/health` : vérifier que l'API répond.
+| Méthode | Route | Rôle |
+| --- | --- | --- |
+| GET | `/health` | État de l’API et de la base |
+| GET | `/portfolio` | Profil, compétences, parcours, catégories, projets mis en avant |
+| GET | `/projects` | Projets publiés et catégories |
+| GET | `/projects/:id` | Un projet (labels, galerie) + projets précédent/suivant |
+| GET | `/cv` | CV en PDF (`?download=1` pour le télécharger) |
+| POST | `/contact` | Envoyer un message (`name`, `email`, `subject`, `message`) — 5 envois / 15 min |
 
-Les autres routes seront ajoutées au fur et à mesure.
+## Authentification
 
-## Portfolio
+| Méthode | Route | Rôle |
+| --- | --- | --- |
+| POST | `/auth/login` | Connexion (`email`, `password`) — pose un cookie httpOnly, 10 essais / 15 min |
+| POST | `/auth/logout` | Déconnexion |
+| GET | `/auth/me` | `{ user }` ou `{ user: null }` |
 
-- `GET /api/portfolio` : récupérer les informations de la page d'accueil.
-- `GET /api/projects` : afficher la liste des projets.
-- `GET /api/projects/:id` : afficher un projet. `:id` sera remplacé par son numéro.
-- `GET /api/cv` : télécharger le CV.
-- `POST /api/contact` : envoyer un message depuis le formulaire de contact.
+## Administration (connexion requise)
 
-## Administration
-
-- `POST /api/auth/login` : se connecter.
-- `POST /api/auth/logout` : se déconnecter.
-- `GET /api/auth/me` : vérifier si l'administrateur est connecté.
-- `GET /api/admin/dashboard` : afficher les informations du tableau de bord.
-
-Pour les projets, catégories, compétences et labels, l'administration aura
-besoin de routes pour afficher, créer, modifier et supprimer les éléments :
-
-- `GET /api/admin/projects` et `POST /api/admin/projects`
-- `PUT /api/admin/projects/:id` et `DELETE /api/admin/projects/:id`
-- Les mêmes routes avec `categories`, `skills` ou `labels` à la place de `projects`.
-
-Pour les images :
-
-- `GET /api/admin/images` : afficher les images.
-- `POST /api/admin/images` : ajouter une image.
-- `DELETE /api/admin/images/:id` : supprimer une image.
-
-Pour les informations du portfolio :
-
-- `GET /api/admin/profile` et `PUT /api/admin/profile` : consulter et modifier le profil.
-- `GET /api/admin/activities` et `PUT /api/admin/activities` : consulter et modifier les activités.
+| Méthode | Route | Rôle |
+| --- | --- | --- |
+| GET | `/admin/dashboard` | Compteurs et derniers messages |
+| GET, POST | `/admin/projects` | Lister (brouillons compris) / créer |
+| GET, PUT, DELETE | `/admin/projects/:id` | Lire / modifier / supprimer (`labelIds` : liste d’identifiants) |
+| GET, POST | `/admin/categories`, `/admin/skills`, `/admin/labels` | Lister / créer |
+| PUT, DELETE | `/admin/categories/:id`, `/admin/skills/:id`, `/admin/labels/:id` | Modifier / supprimer |
+| GET | `/admin/images` | Médiathèque |
+| POST | `/admin/images` | Envoyer une image (multipart : `image`, `alt`, `projectId`) — 5 Mo max |
+| PUT, DELETE | `/admin/images/:id` | Modifier (`alt`, `projectId`, `position`) / supprimer |
+| GET, PUT | `/admin/profile` | Consulter / modifier le profil |
+| POST, DELETE | `/admin/profile/cv` | Envoyer (multipart : `cv`, PDF 10 Mo max) / retirer le CV |
+| GET, PUT | `/admin/activities` | Consulter / remplacer le parcours (`{ activities: [...] }`) |
+| GET | `/admin/messages` | Messages reçus |
+| PUT, DELETE | `/admin/messages/:id` | Marquer lu/non lu (`isRead`) / supprimer |

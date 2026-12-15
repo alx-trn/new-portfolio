@@ -1,61 +1,60 @@
-import { useEffect, useState } from 'react'
-import './App.css'
+import { BrowserRouter, Outlet, Route, Routes } from 'react-router'
+import AdminActivities from './admin/AdminActivities.jsx'
+import AdminImages from './admin/AdminImages.jsx'
+import AdminLayout from './admin/AdminLayout.jsx'
+import AdminMessages from './admin/AdminMessages.jsx'
+import AdminProfile from './admin/AdminProfile.jsx'
+import AdminProjects from './admin/AdminProjects.jsx'
+import Dashboard from './admin/Dashboard.jsx'
+import Login from './admin/Login.jsx'
+import ProjectForm from './admin/ProjectForm.jsx'
+import { AdminCategories, AdminLabels, AdminSkills } from './admin/resources.jsx'
+import PublicLayout from './components/PublicLayout.jsx'
+import { AuthProvider } from './context/AuthContext.jsx'
+import Contact from './pages/Contact.jsx'
+import Cv from './pages/Cv.jsx'
+import Home from './pages/Home.jsx'
+import NotFound from './pages/NotFound.jsx'
+import ProjectDetail from './pages/ProjectDetail.jsx'
+import Projects from './pages/Projects.jsx'
 
-function App() {
-  const [apiStatus, setApiStatus] = useState({
-    state: 'loading',
-    message: 'Vérification de la connexion...',
-  })
-
-  useEffect(() => {
-    const controller = new AbortController()
-
-    fetch('/api/health', { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`Erreur HTTP ${response.status}`)
-        }
-
-        return response.json()
-      })
-      .then((data) => {
-        setApiStatus({
-          state: 'success',
-          message: `API Node.js : ${data.status}`,
-        })
-      })
-      .catch((error) => {
-        if (error.name !== 'AbortError') {
-          setApiStatus({
-            state: 'error',
-            message: `API Node.js indisponible : ${error.message}`,
-          })
-        }
-      })
-
-    return () => controller.abort()
-  }, [])
-
+export default function App() {
   return (
-    <main className="page">
-      <p className="eyebrow">Portfolio · migration progressive</p>
-      <h1>Nouvelle architecture</h1>
-      <p className="intro">
-        React prépare l’interface, Node.js fournit l’API, et les fonctionnalités
-        de l’ancien site seront migrées progressivement.
-      </p>
+    <BrowserRouter>
+      <Routes>
+          <Route element={<PublicLayout />}>
+            <Route index element={<Home />} />
+            <Route path="projets" element={<Projects />} />
+            <Route path="projets/:id" element={<ProjectDetail />} />
+            <Route path="cv" element={<Cv />} />
+            <Route path="contact" element={<Contact />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
 
-      <section className={`status status--${apiStatus.state}`} aria-live="polite">
-        <span className="status__indicator" />
-        <p>{apiStatus.message}</p>
-      </section>
-
-      <p className="note">
-        Prochaine étape : migrer une fonctionnalité à la fois, sans supprimer
-        l’application PHP avant d’avoir vérifié son remplacement.
-      </p>
-    </main>
+          {/* La session n'est vérifiée que dans l'espace d'administration. */}
+          <Route
+            element={
+              <AuthProvider>
+                <Outlet />
+              </AuthProvider>
+            }
+          >
+            <Route path="admin/connexion" element={<Login />} />
+            <Route path="admin" element={<AdminLayout />}>
+            <Route index element={<Dashboard />} />
+            <Route path="projets" element={<AdminProjects />} />
+            <Route path="projets/nouveau" element={<ProjectForm />} />
+            <Route path="projets/:id" element={<ProjectForm key="edit" />} />
+            <Route path="categories" element={<AdminCategories />} />
+            <Route path="labels" element={<AdminLabels />} />
+            <Route path="competences" element={<AdminSkills />} />
+            <Route path="images" element={<AdminImages />} />
+            <Route path="activites" element={<AdminActivities />} />
+            <Route path="messages" element={<AdminMessages />} />
+            <Route path="profil" element={<AdminProfile />} />
+            </Route>
+          </Route>
+        </Routes>
+    </BrowserRouter>
   )
 }
-
-export default App

@@ -1,0 +1,32 @@
+@use '../abstracts' as *;
+
+.site-footer {
+  border-top: 1px solid var(--border);
+  padding-block: 32px;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+
+  &__inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  &__links {
+    display: flex;
+    gap: 20px;
+    list-style: none;
+    padding: 0;
+
+    a {
+      text-decoration: none;
+      @include transition(color);
+
+      &:hover {
+        color: var(--accent);
+      }
+    }
+  }
+}
