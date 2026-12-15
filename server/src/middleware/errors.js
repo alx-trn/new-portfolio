@@ -33,6 +33,14 @@ export function errorHandler(error, request, response, next) {
     return
   }
 
+  if (error?.code === 'ER_NO_SUCH_TABLE' || error?.code === 'ER_BAD_FIELD_ERROR') {
+    console.error(`Base de données incomplète (${error.sqlMessage}) : importez database/schema.sql.`)
+    response.status(503).json({
+      error: 'Base de données incomplète : importez database/schema.sql dans phpMyAdmin.',
+    })
+    return
+  }
+
   if (error?.code === 'ECONNREFUSED' || error?.code === 'ER_ACCESS_DENIED_ERROR' || error?.code === 'ER_BAD_DB_ERROR') {
     console.error('Base de données inaccessible :', error.code)
     response.status(503).json({ error: 'Base de données indisponible.' })
