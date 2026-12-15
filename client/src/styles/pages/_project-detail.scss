@@ -1,0 +1,116 @@
+@use '../abstracts' as *;
+
+.project-detail {
+  padding-bottom: 96px;
+
+  &__back {
+    display: inline-flex;
+    margin-top: 32px;
+  }
+
+  &__header {
+    display: grid;
+    gap: 20px;
+    padding-block: 40px 40px;
+
+    h1 {
+      font-size: clamp(2.25rem, 6vw, 4.5rem);
+    }
+  }
+
+  &__lead {
+    font-size: 1.2rem;
+    color: var(--text-muted);
+    max-width: 60ch;
+  }
+
+  &__cover {
+    border-radius: $radius-lg;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin-bottom: 56px;
+
+    img {
+      width: 100%;
+      max-height: 620px;
+      object-fit: cover;
+    }
+  }
+
+  &__layout {
+    display: grid;
+    gap: 48px;
+
+    @include up(lg) {
+      grid-template-columns: 1fr 300px;
+      gap: 80px;
+    }
+  }
+
+  &__aside {
+    display: grid;
+    gap: 24px;
+    align-content: start;
+
+    dl {
+      display: grid;
+      gap: 18px;
+    }
+
+    dt {
+      @include eyebrow;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+  }
+
+  &__links {
+    display: grid;
+    gap: 10px;
+  }
+
+  &__section-title {
+    font-size: 1.5rem;
+    margin: 56px 0 24px;
+  }
+
+  &__pager {
+    display: grid;
+    gap: 16px;
+    margin-top: 80px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+
+    @include up(md) {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    a {
+      display: grid;
+      gap: 4px;
+      padding: 20px;
+      text-decoration: none;
+      @include card;
+      @include transition(border-color);
+      @include focus-ring;
+
+      &:hover {
+        border-color: var(--accent);
+      }
+
+      span {
+        @include eyebrow;
+        color: var(--text-muted);
+      }
+
+      strong {
+        font-family: $font-display;
+        font-size: 1.2rem;
+      }
+
+      &:last-child {
+        text-align: right;
+      }
+    }
+  }
+}

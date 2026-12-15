@@ -1,0 +1,88 @@
+@use '../abstracts' as *;
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 10px 22px;
+  border-radius: $radius-pill;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  @include transition(background-color, border-color, color, transform, box-shadow);
+  @include focus-ring;
+
+  &:hover {
+    border-color: var(--text-muted);
+    transform: translateY(-2px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  &--primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+
+    &:hover {
+      border-color: var(--accent);
+      box-shadow: 0 10px 30px color-mix(in srgb, var(--accent) 40%, transparent);
+    }
+  }
+
+  &--ghost {
+    background: transparent;
+  }
+
+  &--danger {
+    color: var(--danger);
+
+    &:hover {
+      border-color: var(--danger);
+    }
+  }
+
+  &--small {
+    min-height: 34px;
+    padding: 6px 14px;
+    font-size: 0.88rem;
+  }
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+  @include focus-ring;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    @include transition(transform);
+  }
+
+  &:hover svg {
+    transform: translateX(4px);
+  }
+}

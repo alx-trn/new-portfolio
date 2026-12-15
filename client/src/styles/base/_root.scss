@@ -1,0 +1,36 @@
+@use '../abstracts' as *;
+
+:root {
+  color-scheme: dark;
+  --bg: #{$color-bg};
+  --surface: #{$color-surface};
+  --surface-2: #{$color-surface-2};
+  --text: #{$color-text};
+  --text-muted: #{$color-text-muted};
+  --border: #{$color-border};
+  --accent: #{$color-accent};
+  --accent-2: #{$color-accent-2};
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --success: #{$color-success};
+  --warning: #{$color-warning};
+  --danger: #{$color-danger};
+  --shadow: 0 18px 50px rgb(0 0 0 / 35%);
+  --gutter: 20px;
+
+  @include up(md) {
+    --gutter: 32px;
+  }
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #{$light-bg};
+  --surface: #{$light-surface};
+  --surface-2: #{$light-surface-2};
+  --text: #{$light-text};
+  --text-muted: #{$light-text-muted};
+  --border: #{$light-border};
+  --accent: #{$light-accent};
+  --accent-2: #0f9f7a;
+  --shadow: 0 18px 50px rgb(20 20 40 / 10%);
+}

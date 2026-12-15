@@ -1,0 +1,69 @@
+@use '../abstracts' as *;
+
+.contact {
+  display: grid;
+  gap: 40px;
+  padding-bottom: 96px;
+
+  @include up(lg) {
+    grid-template-columns: 340px 1fr;
+    gap: 64px;
+  }
+
+  &__aside {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+  }
+
+  &__method {
+    display: grid;
+    gap: 4px;
+    padding: 20px;
+    @include card;
+    text-decoration: none;
+    @include transition(border-color);
+
+    &[href]:hover {
+      border-color: var(--accent);
+    }
+
+    span {
+      @include eyebrow;
+      color: var(--text-muted);
+    }
+
+    strong {
+      font-weight: 600;
+      word-break: break-word;
+    }
+  }
+
+  &__panel {
+    @include card;
+    padding: clamp(24px, 4vw, 40px);
+  }
+}
+
+.not-found {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  padding-block: 120px;
+  text-align: center;
+
+  &__code {
+    font-family: $font-display;
+    font-size: clamp(6rem, 20vw, 12rem);
+    font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(100deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  p {
+    color: var(--text-muted);
+  }
+}
