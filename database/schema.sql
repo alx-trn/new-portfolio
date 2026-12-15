@@ -1,13 +1,11 @@
 -- =====================================================================
 --  Portfolio — schéma de la base de données (MySQL 8 / MariaDB 10.6+)
---  À importer dans phpMyAdmin : onglet « Importer » > choisir ce fichier.
+--
+--  Dans phpMyAdmin : cliquez d'abord sur VOTRE base dans la colonne de
+--  gauche (ex. « new-portfolio »), puis onglet « Importer » > ce fichier.
+--  Les tables sont créées dans la base sélectionnée.
+--  Le nom de la base doit être le même que DB_NAME dans server/.env.
 -- =====================================================================
-
-CREATE DATABASE IF NOT EXISTS portfolio
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-
-USE portfolio;
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;

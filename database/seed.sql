@@ -1,9 +1,9 @@
 -- =====================================================================
---  Données de démonstration — à importer APRÈS schema.sql.
+--  Données de démonstration — à importer APRÈS schema.sql,
+--  dans la même base (sélectionnée dans phpMyAdmin).
 --  Le compte administrateur se crée avec : cd server && npm run create-admin
 -- =====================================================================
 
-USE portfolio;
 SET NAMES utf8mb4;
 
 INSERT INTO profile (id, full_name, job_title, tagline, about, email, location, github_url, linkedin_url)
