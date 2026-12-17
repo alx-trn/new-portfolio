@@ -73,7 +73,7 @@
 
   @include hover {
     path {
-      fill: var(--accent-2);
+      fill: var(--text-muted);
     }
 
     path:nth-child(2) {

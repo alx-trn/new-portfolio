@@ -1,70 +1,79 @@
 @use '../abstracts' as *;
 
-// Accueil — grand nom en minuscules, sans visuel ---------------------------
+// Accueil — nom à droite sur deux lignes, présentation à gauche -----------
 .hero {
-  padding-top: clamp(48px, 9vw, 120px);
-  padding-bottom: clamp(16px, 3vw, 32px);
+  display: grid;
+  gap: 40px;
+  padding-top: clamp(40px, 8vw, 104px);
+  padding-bottom: clamp(24px, 4vw, 48px);
 
-  &__name {
-    @include display(clamp(2.8rem, 6vw, 4.6rem));
-    line-height: 0.95;
-    letter-spacing: -0.045em;
-    padding-bottom: clamp(24px, 4vw, 40px);
-    margin-bottom: clamp(24px, 4vw, 40px);
-    border-bottom: 1px solid var(--border);
-    animation: rise 0.9s $ease-out both;
+  @include up(lg) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 64px;
+    min-height: min(560px, 70vh);
   }
 
-  &__bottom {
+  &__name {
+    @include display(clamp(2.8rem, 6vw, 5rem));
     display: grid;
-    gap: 28px;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
 
     @include up(lg) {
-      grid-template-columns: 1fr 1fr;
-      gap: 40px;
-      align-items: end;
+      grid-column: 2;
+      grid-row: 1;
+      text-align: right;
+      align-self: start;
+    }
+
+    span {
+      display: block;
+      animation: rise 0.9s $ease-out both;
+      animation-delay: calc(var(--i) * 90ms);
+    }
+  }
+
+  &__intro {
+    display: grid;
+    gap: 20px;
+    max-width: 460px;
+
+    @include up(lg) {
+      grid-column: 1;
+      grid-row: 1;
     }
   }
 
   &__role {
-    font-family: $font-serif;
-    font-style: italic;
-    color: var(--accent);
-    font-size: clamp(1.7rem, 3.4vw, 2.8rem);
-    line-height: 1;
-    letter-spacing: -0.02em;
     display: flex;
     align-items: center;
-    gap: 18px;
+    gap: 14px;
+    font-family: $font-serif;
+    font-style: italic;
+    font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+    line-height: 1;
+    letter-spacing: -0.01em;
   }
 
   &__avatar {
-    width: 0.95em;
-    height: 0.95em;
+    width: 1.1em;
+    height: 1.1em;
     border-radius: 50%;
     object-fit: cover;
     flex-shrink: 0;
   }
 
-  &__intro {
-    display: grid;
-    gap: 28px;
-    max-width: 520px;
-
-    @include up(lg) {
-      justify-self: end;
-    }
-
-    p {
-      font-size: clamp(1.05rem, 1.6vw, 1.25rem);
-      color: var(--text-muted);
-    }
+  &__tagline {
+    font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+    color: var(--text-muted);
   }
 
   &__actions {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
+    margin-top: 8px;
   }
 }
 
@@ -169,7 +178,6 @@
 
   &__level {
     @include label;
-    color: var(--accent);
   }
 }
 
@@ -185,7 +193,6 @@
     em {
       font-weight: 400;
       letter-spacing: -0.03em;
-      color: var(--accent-2);
     }
 
     a {

@@ -18,18 +18,33 @@
 }
 
 .section {
-  padding-block: clamp(72px, 11vw, 160px) 0;
+  padding-block: clamp(64px, 9vw, 128px) 0;
+
+  @include up(lg) {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 0 48px;
+    align-items: start;
+  }
 }
 
-// En-tête de section : (01) — libellé ………… action
+// En-tête de section : numéro + libellé (+ lien facultatif)
 .section-head {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 16px;
+  gap: 8px 16px;
   padding-top: 14px;
   border-top: 1px solid var(--border-strong);
-  margin-bottom: clamp(32px, 5vw, 64px);
+  margin-bottom: clamp(28px, 4vw, 48px);
+
+  @include up(lg) {
+    position: sticky;
+    top: calc(#{$header-height} + 24px);
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 0;
+  }
 
   &__index,
   &__label {
@@ -39,6 +54,15 @@
 
   &__label {
     color: var(--text-muted);
+  }
+
+  > :last-child:not(.section-head__label) {
+    margin-left: auto;
+
+    @include up(lg) {
+      margin-left: 0;
+      margin-top: 8px;
+    }
   }
 }
 
