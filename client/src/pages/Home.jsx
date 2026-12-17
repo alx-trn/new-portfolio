@@ -5,6 +5,7 @@ import ProjectRow from '../components/ProjectRow.jsx'
 import SectionHead from '../components/SectionHead.jsx'
 import { ErrorState, Loading } from '../components/States.jsx'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
+import { useFitText } from '../hooks/useFitText.js'
 import { useReveal } from '../hooks/useReveal.js'
 
 const YEAR = new Date().getFullYear()
@@ -22,6 +23,7 @@ export default function Home() {
   const { data, error, loading, reload } = useOutletContext()
   const revealRef = useReveal(data)
   const name = data?.profile.fullName?.toLowerCase() || 'portfolio'
+  const nameRef = useFitText(data ? name : null)
   useDocumentTitle(data ? `${name}${data.profile.jobTitle ? ` — ${data.profile.jobTitle.toLowerCase()}` : ''}` : '')
 
   if (loading && !data) return <Loading />
@@ -32,23 +34,26 @@ export default function Home() {
 
   return (
     <div ref={revealRef}>
-      <section className="hero container" aria-labelledby="hero-name">
-        <div className="hero__meta">
+      <section className="hero" aria-labelledby="hero-name">
+        <div className="hero__meta container">
           <span className="dot">Disponible</span>
           {profile.location && <span>Basé en {profile.location}</span>}
           <span>Portfolio — {YEAR}</span>
         </div>
 
-        <h1 className="hero__name" id="hero-name" aria-label={name}>
-          {name.split(' ').map((word, index, words) => (
-            <span key={index} style={{ '--i': index }} aria-hidden="true">
-              {word}
-              {index < words.length - 1 ? '\u00a0' : ''}
-            </span>
-          ))}
-        </h1>
+        {/* Le nom occupe toute la largeur de l'écran (taille calculée par useFitText). */}
+        <div className="hero__name-wrap">
+          <h1 className="hero__name" id="hero-name" aria-label={name} ref={nameRef}>
+            {name.split(' ').map((word, index, words) => (
+              <span key={index} style={{ '--i': index }} aria-hidden="true">
+                {word}
+                {index < words.length - 1 ? '\u00a0' : ''}
+              </span>
+            ))}
+          </h1>
+        </div>
 
-        <div className="hero__bottom">
+        <div className="hero__bottom container">
           {profile.jobTitle && (
             <p className="hero__role">
               {profile.avatarUrl && <img className="hero__avatar" src={profile.avatarUrl} alt="" />}

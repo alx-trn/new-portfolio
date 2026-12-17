@@ -3,6 +3,7 @@ import { Router } from 'express'
 import { rateLimit } from 'express-rate-limit'
 import { query } from '../db.js'
 import { uploadPath } from '../middleware/upload.js'
+import { sendContactEmail } from '../services/mailer.js'
 import { getProfile, listActivities, listCategories, listSkills } from '../services/profile.js'
 import { getProject, getSiblings, listProjects } from '../services/projects.js'
 import { notFound, parseId } from '../utils/http.js'
@@ -75,12 +76,15 @@ router.post('/contact', contactLimiter, async (request, response) => {
     subject: { type: 'string', max: 160 },
     message: { type: 'text', required: true, max: 5000 },
   })
+  // 1. Le message est toujours enregistré (visible dans Administration → Messages).
   await query('INSERT INTO messages (name, email, subject, body) VALUES (?, ?, ?, ?)', [
     data.name,
     data.email,
     data.subject,
     data.message,
   ])
+  // 2. Une copie est envoyée par e-mail si l'API est configurée ; un échec n'empêche pas l'enregistrement.
+  void sendContactEmail(data)
   response.status(201).json({ ok: true })
 })
 

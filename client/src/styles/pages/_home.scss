@@ -6,12 +6,22 @@
   overflow: hidden;
 
   &__meta {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     gap: 10px 32px;
     justify-content: space-between;
     padding-bottom: 14px;
-    border-bottom: 1px solid var(--text);
+
+    // Filet aligné sur le contenu (le conteneur a des marges intérieures)
+    &::after {
+      content: '';
+      position: absolute;
+      left: var(--gutter);
+      right: var(--gutter);
+      bottom: 0;
+      border-bottom: 1px solid var(--text);
+    }
 
     span {
       @include label;
@@ -25,16 +35,18 @@
     }
   }
 
+  // Bande pleine largeur : le nom va d'un bord à l'autre de l'écran
+  &__name-wrap {
+    padding-inline: clamp(12px, 1.6vw, 28px);
+    margin-block: clamp(20px, 4vw, 48px) clamp(28px, 5vw, 64px);
+  }
+
   &__name {
-    @include display(clamp(4rem, 24vw, 23.5rem));
-    margin: clamp(20px, 4vw, 48px) 0 clamp(28px, 5vw, 64px) -0.05em;
+    @include display(calc((100vw - 3.2vw) / 3.9)); // valeur de secours avant le calcul exact
+    width: max-content;
     line-height: 0.8;
     letter-spacing: -0.045em;
     white-space: nowrap;
-
-    @include down(sm) {
-      white-space: normal;
-    }
 
     span {
       display: inline-block;

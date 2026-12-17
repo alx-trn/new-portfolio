@@ -5,6 +5,7 @@ import express from 'express'
 import helmet from 'helmet'
 import { config } from './config.js'
 import { errorHandler, notFoundHandler } from './middleware/errors.js'
+import { isMailerConfigured } from './services/mailer.js'
 import adminRouter from './routes/admin/index.js'
 import authRouter from './routes/auth.js'
 import healthRouter from './routes/health.js'
@@ -59,4 +60,7 @@ app.use(errorHandler)
 
 app.listen(config.port, () => {
   console.log(`API Node.js disponible sur http://localhost:${config.port}`)
+  if (!isMailerConfigured()) {
+    console.log('E-mails de contact désactivés : RESEND_API_KEY ou CONTACT_TO manquant dans server/.env.')
+  }
 })

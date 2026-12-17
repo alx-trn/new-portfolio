@@ -64,6 +64,26 @@ npm run dev
 - Site : http://localhost:5173 — administration : http://localhost:5173/admin
 - API : http://localhost:3001 (Vite redirige `/api` et `/uploads` vers elle)
 
+## Recevoir les messages de contact par e-mail
+
+Chaque message du formulaire est enregistré dans la table `messages` (visible
+dans **Administration → Messages**) et, si l'API est configurée, envoyé en copie
+par e-mail grâce à l'API [Resend](https://resend.com) :
+
+1. Créer un compte gratuit sur resend.com **avec l'adresse qui doit recevoir les messages**.
+2. Menu **API Keys → Create API Key** (permission « Sending access »), copier la clé (`re_…`).
+3. Dans `server/.env` :
+   ```
+   RESEND_API_KEY=re_votre_cle
+   CONTACT_TO=votre.adresse@exemple.com
+   ```
+4. Redémarrer `npm run dev`. Au démarrage, le terminal signale si l'envoi est désactivé.
+
+Sans domaine vérifié, l'expéditeur est `onboarding@resend.dev` et Resend
+n'envoie qu'à l'adresse du compte, ce qui suffit ici. Le bouton « Répondre » de
+votre messagerie écrit directement au visiteur (en-tête `Reply-To`). Si l'envoi
+échoue, le message reste enregistré et l'erreur s'affiche dans le terminal.
+
 ## Production
 
 ```bash
