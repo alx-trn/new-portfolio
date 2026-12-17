@@ -12,6 +12,7 @@ import {
   verifyTwoFactorCode,
 } from '../../services/security.js'
 import { getProject, listProjects } from '../../services/projects.js'
+import { captureSite } from '../../services/screenshots.js'
 import { HttpError, notFound, parseId } from '../../utils/http.js'
 import { validate } from '../../utils/validate.js'
 import { crudRouter } from './crud.js'
@@ -46,6 +47,7 @@ const projectSchema = {
   title: { type: 'string', required: true, max: 150 },
   description: { type: 'text' },
   githubUrl: { type: 'url', default: null },
+  siteUrl: { type: 'url', default: null },
   date: { type: 'date', default: null },
   categoryId: { type: 'int', min: 1, required: true },
   labelIds: { type: 'ids' },
@@ -55,6 +57,7 @@ const projectColumns = {
   title: 'titre',
   description: 'description',
   githubUrl: 'lien_github',
+  siteUrl: 'lien_site',
   date: 'date_realisation',
   categoryId: 'categorie_id',
 }
@@ -126,6 +129,24 @@ router.delete('/admin/projects/:id', async (request, response) => {
   if (result.affectedRows === 0) throw notFound('Projet')
   await Promise.all(images.map((image) => removeLocal(image.chemin)))
   response.status(204).end()
+})
+
+// Captures automatiques du site en ligne d'un projet -----------------------------
+router.post('/admin/projects/:id/screenshots', async (request, response) => {
+  const id = parseId(request.params.id)
+  const project = await getProject(id)
+  if (!project) throw notFound('Projet')
+  if (!project.siteUrl) throw new HttpError(422, 'Renseignez d’abord le lien du site en ligne.')
+
+  const shots = await captureSite(project.siteUrl)
+  for (const shot of shots) {
+    await query('INSERT INTO image (chemin, alt, projet_id) VALUES (?, ?, ?)', [
+      uploadUrl(shot.filename),
+      `${project.title} — ${shot.label}`.slice(0, 255),
+      id,
+    ])
+  }
+  response.json(await getProject(id))
 })
 
 // Catégories, compétences, labels ---------------------------------------
@@ -244,6 +265,7 @@ const profileColumns = {
   email: 'email',
   about: 'description',
   githubUrl: 'lien_github',
+  siteUrl: 'lien_site',
   linkedinUrl: 'lien_linkedin',
   avatarUrl: 'image_profil',
   cvLink: 'lien_cv',

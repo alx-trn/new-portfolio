@@ -97,6 +97,12 @@
     }
   }
 
+  &__links {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+  }
+
   &__gallery {
     display: grid;
     gap: 16px;

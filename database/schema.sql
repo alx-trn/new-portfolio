@@ -92,6 +92,7 @@ CREATE TABLE projet (
   titre            VARCHAR(150) NOT NULL,
   description      TEXT         NULL,
   lien_github      VARCHAR(255) NULL,
+  lien_site        VARCHAR(255) NULL, -- site en ligne (ajout au MPD d'origine)
   date_realisation DATE         NULL,
   utilisateur_id   INT          NOT NULL,
   categorie_id     INT          NOT NULL,

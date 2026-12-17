@@ -1,7 +1,7 @@
 import { query, queryOne } from '../db.js'
 
 const PROJECT_COLUMNS = `
-  p.id_projet AS id, p.titre AS title, p.description, p.lien_github AS githubUrl,
+  p.id_projet AS id, p.titre AS title, p.description, p.lien_github AS githubUrl, p.lien_site AS siteUrl,
   p.date_realisation AS date, p.utilisateur_id AS userId,
   c.id_categorie AS categoryId, c.nom AS categoryName`
 
@@ -23,6 +23,7 @@ function toProject(row, related) {
     description: row.description ?? '',
     summary: excerpt(row.description),
     githubUrl: row.githubUrl ?? '',
+    siteUrl: row.siteUrl ?? '',
     date: row.date,
     year: row.date ? Number(row.date.slice(0, 4)) : null,
     category: { id: row.categoryId, name: row.categoryName },

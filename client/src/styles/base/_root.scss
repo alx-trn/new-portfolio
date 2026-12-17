@@ -16,6 +16,9 @@
   --gradient-soft: linear-gradient(135deg, #f4edff 0%, #fbeef6 100%);
   --halo-1: rgb(127 90 224 / 9%);
   --halo-2: rgb(226 112 159 / 7%);
+  // Fond de page : dégradé violet → rose, doux et peu lumineux
+  --page-bg: linear-gradient(160deg, #e9e2f2 0%, #eee5f1 55%, #f1e6ee 100%);
+  --card: #{$paper-raised};
   --on-text: #{$paper};
   --on-accent: #ffffff;
   --on-gradient: #ffffff;
@@ -45,6 +48,8 @@
   --gradient-soft: linear-gradient(135deg, #221a33 0%, #2b1c2d 100%);
   --halo-1: rgb(181 156 255 / 8%);
   --halo-2: rgb(245 163 200 / 6%);
+  --page-bg: linear-gradient(160deg, #19132a 0%, #1b1426 55%, #201522 100%);
+  --card: color-mix(in srgb, #{$night-raised} 88%, #000);
   --on-text: #{$night};
   --on-accent: #{$night};
   --on-gradient: #{$night};

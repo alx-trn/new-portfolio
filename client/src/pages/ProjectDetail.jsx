@@ -93,10 +93,19 @@ export default function ProjectDetail() {
               </div>
             )}
           </dl>
-          {project.githubUrl && (
-            <a className="text-link text-link--icon" href={project.githubUrl} target="_blank" rel="noreferrer">
-              <Icon name="github" /> Voir le code sur GitHub
-            </a>
+          {(project.siteUrl || project.githubUrl) && (
+            <div className="project-detail__links">
+              {project.siteUrl && (
+                <a className="text-link text-link--icon" href={project.siteUrl} target="_blank" rel="noreferrer">
+                  <Icon name="globe" /> Voir le site en ligne
+                </a>
+              )}
+              {project.githubUrl && (
+                <a className="text-link text-link--icon" href={project.githubUrl} target="_blank" rel="noreferrer">
+                  <Icon name="github" /> Voir le code sur GitHub
+                </a>
+              )}
+            </div>
           )}
         </aside>
       </div>
