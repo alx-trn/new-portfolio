@@ -35,59 +35,76 @@
 }
 
 .mask {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   overflow: visible;
 
   &__spikes path {
-    fill: url(#mask-spike);
-    stroke: #8a4b1a;
-    stroke-width: 0.6;
+    stroke: rgb(40 20 10 / 55%);
+    stroke-width: 0.5;
     stroke-linejoin: round;
   }
 
   &__face {
     fill: url(#mask-face);
-    stroke: #2c0a3e;
-    stroke-width: 0.8;
+    stroke: #120c2e;
+    stroke-width: 1;
   }
 
-  &__shine {
-    fill: #fff;
-    opacity: 0.25;
+  &__rim {
+    fill: none;
+    stroke: #f08a24;
+    stroke-width: 2.2;
+    stroke-linecap: round;
   }
 
-  &__mark {
-    stroke: none;
+  &__glyphs {
+    fill: #f6d23c;
+    stroke: #f6d23c;
+    stroke-width: 0.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 
-    &--red {
-      fill: #e0412f;
-    }
-
-    &--gold {
-      fill: #f4c542;
-    }
-
-    &--green {
-      fill: #3fb56a;
+    path {
+      fill: none;
     }
   }
 
-  &__eye-ring {
-    fill: #2f9c5a;
-    stroke: #14381f;
-    stroke-width: 0.8;
+  &__red {
+    fill: url(#mask-red);
+    stroke: #160a22;
+    stroke-width: 1.1;
+  }
+
+  &__lines {
+    fill: none;
+    stroke: #1b0d26;
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &__dots {
+    fill: #1b0d26;
+  }
+
+  &__eyeball {
+    stroke: #1b0d26;
+    stroke-width: 1;
   }
 
   &__pupils {
-    fill: #d8401c;
     transform: translate(var(--px, 0), var(--py, 0));
     transition: transform 0.12s linear;
   }
 
+  &__pupil {
+    fill: #0c140a;
+  }
+
   &__glint {
     fill: #fff;
-    opacity: 0.85;
+    opacity: 0.55;
   }
 }
 
