@@ -7,6 +7,16 @@ import { query } from './db.js'
  */
 export async function runDataFixes() {
   try {
+    // Ajout de la colonne projet.lien_site (site en ligne) aux bases créées avant elle.
+    const column = await query(
+      `SELECT COUNT(*) AS found FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'projet' AND COLUMN_NAME = 'lien_site'`,
+    )
+    if (Number(column[0]?.found) === 0) {
+      await query('ALTER TABLE projet ADD COLUMN lien_site VARCHAR(255) NULL AFTER lien_github')
+      console.log('Base mise à jour : colonne projet.lien_site ajoutée.')
+    }
+
     // Remplace les liens provisoires des anciennes données de démonstration.
     const result = await query(
       `UPDATE utilisateur

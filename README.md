@@ -28,8 +28,15 @@ fil de lecture et défilement fluide. L’administration reprend la même identi
 (titres Fraunces, couleurs, halo discret).
 
 **Administration** (`/admin`) : tableau de bord, gestion des projets (catégorie,
-labels, compétences, images), catégories, labels, compétences, images,
-messages reçus, profil et CV.
+labels, compétences, images, lien du site en ligne), catégories, labels,
+compétences, images, messages reçus, profil et CV.
+
+**Captures automatiques** : quand un projet a un lien « Site en ligne » et pas
+encore d’image, l’enregistrement ajoute trois captures du site (ordinateur haut
+et suite de page, mobile), prises par un navigateur invisible (Puppeteer). Le
+bouton « Capturer le site en ligne » permet de les refaire. Seuls les sites
+publics sont acceptés. L’installation (`npm run install:all`) télécharge une
+fois Chrome pour Puppeteer (environ 170 Mo).
 
 ## Base de données
 
@@ -38,7 +45,7 @@ Le schéma suit le MCD / MLD / MPD du projet (9 tables) :
 | Table | Contenu |
 | --- | --- |
 | `utilisateur` | Propriétaire du portfolio : profil, liens, CV et compte d’administration (mot de passe chiffré avec bcrypt) |
-| `projet` | Projets — publié par un utilisateur (`utilisateur_id`), appartient à une catégorie (`categorie_id`) |
+| `projet` | Projets — publié par un utilisateur (`utilisateur_id`), appartient à une catégorie (`categorie_id`) ; `lien_site` (site en ligne) a été ajouté au MPD d’origine |
 | `image` | Images d’un projet (`projet_id`) ; la première sert de couverture |
 | `categorie`, `label`, `competence` | Listes gérées dans l’administration |
 | `projet_label`, `projet_competence` | Associations plusieurs-à-plusieurs entre projets et labels / compétences |

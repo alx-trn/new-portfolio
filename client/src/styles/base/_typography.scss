@@ -5,7 +5,9 @@ body {
   font-size: 1rem;
   line-height: 1.6;
   color: var(--text);
-  background: var(--bg);
+  background: var(--page-bg);
+  background-color: var(--bg);
+  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   transition: background-color $duration $ease-out, color $duration $ease-out;
 }

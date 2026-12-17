@@ -12,6 +12,7 @@ const EMPTY = {
   description: '',
   categoryId: '',
   githubUrl: '',
+  siteUrl: '',
   date: '',
   labelIds: [],
   skillIds: [],
@@ -23,6 +24,7 @@ function toForm(project) {
     description: project.description,
     categoryId: String(project.category.id),
     githubUrl: project.githubUrl,
+    siteUrl: project.siteUrl,
     date: project.date ?? '',
     labelIds: project.labels.map((label) => label.id),
     skillIds: project.skills.map((skill) => skill.id),
@@ -70,6 +72,24 @@ function ProjectEditor({ id, project }) {
         : [...previous[key], itemId],
     }))
 
+  const [capturing, setCapturing] = useState(false)
+
+  // Captures automatiques du site en ligne (ordinateur + mobile)
+  const capture = async (projectId) => {
+    setCapturing(true)
+    setMessage({ type: 'success', text: 'Captures du site en ligne en cours… (10 à 30 secondes)' })
+    try {
+      await api(`/admin/projects/${projectId}/screenshots`, { method: 'POST' })
+      setMessage({ type: 'success', text: 'Projet enregistré : captures du site ajoutées aux images.' })
+      return true
+    } catch (captureError) {
+      setMessage({ type: 'error', text: `Projet enregistré, mais ${captureError.message.charAt(0).toLowerCase()}${captureError.message.slice(1)}` })
+      return false
+    } finally {
+      setCapturing(false)
+    }
+  }
+
   const submit = async (event) => {
     event.preventDefault()
     setSaving(true)
@@ -79,10 +99,17 @@ function ProjectEditor({ id, project }) {
         method: isNew ? 'POST' : 'PUT',
         body: values,
       })
+      // Site en ligne et aucune image : les captures sont ajoutées automatiquement
+      const autoCapture = Boolean(saved.siteUrl) && saved.images.length === 0
       if (isNew) {
+        if (autoCapture) await capture(saved.id)
         navigate(`/admin/projets/${saved.id}`, { replace: true })
       } else {
         setMessage({ type: 'success', text: 'Projet enregistré.' })
+        if (autoCapture) {
+          await capture(saved.id)
+          project.reload()
+        }
       }
     } catch (saveError) {
       setErrors(saveError.details ?? {})
@@ -167,8 +194,21 @@ function ProjectEditor({ id, project }) {
         </section>
 
         <section className="admin__panel">
-          <h2>Lien</h2>
-          <Field label="Dépôt GitHub" name="githubUrl" type="url" optional placeholder="https://github.com/…" value={values.githubUrl} onChange={update} error={errors.githubUrl} />
+          <h2>Liens</h2>
+          <div className="form">
+            <Field
+              label="Site en ligne"
+              name="siteUrl"
+              type="url"
+              optional
+              placeholder="https://…"
+              value={values.siteUrl}
+              onChange={update}
+              error={errors.siteUrl}
+              hint="Si le projet n’a pas encore d’images, des captures du site (ordinateur et mobile) sont ajoutées automatiquement à l’enregistrement."
+            />
+            <Field label="Dépôt GitHub" name="githubUrl" type="url" optional placeholder="https://github.com/…" value={values.githubUrl} onChange={update} error={errors.githubUrl} />
+          </div>
         </section>
 
         {!isNew && (
@@ -199,6 +239,19 @@ function ProjectEditor({ id, project }) {
               {uploading ? 'Envoi…' : 'Ajouter des images'}
               <input type="file" accept="image/*" multiple hidden onChange={uploadGallery} disabled={uploading} />
             </label>
+            {project.data?.siteUrl && (
+              <button
+                type="button"
+                className="button button--small"
+                style={{ marginLeft: 8 }}
+                disabled={capturing}
+                onClick={async () => {
+                  if (await capture(id)) project.reload()
+                }}
+              >
+                {capturing ? 'Capture en cours…' : 'Capturer le site en ligne'}
+              </button>
+            )}
           </section>
         )}
 
@@ -208,8 +261,8 @@ function ProjectEditor({ id, project }) {
           </p>
         )}
         <div className="form__actions">
-          <button type="submit" className="button button--primary" disabled={saving || uploading}>
-            {saving ? 'Enregistrement…' : isNew ? 'Créer le projet' : 'Enregistrer'}
+          <button type="submit" className="button button--primary" disabled={saving || uploading || capturing}>
+            {capturing ? 'Captures en cours…' : saving ? 'Enregistrement…' : isNew ? 'Créer le projet' : 'Enregistrer'}
           </button>
           <Link to="/admin/projets" className="button button--ghost">
             Retour

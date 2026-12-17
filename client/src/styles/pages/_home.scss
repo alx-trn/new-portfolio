@@ -143,9 +143,8 @@
   padding: clamp(24px, 4vw, 52px);
   border: 1px solid var(--border);
   border-radius: $radius-xl;
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--accent) 5%, transparent), color-mix(in srgb, var(--accent-2) 4%, transparent)),
-    color-mix(in srgb, var(--surface) 70%, transparent);
+  // La teinte est passée au fond de page ; la carte est unie et légèrement assombrie
+  background: var(--card);
   scroll-margin-top: calc(#{$header-height} + 24px);
 
   @include up(lg) {
