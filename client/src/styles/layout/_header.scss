@@ -31,6 +31,24 @@
     @include focus-ring;
   }
 
+  // « Portfolio » suivi de la Triforce en guise de point
+  &__brand-wrap {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
+
+    .triforce {
+      width: 9px;
+      height: 8px;
+      margin-left: 1px;
+
+      // Au repos, la Triforce a la couleur d'un petit point rose
+      path {
+        fill: var(--accent-2);
+      }
+    }
+  }
+
   &__actions {
     display: flex;
     align-items: center;
@@ -107,6 +125,40 @@
     &.active {
       color: var(--text);
       border-bottom-color: var(--accent-2);
+    }
+  }
+}
+
+// Triforce : point final de « Portfolio » (easter egg)
+.triforce {
+  display: inline-flex;
+  width: 14px;
+  height: 13px;
+  margin-left: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  @include focus-ring;
+
+  path {
+    fill: var(--border-strong);
+    transition: fill $duration $ease-out;
+  }
+
+  @include hover {
+    path {
+      fill: var(--accent);
+    }
+
+    path:nth-child(2) {
+      transition-delay: 80ms;
+      fill: color-mix(in srgb, var(--accent) 50%, var(--accent-2));
+    }
+
+    path:nth-child(3) {
+      transition-delay: 160ms;
+      fill: var(--accent-2);
     }
   }
 }

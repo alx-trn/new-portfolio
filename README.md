@@ -15,7 +15,7 @@ niveau, contact), liste des projets filtrable par catégorie, page détail
 (labels, compétences utilisées, galerie et visionneuse), CV en PDF (affichage
 et téléchargement direct), formulaire de contact, thème clair/sombre, mise en
 page responsive. L’administration s’ouvre par le petit masque (clin d’œil à
-*Majora’s Mask*) dans le pied de page, à côté de la Triforce.
+*Majora’s Mask*) qui sert de point final au nom, en haut de l’accueil.
 
 L’accueil se lit de haut en bas : le nom en très grand sur toute la largeur, la
 présentation et les liens en dessous, puis À propos, Projets, Compétences et
@@ -71,9 +71,9 @@ Des clins d’œil discrets à *The Legend of Zelda*, chacun avec sa petite anim
 | Projets (accueil) | Survoler un projet plus de 2,5 s | Navi apparaît : « Hey ! Regarde ! » (une fois par visite) |
 | Compétences | Double-cliquer une compétence | « Tu as obtenu : … ! » avec des étincelles |
 | Bas de l’accueil | Faire défiler jusqu’en bas | Un Korok sort : « Yahaha ! » (une fois par visite) |
-| Pied de page | Survoler puis cliquer la Triforce | Elle s’allume, puis pluie de Triforces |
+| En-tête | Survoler puis cliquer la petite Triforce après « Portfolio » | Elle s’allume, puis pluie de Triforces |
 | Pied de page | 10 clics rapides sur « Portfolio » | Les Cocottes débarquent |
-| Pied de page | Survoler le masque à côté de la Triforce | Il prend ses couleurs, ses yeux suivent la souris ; un clic ouvre l’administration |
+| Haut de page | Survoler le masque qui termine le nom | Il prend ses couleurs, ses yeux suivent la souris ; un clic ouvre l’administration |
 
 Les commandes sont ignorées pendant la saisie dans un formulaire, et les
 animations sont désactivées si le système demande de réduire les animations.

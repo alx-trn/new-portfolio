@@ -32,7 +32,7 @@ function spikePath([x, y, angle, length, width]) {
   return `M${(x + nx).toFixed(2)} ${(y + ny).toFixed(2)}Q${(x + Math.cos(rad) * length * 0.55 + nx * 0.3).toFixed(2)} ${(y + Math.sin(rad) * length * 0.55 + ny * 0.3).toFixed(2)} ${tipX.toFixed(2)} ${tipY.toFixed(2)}Q${(x + Math.cos(rad) * length * 0.55 - nx * 0.3).toFixed(2)} ${(y + Math.sin(rad) * length * 0.55 - ny * 0.3).toFixed(2)} ${(x - nx).toFixed(2)} ${(y - ny).toFixed(2)}Z`
 }
 
-export default function MajoraMask() {
+export default function MajoraMask({ variant }) {
   const ref = useRef(null)
   const navigate = useNavigate()
   const [opening, setOpening] = useState(false)
@@ -77,7 +77,7 @@ export default function MajoraMask() {
       <a
         href="/admin"
         onClick={open}
-        className={`mask-link${opening ? ' is-opening' : ''}`}
+        className={`mask-link${variant ? ` mask-link--${variant}` : ''}${opening ? ' is-opening' : ''}`}
         aria-label="Administration"
         title="Tu as rencontré un terrible destin, n’est-ce pas ?"
       >
