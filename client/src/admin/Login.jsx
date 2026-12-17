@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
+import { Spotlight } from '../components/Secrets.jsx'
 import { useTheme } from '../hooks/useTheme.js'
 import Field from './Field.jsx'
 
@@ -35,10 +36,12 @@ export default function Login() {
 
   return (
     <main className="login">
+      <Spotlight />
       <form className="login__card form" onSubmit={submit}>
         <div>
-          <p className="eyebrow">Administration</p>
+          <p className="eyebrow">Portfolio · Administration</p>
           <h1>Connexion</h1>
+          <p className="muted">Connectez-vous pour modifier le contenu du portfolio.</p>
         </div>
         <Field label="E-mail" name="email" type="email" autoComplete="username" required value={values.email} onChange={update} />
         <Field

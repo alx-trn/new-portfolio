@@ -20,11 +20,11 @@ page responsive. L’administration s’ouvre par le petit masque (clin d’œil
 L’accueil se lit de haut en bas : présentation (nom à gauche, texte et liens à
 droite), puis À propos, Projets, Compétences et Contact, chaque section avec son
 titre à gauche et son contenu à droite. Pas de bouton coloré : les actions sont
-des liens soulignés. Animations : rideau violet → rose entre les pages, lettres
-du nom au chargement, parallaxe du haut de page, compteurs, première phrase de
-l’À propos dévoilée mot à mot, grands numéros de section qui glissent, contenus
-qui apparaissent au défilement, lignes de projet surlignées au survol, anneau
-qui suit le curseur, fil de lecture et défilement fluide.
+des liens soulignés. Animations : lettres du nom au chargement, parallaxe du
+haut de page, compteurs, première phrase de l’À propos dévoilée mot à mot,
+contenus qui apparaissent au défilement, lignes de projet surlignées au survol,
+fil de lecture et défilement fluide. L’administration reprend la même identité
+(titres Fraunces, couleurs, halo discret).
 
 **Administration** (`/admin`) : tableau de bord, gestion des projets (catégorie,
 labels, compétences, images), catégories, labels, compétences, images,

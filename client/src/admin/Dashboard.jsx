@@ -14,10 +14,11 @@ const CARDS = [
 
 export default function Dashboard() {
   useDocumentTitle('Tableau de bord')
-  const { data, error, loading, reload } = useOutletContext()
+  const { data, error, reload } = useOutletContext()
 
-  if (loading && !data) return <Loading />
   if (error) return <ErrorState error={error} onRetry={reload} />
+  // Juste après la connexion, les compteurs ne sont pas encore chargés.
+  if (!data) return <Loading />
 
   return (
     <>

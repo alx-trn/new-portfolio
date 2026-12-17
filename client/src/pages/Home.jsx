@@ -117,7 +117,7 @@ export default function Home() {
       </section>
 
       <section id="a-propos" className="block">
-        <BlockTitle index="01" title="À propos" />
+        <BlockTitle index="01" title="À propos" subtitle="Qui je suis et ce que je recherche." />
         <div className="block__body">
           {profile.about ? (
             <About text={profile.about} />
@@ -129,7 +129,7 @@ export default function Home() {
 
       {latestProjects.length > 0 && (
         <section id="projets" className="block">
-          <BlockTitle index="02" title="Projets" />
+          <BlockTitle index="02" title="Projets" subtitle="Une sélection de mes réalisations les plus récentes." />
           <div className="block__body">
             <ul className="project-list">
               {latestProjects.map((project, index) => (
@@ -147,7 +147,7 @@ export default function Home() {
 
       {skills.length > 0 && (
         <section id="competences" className="block">
-          <BlockTitle index="03" title="Compétences" />
+          <BlockTitle index="03" title="Compétences" subtitle="Les outils que j’utilise, classés par niveau de maîtrise." />
           <div className="block__body skills">
             {groupByLevel(skills).map(([level, items], groupIndex) => (
               <div key={level} className="skills__group reveal" style={{ '--reveal-delay': `${groupIndex * 90}ms` }}>
@@ -166,13 +166,43 @@ export default function Home() {
       )}
 
       <section id="contact" className="block">
-        <BlockTitle index="04" title="Contact" />
+        <BlockTitle index="04" title="Contact" subtitle="Une offre de stage, un projet, une question ?" />
         <div className="block__body block__contact reveal">
-          <p>
-            Une offre de stage, un projet ou une simple question ? Écrivez-moi à{' '}
-            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> ou passez par le{' '}
-            <Link to="/contact">formulaire de contact</Link>. Je réponds rapidement.
+          <p className="block__contact-text">
+            Je suis à la recherche d’un stage de 4 mois à partir d’avril 2027. Le plus simple pour me joindre : un e-mail,
+            je réponds rapidement.
           </p>
+          <a className="block__email" href={`mailto:${CONTACT_EMAIL}`}>
+            {CONTACT_EMAIL} <Icon name="arrowUpRight" />
+          </a>
+          <ul className="block__contact-links">
+            <li>
+              <Link to="/contact" className="text-link">
+                Formulaire de contact <Icon name="arrowRight" />
+              </Link>
+            </li>
+            {profile.linkedinUrl && (
+              <li>
+                <a className="text-link" href={profile.linkedinUrl} target="_blank" rel="noreferrer">
+                  LinkedIn <Icon name="arrowUpRight" />
+                </a>
+              </li>
+            )}
+            {profile.githubUrl && (
+              <li>
+                <a className="text-link" href={profile.githubUrl} target="_blank" rel="noreferrer">
+                  GitHub <Icon name="arrowUpRight" />
+                </a>
+              </li>
+            )}
+            {profile.hasCv && (
+              <li>
+                <a className="text-link" href="/api/cv?download=1" download>
+                  CV <Icon name="download" />
+                </a>
+              </li>
+            )}
+          </ul>
         </div>
       </section>
     </div>
@@ -196,15 +226,15 @@ function About({ text }) {
   )
 }
 
-/** Titre de section : numéro + intitulé ; le filet se trace à l'apparition. */
-function BlockTitle({ index, title }) {
+/** Titre de section : numéro, intitulé et courte phrase d'introduction. */
+function BlockTitle({ index, title, subtitle }) {
   return (
-    <h2 className="block__title reveal">
-      <span className="block__ghost" aria-hidden="true">
-        {index}
-      </span>
-      <span className="block__index">{index}</span>
-      {title}
-    </h2>
+    <div className="block__head reveal">
+      <h2 className="block__title">
+        <span className="block__index">{index}</span>
+        {title}
+      </h2>
+      {subtitle && <p className="block__subtitle">{subtitle}</p>}
+    </div>
   )
 }
