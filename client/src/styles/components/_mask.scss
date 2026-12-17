@@ -150,22 +150,6 @@
   }
 }
 
-// Voile violet qui envahit l'écran pendant l'ouverture
-.mask-curse {
-  position: fixed;
-  inset: 0;
-  z-index: 400;
-  pointer-events: none;
-  background: radial-gradient(circle at 40% 30%, rgb(122 42 166 / 0%) 0%, rgb(74 20 102 / 85%) 60%);
-  animation: curse-in 0.7s ease-in forwards;
-}
-
-@keyframes curse-in {
-  from {
-    opacity: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .mask-link .mask {
     animation: none !important;

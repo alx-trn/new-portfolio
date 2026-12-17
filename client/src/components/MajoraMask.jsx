@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router'
 // Dessin vectoriel fait main : cœur indigo bordé d'orange, zone rouge, grands
 // yeux orange à iris vert, cornes jaunes et pointes aux couleurs de l'arc-en-ciel.
 // En gris au repos, il prend ses couleurs au survol ; ses yeux suivent la souris
-// et un clic le fait tournoyer avant d'ouvrir l'administration.
+// et un clic le fait tournoyer avant d'ouvrir l'administration (sans voile coloré).
 
 // Pointes autour du masque : [x, y de la base, angle en degrés, longueur, largeur, couleur]
 // Les deux grandes cornes jaunes en haut, puis des pointes qui passent
@@ -169,7 +169,6 @@ export default function MajoraMask({ variant }) {
           </g>
         </svg>
       </a>
-      {opening && <div className="mask-curse" aria-hidden="true" />}
     </>
   )
 }
