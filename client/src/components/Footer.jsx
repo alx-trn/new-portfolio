@@ -1,13 +1,14 @@
 import { Link } from 'react-router'
+import HeartPiece from './zelda/HeartPiece.jsx'
 
 const YEAR = new Date().getFullYear()
 
-export default function Footer({ profile }) {
+export default function Footer({ profile, name, fairyOn, onToggleFairy }) {
   return (
     <footer className="site-footer">
       <div className="container site-footer__inner">
         <p className="site-footer__copy">
-          © {YEAR} — {profile?.fullName?.toLowerCase() || 'portfolio'}
+          © {YEAR} {name} <HeartPiece id="footer" />
         </p>
         <ul className="site-footer__links">
           {profile?.githubUrl && (
@@ -28,12 +29,11 @@ export default function Footer({ profile }) {
             <Link to="/contact">Contact</Link>
           </li>
           <li>
-            <Link to="/admin">Administration</Link>
+            <button type="button" onClick={onToggleFairy} aria-pressed={fairyOn}>
+              Fée : {fairyOn ? 'activée' : 'désactivée'}
+            </button>
           </li>
         </ul>
-        <button type="button" className="site-footer__top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-          Haut de page ↑
-        </button>
       </div>
     </footer>
   )

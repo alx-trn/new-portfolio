@@ -1,19 +1,18 @@
 @use '../abstracts' as *;
 
 .site-footer {
-  margin-top: clamp(96px, 12vw, 180px);
-  padding-block: 20px 28px;
-  border-top: 1px solid var(--text);
+  margin-top: clamp(96px, 12vw, 160px);
+  padding-block: 28px;
+  border-top: 1px solid var(--border);
+  background: rgb(60 12 40 / 35%);
+  backdrop-filter: blur(6px);
 
   &__inner {
-    display: grid;
-    gap: 20px;
-
-    @include up(md) {
-      grid-template-columns: 1fr auto auto;
-      align-items: center;
-      gap: 40px;
-    }
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 32px;
+    align-items: center;
+    justify-content: space-between;
   }
 
   &__copy {
@@ -23,32 +22,24 @@
   &__links {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 20px;
+    gap: 6px 22px;
     list-style: none;
     padding: 0;
 
-    a {
-      text-decoration: none;
-      text-transform: lowercase;
+    a,
+    button {
       color: var(--text-muted);
+      text-decoration: none;
+      background: none;
+      border: 0;
+      padding: 0;
+      font: inherit;
       @include transition(color);
+      @include focus-ring;
 
       @include hover {
-        color: var(--accent);
+        color: var(--pink);
       }
-    }
-  }
-
-  &__top {
-    @include label;
-    color: var(--text);
-    background: none;
-    border: 0;
-    padding: 0;
-    @include focus-ring;
-
-    @include hover {
-      color: var(--accent);
     }
   }
 }

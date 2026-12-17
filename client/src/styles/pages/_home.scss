@@ -1,333 +1,227 @@
 @use '../abstracts' as *;
 
-// Accueil — grand nom en minuscules, sans visuel ---------------------------
+// Accueil ---------------------------------------------------------------------
 .hero {
-  padding-top: clamp(32px, 6vw, 72px);
-  overflow: hidden;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  padding-top: clamp(56px, 9vw, 120px);
+  text-align: center;
 
-  &__meta {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px 32px;
-    justify-content: space-between;
-    padding-bottom: 14px;
-
-    // Filet aligné sur le contenu (le conteneur a des marges intérieures)
-    &::after {
-      content: '';
-      position: absolute;
-      left: var(--gutter);
-      right: var(--gutter);
-      bottom: 0;
-      border-bottom: 1px solid var(--text);
-    }
-
-    span {
-      @include label;
-      color: var(--text);
-    }
-
-    @include down(sm) {
-      span:last-child {
-        display: none;
-      }
-    }
-  }
-
-  // Bande pleine largeur : le nom va d'un bord à l'autre de l'écran
-  &__name-wrap {
-    padding-inline: clamp(12px, 1.6vw, 28px);
-    margin-block: clamp(20px, 4vw, 48px) clamp(28px, 5vw, 64px);
-  }
-
-  &__name {
-    @include display(calc((100vw - 3.2vw) / 3.9)); // valeur de secours avant le calcul exact
-    width: max-content;
-    line-height: 0.8;
-    letter-spacing: -0.045em;
-    white-space: nowrap;
-
-    span {
-      display: inline-block;
-      animation: rise 1s $ease-out both;
-      animation-delay: calc(var(--i) * 70ms);
-    }
-  }
-
-  &__bottom {
-    display: grid;
-    gap: 28px;
-
-    @include up(lg) {
-      grid-template-columns: 1fr 1fr;
-      gap: 40px;
-      align-items: end;
-    }
-  }
-
-  &__role {
-    font-family: $font-serif;
-    font-style: italic;
-    font-size: clamp(2rem, 4.6vw, 4rem);
-    line-height: 1;
-    letter-spacing: -0.02em;
-    display: flex;
-    align-items: center;
-    gap: 18px;
-  }
-
-  &__avatar {
-    width: 0.95em;
-    height: 0.95em;
-    border-radius: 50%;
-    object-fit: cover;
-    flex-shrink: 0;
+  // Grand emblème à trois triangles qui tourne lentement derrière le nom
+  &__emblem {
+    position: absolute;
+    top: clamp(10px, 3vw, 40px);
+    left: 50%;
+    z-index: -1;
+    width: clamp(260px, 38vw, 480px);
+    translate: -50% 0;
+    opacity: 0.08;
+    animation: float-spin 40s linear infinite;
   }
 
   &__intro {
-    display: grid;
-    gap: 28px;
-    max-width: 520px;
+    font-family: $font-fantasy;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
 
-    @include up(lg) {
-      justify-self: end;
-    }
+  &__name {
+    @include display(clamp(2.6rem, 5.5vw, 4.4rem));
+    @include gradient-text;
+    background-size: 200% 100%;
+    padding-bottom: 0.08em;
+    animation: shimmer 6s ease-in-out infinite alternate;
+  }
 
-    p {
-      font-size: clamp(1.05rem, 1.6vw, 1.25rem);
-      color: var(--text-muted);
-    }
+  &__role {
+    font-family: $font-fantasy;
+    font-size: clamp(1rem, 2vw, 1.35rem);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  &__avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--gold);
+    box-shadow: var(--glow);
+  }
+
+  .dialog-box {
+    width: min(640px, 100%);
+    margin-top: 14px;
+    text-align: left;
   }
 
   &__actions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  &__hint {
+    margin-top: 4px;
+    font-family: $font-pixel;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+@keyframes float-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+// À propos
+.about {
+  display: grid;
+  justify-items: center;
+  gap: 32px;
+  text-align: center;
+
+  .prose {
+    justify-items: center;
+    font-size: 1.15rem;
+
+    p:first-child {
+      color: var(--text);
+      font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+      line-height: 1.4;
+      font-weight: 500;
+    }
+  }
+
+  &__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 10px;
   }
 }
 
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(40%);
-  }
-}
-
-// À propos ------------------------------------------------------------------
-.about {
+// Compétences : inventaire
+.inventory {
   display: grid;
-  gap: 48px;
-
-  @include up(lg) {
-    grid-template-columns: 1fr 2fr;
-    gap: 64px;
-  }
-
-  &__statement {
-    display: grid;
-    gap: 28px;
-    align-content: start;
-
-    p:first-child {
-      color: var(--text);
-      font-size: clamp(1.6rem, 3.2vw, 2.6rem);
-      line-height: 1.12;
-      letter-spacing: -0.035em;
-      font-weight: 500;
-    }
-
-    p + p {
-      max-width: 60ch;
-      color: var(--text-muted);
-      font-size: 1.1rem;
-    }
-  }
-
-  &__facts {
-    display: grid;
-    list-style: none;
-    padding: 0;
-    align-content: start;
-    order: 2;
-
-    @include up(lg) {
-      order: 0;
-    }
-
-    li {
-      display: grid;
-      gap: 4px;
-      padding: 14px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    span:first-child {
-      @include label;
-    }
-
-    a {
-      text-decoration: none;
-      @include transition(color);
-
-      @include hover {
-        color: var(--accent);
-      }
-    }
-  }
-}
-
-// Compétences ---------------------------------------------------------------
-.skills {
-  display: grid;
-  gap: 48px;
+  gap: 20px;
 
   @include up(md) {
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 40px;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   }
 
-  &__group h3 {
-    font-family: $font-serif;
-    font-style: italic;
-    font-weight: 400;
-    font-size: 2rem;
-    letter-spacing: -0.01em;
-    margin-bottom: 16px;
+  &__group {
+    padding: 22px 24px 18px;
+    @include dialog-frame;
+
+    h3 {
+      @include label;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
   }
 
   &__list {
     list-style: none;
     padding: 0;
   }
-}
-
-.skill {
-  display: grid;
-  gap: 10px;
-  padding: 14px 0;
-  border-top: 1px solid var(--border);
-
-  &__head {
-    @include flex-between;
-    font-size: 1.1rem;
-    font-weight: 500;
-    letter-spacing: -0.02em;
-
-    span:last-child {
-      @include label;
-    }
-  }
-
-  &__bar {
-    height: 2px;
-    background: var(--border);
-    overflow: hidden;
-
-    span {
-      display: block;
-      height: 100%;
-      width: var(--level);
-      background: var(--text);
-      transform-origin: left;
-      animation: grow 1.4s $ease-out both;
-    }
-  }
-}
-
-@keyframes grow {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-// Parcours ------------------------------------------------------------------
-.timeline {
-  list-style: none;
-  padding: 0;
-  border-bottom: 1px solid var(--border);
 
   &__item {
-    display: grid;
-    gap: 8px 24px;
-    padding: 28px 0;
-    border-top: 1px solid var(--border);
+    @include flex-between;
+    gap: 16px;
+    padding: 12px 0;
+    border-top: 1px dashed var(--border);
+    font-weight: 500;
 
-    @include up(lg) {
-      grid-template-columns: 1fr 1.4fr 1.6fr;
+    &:first-child {
+      border-top: 0;
+    }
+  }
+}
+
+// Parcours : chemin sur la carte
+.quest-log {
+  position: relative;
+  display: grid;
+  gap: 22px;
+  max-width: 820px;
+  margin-inline: auto;
+  list-style: none;
+  padding: 0 0 0 40px;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 13px;
+    top: 10px;
+    bottom: 10px;
+    border-left: 2px dashed color-mix(in srgb, var(--gold) 55%, transparent);
+  }
+
+  &__item {
+    position: relative;
+    padding: 18px 22px;
+    border-radius: $radius-lg;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    @include transition(border-color, transform);
+
+    @include hover {
+      border-color: var(--violet);
+      transform: translateX(4px);
+    }
+
+    // Repère de carte
+    &::before {
+      content: '';
+      position: absolute;
+      left: -36px;
+      top: 22px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50% 50% 50% 0;
+      rotate: -45deg;
+      background: var(--gradient);
+      box-shadow: var(--glow);
     }
   }
 
   &__period {
     @include label;
-    color: var(--text);
-    padding-top: 6px;
+    color: var(--gold);
   }
 
   &__title {
-    font-size: clamp(1.35rem, 2.4vw, 1.9rem);
-    letter-spacing: -0.035em;
+    margin-top: 6px;
+    font-size: 1.3rem;
   }
 
   &__org {
-    margin-top: 4px;
-    font-family: $font-serif;
-    font-style: italic;
-    font-size: 1.2rem;
-    color: var(--text-muted);
+    color: var(--pink);
+    font-weight: 500;
 
     a {
       text-decoration: none;
-
-      @include hover {
-        color: var(--accent);
-      }
     }
   }
 
   &__desc {
+    margin-top: 8px;
     color: var(--text-muted);
-    max-width: 56ch;
-  }
-}
-
-// Appel au contact ----------------------------------------------------------
-.cta {
-  display: grid;
-  gap: 32px;
-
-  &__title {
-    @include display(clamp(3.25rem, 11vw, 10rem));
-    line-height: 0.88;
-
-    em {
-      font-weight: 400;
-      letter-spacing: -0.03em;
-      color: var(--accent);
-    }
-
-    a {
-      text-decoration: none;
-      @include transition(color);
-
-      @include hover {
-        color: var(--accent);
-      }
-    }
-  }
-
-  &__row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px 32px;
-    align-items: center;
-    justify-content: space-between;
-    padding-top: 20px;
-    border-top: 1px solid var(--border);
-  }
-
-  &__mail {
-    font-size: clamp(1.2rem, 2.4vw, 1.8rem);
-    letter-spacing: -0.03em;
   }
 }
