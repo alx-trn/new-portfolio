@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router'
 import Icon from './Icon.jsx'
-import MajoraMask from './MajoraMask.jsx'
 import { revealSecret } from './secret.js'
 
 const LINKS = [
@@ -72,7 +71,6 @@ export default function Header({ theme, onToggleTheme }) {
           >
             <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
           </button>
-          <MajoraMask />
         </div>
       </div>
     </header>

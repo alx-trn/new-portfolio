@@ -62,57 +62,59 @@ export default function Home() {
   return (
     <div className="home container" ref={revealRef}>
       <section className="intro" aria-labelledby="intro-name" ref={introRef}>
-        <div className="intro__head">
-          <h1 className="intro__name" id="intro-name" onClick={onNameClick}>
-            <WaveText text={name} />
-          </h1>
-          <p className="intro__role">{JOB_TITLE}</p>
-        </div>
-        <div className="intro__side">
-          <p className="intro__text">{TAGLINE}</p>
-          <p className="intro__status">{AVAILABILITY}</p>
-          <dl className="intro__stats">
-            <div>
-              <dt>Projets</dt>
-              <dd>
-                <Counter value={projectCount} />
-              </dd>
-            </div>
-            <div>
-              <dt>Compétences</dt>
-              <dd>
-                <Counter value={skills.length} />
-              </dd>
-            </div>
-          </dl>
-          <ul className="intro__links">
-            {profile.hasCv && (
+        <h1 className="intro__name" id="intro-name" onClick={onNameClick}>
+          <WaveText text={name} />
+        </h1>
+        <div className="intro__grid">
+          <div className="intro__left">
+            <p className="intro__role">{JOB_TITLE}</p>
+            <p className="intro__text">{TAGLINE}</p>
+            <p className="intro__status">{AVAILABILITY}</p>
+          </div>
+          <div className="intro__right">
+            <dl className="intro__stats">
+              <div>
+                <dt>Projets</dt>
+                <dd>
+                  <Counter value={projectCount} />
+                </dd>
+              </div>
+              <div>
+                <dt>Compétences</dt>
+                <dd>
+                  <Counter value={skills.length} />
+                </dd>
+              </div>
+            </dl>
+            <ul className="intro__links">
+              {profile.hasCv && (
+                <li>
+                  <a className="text-link" href="/api/cv?download=1" download>
+                    Télécharger le CV <Icon name="download" />
+                  </a>
+                </li>
+              )}
+              {profile.githubUrl && (
+                <li>
+                  <a className="text-link" href={profile.githubUrl} target="_blank" rel="noreferrer">
+                    GitHub <Icon name="arrowUpRight" />
+                  </a>
+                </li>
+              )}
+              {profile.linkedinUrl && (
+                <li>
+                  <a className="text-link" href={profile.linkedinUrl} target="_blank" rel="noreferrer">
+                    LinkedIn <Icon name="arrowUpRight" />
+                  </a>
+                </li>
+              )}
               <li>
-                <a className="text-link" href="/api/cv?download=1" download>
-                  Télécharger le CV <Icon name="download" />
+                <a className="text-link" href={`mailto:${CONTACT_EMAIL}`}>
+                  {CONTACT_EMAIL}
                 </a>
               </li>
-            )}
-            {profile.githubUrl && (
-              <li>
-                <a className="text-link" href={profile.githubUrl} target="_blank" rel="noreferrer">
-                  GitHub <Icon name="arrowUpRight" />
-                </a>
-              </li>
-            )}
-            {profile.linkedinUrl && (
-              <li>
-                <a className="text-link" href={profile.linkedinUrl} target="_blank" rel="noreferrer">
-                  LinkedIn <Icon name="arrowUpRight" />
-                </a>
-              </li>
-            )}
-            <li>
-              <a className="text-link" href={`mailto:${CONTACT_EMAIL}`}>
-                {CONTACT_EMAIL}
-              </a>
-            </li>
-          </ul>
+            </ul>
+          </div>
         </div>
       </section>
 

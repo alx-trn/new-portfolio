@@ -3,82 +3,64 @@
 // Accueil — mise en page large : chaque section a son titre à gauche, son contenu à droite
 .home {
   display: grid;
-  gap: clamp(96px, 13vw, 176px);
-  padding-top: clamp(64px, 11vw, 150px);
+  gap: clamp(28px, 4vw, 40px);
+  padding-top: clamp(40px, 7vw, 96px);
 }
 
-// Présentation : nom à gauche, texte et liens à droite -----------------------
+// Présentation : nom très grand sur toute la largeur, puis deux colonnes -----
 .intro {
   display: grid;
-  gap: 28px;
+  gap: clamp(28px, 4vw, 48px);
+  margin-bottom: clamp(24px, 4vw, 56px);
 
-  @include up(lg) {
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-    gap: 80px;
-    align-items: end;
-  }
-
-  &__head {
-    display: grid;
-    gap: 12px;
+  &__name {
+    // Taille calculée pour que le nom occupe toute la largeur du contenu
+    @include display(min(25vw, 23.5rem));
+    line-height: 0.8;
+    letter-spacing: -0.035em;
+    white-space: nowrap;
+    margin-left: -0.04em;
+    cursor: default;
+    user-select: none;
     // Parallaxe pilotée par le défilement (voir Home.jsx)
     transform: translateY(var(--parallax, 0));
     opacity: var(--fade, 1);
     will-change: transform;
+
   }
 
-  &__stats {
-    display: flex;
-    gap: 36px;
-    margin-top: 4px;
+  &__grid {
+    display: grid;
+    gap: 28px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    animation: fade-up 0.8s $ease-out 0.45s both;
 
-    div {
-      display: grid;
-      gap: 2px;
-    }
-
-    dt {
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      order: 2;
-    }
-
-    dd {
-      font-family: $font-display;
-      font-size: 2.6rem;
-      line-height: 1;
-      font-variant-numeric: tabular-nums;
+    @include up(md) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 48px;
     }
   }
 
-  &__name {
-    @include display(clamp(3.4rem, 9vw, 7.6rem));
-    line-height: 0.92;
-    cursor: default;
-    user-select: none;
+  &__left,
+  &__right {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+    justify-items: start;
   }
 
   &__role {
     font-family: $font-display;
     font-style: italic;
-    font-size: clamp(1.25rem, 2.2vw, 1.6rem);
-    color: var(--text-muted);
-    animation: fade-up 0.8s $ease-out 0.45s both;
-  }
-
-  &__side {
-    display: grid;
-    gap: 20px;
-    justify-items: start;
-    animation: fade-up 0.8s $ease-out 0.6s both;
+    font-size: clamp(1.4rem, 2.4vw, 1.8rem);
+    line-height: 1.2;
   }
 
   &__text {
-    max-width: 44ch;
-    font-size: 1rem;
+    max-width: 46ch;
+    color: var(--text-muted);
+    font-size: 0.98rem;
     line-height: 1.7;
   }
 
@@ -86,7 +68,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     color: var(--text-muted);
 
     &::before {
@@ -98,13 +80,39 @@
     }
   }
 
+  &__stats {
+    display: flex;
+    gap: 40px;
+
+    div {
+      display: grid;
+      gap: 2px;
+    }
+
+    dt {
+      order: 2;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    dd {
+      font-family: $font-display;
+      font-size: 3rem;
+      font-weight: 500;
+      line-height: 1;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+  }
+
   &__links {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px 24px;
+    gap: 10px 22px;
     list-style: none;
     padding: 0;
-    margin-top: 6px;
   }
 }
 
@@ -132,11 +140,17 @@
 .block {
   display: grid;
   gap: 24px;
+  padding: clamp(24px, 4vw, 52px);
+  border: 1px solid var(--border);
+  border-radius: $radius-xl;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 5%, transparent), color-mix(in srgb, var(--accent-2) 4%, transparent)),
+    color-mix(in srgb, var(--surface) 70%, transparent);
   scroll-margin-top: calc(#{$header-height} + 24px);
 
   @include up(lg) {
-    grid-template-columns: 300px minmax(0, 1fr);
-    gap: 64px;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 56px;
   }
 
   // En-tête de section (titre + sous-titre), fixe au défilement sur grand écran
@@ -154,7 +168,7 @@
     display: flex;
     align-items: baseline;
     gap: 14px;
-    font-size: clamp(2rem, 3.6vw, 2.9rem);
+    font-size: clamp(2.2rem, 3.8vw, 3.1rem);
     isolation: isolate;
   }
 
@@ -185,8 +199,8 @@
     > .words {
       color: var(--text);
       font-family: $font-display;
-      font-size: clamp(1.15rem, 1.6vw, 1.3rem);
-      line-height: 1.55;
+      font-size: clamp(1.25rem, 1.8vw, 1.45rem);
+      line-height: 1.5;
     }
   }
 

@@ -119,8 +119,7 @@
 @media (prefers-reduced-motion: reduce) {
   .page-enter,
   .intro__name .wave__letter,
-  .intro__role,
-  .intro__side {
+  .intro__grid {
     animation: none !important;
   }
 
