@@ -26,7 +26,7 @@ export default function ProjectDetail() {
   return (
     <article className="project-detail container">
       <Link to="/projets" className="text-link project-detail__back">
-        <Icon name="arrowLeft" /> Toutes les quêtes
+        <Icon name="arrowLeft" /> Tous les projets
       </Link>
 
       <header className="project-detail__header">
@@ -82,13 +82,13 @@ export default function ProjectDetail() {
       )}
 
       <section className="project-detail__block">
-        <h2>Récit de la quête</h2>
+        <h2>Le projet</h2>
         {project.description ? <Paragraphs text={project.description} /> : <p className="muted">Description à venir.</p>}
       </section>
 
       {images.length > 0 && (
         <section className="project-detail__block">
-          <h2>Souvenirs</h2>
+          <h2>Galerie</h2>
           <ul className="gallery">
             {images.map((image, index) => (
               <li key={image.id}>

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router'
-import Hud from './zelda/Hud.jsx'
-import TriMark from './zelda/TriMark.jsx'
+import Icon from './Icon.jsx'
 
 const LINKS = [
   { to: '/', label: 'Accueil', end: true },
@@ -10,7 +9,7 @@ const LINKS = [
   { to: '/contact', label: 'Contact' },
 ]
 
-export default function Header({ name }) {
+export default function Header({ theme, onToggleTheme, name }) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
@@ -25,11 +24,9 @@ export default function Header({ name }) {
     <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
       <div className="container site-header__inner">
         <Link to="/" className="site-header__brand">
-          <TriMark />
-          {name}
+          {name?.toLowerCase() || 'alex tiron'}
+          <small>développeur web</small>
         </Link>
-
-        <Hud />
 
         <nav className={`nav${open ? ' is-open' : ''}`} aria-label="Navigation principale">
           <button
@@ -39,7 +36,7 @@ export default function Header({ name }) {
             aria-controls="main-nav"
             onClick={() => setOpen((value) => !value)}
           >
-            {open ? 'Fermer' : 'Menu'}
+            {open ? 'fermer' : 'menu'}
           </button>
           <ul className="nav__list" id="main-nav">
             {LINKS.map((link) => (
@@ -51,6 +48,18 @@ export default function Header({ name }) {
             ))}
           </ul>
         </nav>
+
+        <div className="site-header__actions">
+          <button
+            type="button"
+            className="icon-button"
+            onClick={onToggleTheme}
+            title="Jouer le Chant du soleil"
+            aria-label={theme === 'dark' ? 'Activer le thème clair' : 'Activer le thème sombre'}
+          >
+            <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+          </button>
+        </div>
       </div>
     </header>
   )

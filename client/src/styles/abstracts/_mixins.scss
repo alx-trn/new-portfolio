@@ -71,12 +71,11 @@
   overflow: hidden;
 }
 
-// Petit texte « pixel » (étiquettes, compteurs, métadonnées)
+// Petit texte technique en capitales (étiquettes, index, métadonnées)
 @mixin label {
-  font-family: $font-pixel;
-  font-size: 0.82rem;
-  font-weight: 500;
-  line-height: 1.5;
+  font-family: $font-mono;
+  font-size: 0.72rem;
+  font-weight: 400;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -87,32 +86,12 @@
   @include label;
 }
 
-// Titre en minuscules
+// Grand titre en minuscules, très serré
 @mixin display($size) {
   font-family: $font-display;
   font-size: $size;
-  font-weight: 800;
-  line-height: 0.95;
-  letter-spacing: -0.035em;
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.055em;
   text-transform: lowercase;
-}
-
-// Texte rempli d'un dégradé clair (doré → rose → lilas), avec une ombre portée
-@mixin gradient-text {
-  background: $gradient-light;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 3px 0 rgb(18 8 34 / 55%));
-}
-
-// Cadre façon « boîte de dialogue » de jeu : double liseré doré arrondi
-@mixin dialog-frame {
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  border: 2px solid color-mix(in srgb, $gold 55%, transparent);
-  border-radius: $radius-md;
-  box-shadow:
-    inset 0 0 0 4px var(--surface),
-    inset 0 0 0 5px color-mix(in srgb, $gold 25%, transparent),
-    0 20px 50px rgb(8 2 20 / 55%);
 }

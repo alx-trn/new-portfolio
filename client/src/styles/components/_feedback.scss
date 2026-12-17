@@ -26,20 +26,13 @@
   color: var(--text-muted);
 }
 
-// Chargement : un rubis qui tourne sur lui-même
 .spinner {
-  width: 22px;
-  height: 34px;
-  background: linear-gradient(135deg, #8ff7c4, var(--success) 45%, #12915a);
-  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-  filter: drop-shadow(0 0 10px var(--success));
-  animation: rupee-spin 1s linear infinite;
-}
-
-@keyframes rupee-spin {
-  to {
-    transform: rotateY(360deg);
-  }
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  animation: spin 0.8s linear infinite;
 }
 
 @keyframes spin {
@@ -59,5 +52,40 @@
   &.is-visible {
     opacity: 1;
     transform: none;
+  }
+}
+
+// Message « secret trouvé » (easter eggs)
+.secret-toast {
+  position: fixed;
+  left: var(--gutter);
+  bottom: 24px;
+  z-index: 300;
+  display: grid;
+  gap: 4px;
+  max-width: min(420px, calc(100vw - 2 * var(--gutter)));
+  padding: 14px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent-2);
+  border-radius: $radius-md;
+  box-shadow: var(--shadow);
+  pointer-events: none;
+  animation: secret-in 0.4s $ease-out both;
+
+  &__label {
+    @include label;
+    color: var(--accent-2);
+  }
+
+  p {
+    font-size: 0.95rem;
+  }
+}
+
+@keyframes secret-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
   }
 }

@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
+import { useTheme } from '../hooks/useTheme.js'
 import Field from './Field.jsx'
 
 export default function Login() {
   useDocumentTitle('Connexion')
+  useTheme()
   const { user, login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()

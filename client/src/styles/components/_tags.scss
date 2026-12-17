@@ -9,61 +9,59 @@
 }
 
 .tag {
-  --tag-color: var(--pink);
+  --tag-color: var(--accent);
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  padding: 3px 10px;
   border-radius: $radius-pill;
-  border: 1px solid color-mix(in srgb, var(--tag-color) 45%, var(--border));
-  background: color-mix(in srgb, var(--tag-color) 12%, transparent);
-  font-size: 0.8rem;
-  font-weight: 500;
+  border: 1px solid var(--border);
+  font-family: $font-mono;
+  font-size: 0.72rem;
   white-space: nowrap;
 
   &::before {
     content: '';
-    width: 7px;
-    height: 7px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
     background: var(--tag-color);
-    clip-path: polygon(50% 0, 100% 30%, 100% 70%, 50% 100%, 0 70%, 0 30%); // petit rubis
   }
 }
 
 .filters {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 8px;
 }
 
 .filter-chip {
-  padding: 8px 18px;
+  padding: 7px 16px;
   border-radius: $radius-pill;
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: transparent;
   color: var(--text-muted);
-  font-weight: 600;
+  font-weight: 500;
   text-transform: lowercase;
-  @include transition(color, border-color, box-shadow);
+  @include transition(color, background-color, border-color);
   @include focus-ring;
 
   @include hover {
     color: var(--text);
-    border-color: var(--violet);
+    border-color: var(--text);
   }
 
   &[aria-pressed='true'] {
-    border-color: transparent;
-    background: var(--gradient);
-    color: #fff;
-    box-shadow: var(--glow);
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--on-text);
   }
 
   .count {
     margin-left: 6px;
-    font-family: $font-pixel;
-    font-size: 0.75rem;
-    opacity: 0.75;
+    font-family: $font-mono;
+    font-size: 0.7rem;
+    opacity: 0.6;
+    vertical-align: 0.15em;
   }
 }

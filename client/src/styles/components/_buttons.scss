@@ -6,105 +6,108 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 48px;
-  padding: 10px 24px;
+  min-height: 46px;
+  padding: 10px 22px;
   border-radius: $radius-pill;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border: 1px solid var(--text);
+  background: transparent;
   color: var(--text);
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
-  isolation: isolate;
-  overflow: hidden;
-  @include transition(border-color, transform, box-shadow, color, background-color);
+  @include transition(background-color, border-color, color);
   @include focus-ring;
 
   @include hover {
-    border-color: var(--pink);
-    transform: translateY(-2px);
-  }
-
-  &:active {
-    transform: translateY(0) scale(0.98);
+    background: var(--text);
+    color: var(--on-text);
   }
 
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
-    transform: none;
+    background: transparent;
+    color: var(--text);
   }
 
   svg {
     width: 17px;
     height: 17px;
-  }
-
-  // Dégradé violet → rose → orange, avec un reflet qui balaie le bouton
-  &--primary {
-    border: 0;
-    background: var(--gradient);
-    color: #fff;
-    box-shadow: 0 10px 30px color-mix(in srgb, #{$pink} 35%, transparent);
-
-    &::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 35%) 50%, transparent 70%);
-      transform: translateX(-120%);
-    }
-
-    @include hover {
-      box-shadow: 0 14px 40px color-mix(in srgb, #{$pink} 55%, transparent);
-
-      &::after {
-        transform: translateX(120%);
-        transition: transform 0.7s $ease-out;
-      }
-    }
-  }
-
-  &--ghost {
-    background: transparent;
-  }
-
-  &--danger {
-    color: var(--danger);
-
-    @include hover {
-      border-color: var(--danger);
-    }
-  }
-
-  &--small {
-    min-height: 34px;
-    padding: 4px 14px;
-    font-size: 0.88rem;
-  }
-}
-
-.text-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--pink);
-  font-weight: 600;
-  text-decoration: none;
-  @include focus-ring;
-
-  svg {
-    width: 16px;
-    height: 16px;
     @include transition(transform);
   }
 
   @include hover {
-    color: var(--orange);
+    svg {
+      transform: translate(2px, -2px);
+    }
+  }
+
+  &--primary {
+    background: var(--text);
+    color: var(--on-text);
+
+    @include hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+    }
+
+    &:disabled {
+      background: var(--text);
+      color: var(--on-text);
+    }
+  }
+
+  &--ghost {
+    border-color: var(--border);
+
+    @include hover {
+      border-color: var(--text);
+    }
+  }
+
+  &--danger {
+    border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
+    color: var(--danger);
+
+    @include hover {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+  }
+
+  &--small {
+    min-height: 32px;
+    padding: 4px 14px;
+    font-size: 0.85rem;
+  }
+}
+
+// Lien souligné qui se « remplit » au survol
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  padding-bottom: 2px;
+  @include transition(color, background-size);
+  @include focus-ring;
+
+  svg {
+    width: 15px;
+    height: 15px;
+    @include transition(transform);
+  }
+
+  @include hover {
+    color: var(--accent);
 
     svg {
-      transform: translateX(4px);
+      transform: translate(2px, -2px);
     }
   }
 }
