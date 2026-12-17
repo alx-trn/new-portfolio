@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Navigate, NavLink, Outlet, useLocation } from 'react-router'
 import Icon from '../components/Icon.jsx'
+import { Spotlight } from '../components/Secrets.jsx'
 import { Loading } from '../components/States.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useApi } from '../hooks/useApi.js'
@@ -37,9 +38,13 @@ export default function AdminLayout() {
 
   return (
     <div className="admin">
+      <Spotlight />
       <aside className="admin__sidebar">
         <div className="admin__brand">
-          <span>Administration</span>
+          <span>
+            <strong>Portfolio</strong>
+            <small>Administration</small>
+          </span>
           <div style={{ display: 'flex', gap: 8 }}>
             <button
               type="button"

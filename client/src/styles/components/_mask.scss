@@ -4,8 +4,10 @@
 .mask-link {
   display: inline-grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 30px;
+  height: 30px;
+  margin-left: 6px;
+  vertical-align: middle;
   border-radius: $radius-sm;
   @include focus-ring;
 
@@ -22,7 +24,7 @@
   &:focus-visible .mask {
     filter: none;
     opacity: 1;
-    transform: scale(1.18);
+    transform: scale(1.35);
     animation: mask-wobble 0.8s $ease-out;
   }
 
@@ -35,8 +37,8 @@
 }
 
 .mask {
-  width: 32px;
-  height: 32px;
+  width: 22px;
+  height: 22px;
   overflow: visible;
 
   &__spikes path {
@@ -135,7 +137,7 @@
   inset: 0;
   z-index: 400;
   pointer-events: none;
-  background: radial-gradient(circle at calc(100% - 60px) 32px, rgb(122 42 166 / 0%) 0%, rgb(74 20 102 / 85%) 60%);
+  background: radial-gradient(circle at 50% 100%, rgb(122 42 166 / 0%) 0%, rgb(74 20 102 / 85%) 60%);
   animation: curse-in 0.7s ease-in forwards;
 }
 

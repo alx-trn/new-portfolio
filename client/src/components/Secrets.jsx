@@ -3,8 +3,10 @@ import { revealSecret, SECRET_EVENT, THEME_EVENT } from './secret.js'
 
 // Petits clins d'œil à The Legend of Zelda, volontairement discrets.
 // Ils ne se déclenchent que sous certaines conditions :
-//  - commandes tapées : ↑ ↑ ↓ ↓ ← → ← → B A, « zelda », « rubis », « ocarina »,
-//    « tempete » (pluie), « soleil » (jour / nuit) ;
+//  - commandes tapées : ↑ ↑ ↓ ↓ ← → ← → B A, ← ↑ → ← ↑ → (Berceuse de Zelda),
+//    « zelda », « rubis », « ocarina », « tempete » (pluie), « soleil » (jour / nuit) ;
+//  - survol prolongé d'un projet : Navi apparaît ; 10 clics sur « Portfolio »
+//    dans le pied de page : les Cocottes débarquent ;
 //  - survol : les lettres du nom sautillent, la Triforce s'allume, le masque s'anime ;
 //  - clics : 5 clics rapides sur le nom, un clic sur la Triforce, 3 clics rapides
 //    sur le bouton de thème (la lune tombe), double-clic sur une compétence ;
@@ -12,6 +14,8 @@ import { revealSecret, SECRET_EVENT, THEME_EVENT } from './secret.js'
 //  - absence de clic : après 45 s sans aucun clic, une fée passe dire bonjour.
 
 const KONAMI = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a']
+// Berceuse de Zelda à l'ocarina : ← ↑ → ← ↑ →
+const LULLABY = ['arrowleft', 'arrowup', 'arrowright', 'arrowleft', 'arrowup', 'arrowright']
 const WORDS = {
   zelda: ['Un éclair d’épée traverse la page… Le héros est passé par ici.', 'sweep'],
   rubis: ['Une pluie de rubis ! Ta bourse déborde.', 'rupees'],
@@ -26,7 +30,7 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
 
 /** Génère les particules d'un effet (positions et délais aléatoires). */
 function makeParticles(effect, origin) {
-  const count = { rupees: 26, notes: 16, triforce: 18, hearts: 12, sparkle: 10, rain: 70 }[effect] ?? 0
+  const count = { rupees: 26, notes: 16, triforce: 18, hearts: 12, sparkle: 10, rain: 70, cucco: 12 }[effect] ?? 0
   return Array.from({ length: count }, (_, index) => ({
     id: index,
     x: origin ? origin.x : random(2, 98),
@@ -62,17 +66,25 @@ export default function Secrets() {
 
       if (effect && !reducedMotion()) {
         const id = `${effect}-${Date.now()}`
-        setEffects((list) => [...list, { id, effect, particles: makeParticles(effect, origin) }])
+        setEffects((list) => [...list, { id, effect, origin, particles: makeParticles(effect, origin) }])
         setTimeout(() => setEffects((list) => list.filter((item) => item.id !== id)), EFFECT_DURATION + 1400)
       }
     }
 
     // Commandes tapées au clavier (hors champs de formulaire)
     let konami = 0
+    let lullaby = 0
     let typed = ''
     const onKey = (event) => {
       if (event.target.closest?.('input, textarea, select, [contenteditable]')) return
       const key = event.key.toLowerCase()
+
+      lullaby = key === LULLABY[lullaby] ? lullaby + 1 : key === LULLABY[0] ? 1 : 0
+      if (lullaby === LULLABY.length) {
+        lullaby = 0
+        revealSecret('♪ La Berceuse de Zelda résonne… Une porte scellée s’ouvre quelque part.', 'notes')
+        return
+      }
 
       konami = key === KONAMI[konami] ? konami + 1 : key === KONAMI[0] ? 1 : 0
       if (konami === KONAMI.length) {
@@ -146,7 +158,7 @@ export default function Secrets() {
 
   return (
     <>
-      {effects.map(({ id, effect, particles }) => (
+      {effects.map(({ id, effect, origin, particles }) => (
         <div key={id} className={`fx fx--${effect}`} aria-hidden="true">
           {effect === 'fairy' && (
             <span className="fx__fairy">
@@ -155,6 +167,12 @@ export default function Secrets() {
             </span>
           )}
           {effect === 'sweep' && <span className="fx__sweep" />}
+          {effect === 'navi' && (
+            <span className="fx__navi" style={{ '--x': `${origin?.x ?? 50}%`, '--y': `${origin?.y ?? 200}px` }}>
+              <span className="fx__wing" />
+              <span className="fx__wing fx__wing--right" />
+            </span>
+          )}
           {effect === 'moon' && (
             <span className="fx__moon">
               <span />
@@ -227,6 +245,18 @@ function Particle({ effect, index }) {
     )
   }
   if (effect === 'rain') return <span className="fx__drop" />
+  if (effect === 'cucco') {
+    return (
+      <svg viewBox="0 0 32 28">
+        <path d="M6 16c0-6 5-10 11-10 4 0 7 2 9 5l4-1-2 4c1 5-3 10-11 10C10 24 6 21 6 16Z" fill="#fff" stroke="#b9a99a" strokeWidth="1" />
+        <path d="M25 8c0-2 1-4 3-4-1 1 0 2 1 2-1 1-2 2-4 2Z" fill="#e0412f" />
+        <path d="M29 11l3 1-3 1Z" fill="#f2b51f" />
+        <circle cx="26.5" cy="10.5" r="0.9" fill="#222" />
+        <path d="M4 14l-3-3 4 1-2-4 4 3" fill="#fff" stroke="#b9a99a" strokeWidth="0.8" />
+        <path d="M14 24v3M19 24v3" stroke="#f2b51f" strokeWidth="1.4" strokeLinecap="round" />
+      </svg>
+    )
+  }
   if (effect === 'hearts') {
     return (
       <svg viewBox="0 0 20 18">

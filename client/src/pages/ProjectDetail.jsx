@@ -67,16 +67,22 @@ export default function ProjectDetail() {
         <aside className="project-detail__aside">
           <dl>
             <div>
-              <dt>Catégorie</dt>
+              <dt>
+                <Icon name="folder" /> Catégorie
+              </dt>
               <dd>{project.category.name}</dd>
             </div>
             <div>
-              <dt>Réalisation</dt>
+              <dt>
+                <Icon name="calendar" /> Réalisation
+              </dt>
               <dd>{formatMonth(project.date) || '—'}</dd>
             </div>
             {project.skills.length > 0 && (
               <div>
-                <dt>Compétences utilisées</dt>
+                <dt>
+                  <Icon name="code" /> Compétences utilisées
+                </dt>
                 <dd>
                   <ul className="tag-list">
                     {project.skills.map((skill) => (
@@ -88,8 +94,8 @@ export default function ProjectDetail() {
             )}
           </dl>
           {project.githubUrl && (
-            <a className="text-link" href={project.githubUrl} target="_blank" rel="noreferrer">
-              Voir le code sur GitHub <Icon name="arrowUpRight" />
+            <a className="text-link text-link--icon" href={project.githubUrl} target="_blank" rel="noreferrer">
+              <Icon name="github" /> Voir le code sur GitHub
             </a>
           )}
         </aside>

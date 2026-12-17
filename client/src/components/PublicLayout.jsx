@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { useApi } from '../hooks/useApi.js'
 import { useTheme } from '../hooks/useTheme.js'
-import Cursor from './Cursor.jsx'
 import Footer from './Footer.jsx'
 import Header from './Header.jsx'
 import Secrets, { Spotlight } from './Secrets.jsx'
@@ -27,9 +26,6 @@ export default function PublicLayout() {
     <div className="app">
       <Spotlight />
       <div className="read-progress" aria-hidden="true" />
-      <Cursor />
-      {/* Rideau qui balaie l’écran à chaque changement de page */}
-      <div className="page-curtain" key={`curtain-${pathname}`} aria-hidden="true" />
       <a className="skip-link" href="#contenu">
         Aller au contenu
       </a>

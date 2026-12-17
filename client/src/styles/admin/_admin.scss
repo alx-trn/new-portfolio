@@ -1,20 +1,22 @@
 @use '../abstracts' as *;
 
+// Administration — même identité que le site : Fraunces, encre, violet et rose discrets
 .admin {
   display: grid;
   min-height: 100vh;
 
   @include up(lg) {
-    grid-template-columns: 260px 1fr;
+    grid-template-columns: 250px 1fr;
   }
 
   &__sidebar {
     display: flex;
     flex-direction: column;
-    gap: 24px;
-    padding: 24px 16px;
+    gap: 28px;
+    padding: 28px 20px;
     border-right: 1px solid var(--border);
-    background: var(--surface);
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+    backdrop-filter: blur(8px);
 
     @include up(lg) {
       position: sticky;
@@ -26,15 +28,30 @@
     @include down(lg) {
       border-right: 0;
       border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
     }
   }
 
   &__brand {
     @include flex-between;
-    padding-inline: 8px;
-    font-family: $font-display;
-    font-weight: 800;
-    font-size: 1.1rem;
+
+    strong {
+      display: block;
+      font-family: $font-display;
+      font-size: 1.45rem;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+    }
+
+    small {
+      display: block;
+      margin-top: 2px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
   }
 
   &__nav {
@@ -50,16 +67,32 @@
     }
 
     a {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 12px;
-      border-radius: $radius-md;
+      padding: 9px 12px;
+      border-radius: $radius-sm;
       color: var(--text-muted);
       text-decoration: none;
       font-weight: 500;
+      font-size: 0.95rem;
       @include transition(color, background-color);
       @include focus-ring;
+
+      // Trait rose devant la page active
+      &::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 50%;
+        width: 2px;
+        height: 0;
+        border-radius: 2px;
+        background: linear-gradient(var(--accent), var(--accent-2));
+        transform: translateY(-50%);
+        transition: height $duration $ease-out;
+      }
 
       &:hover {
         color: var(--text);
@@ -68,8 +101,15 @@
 
       &.active {
         color: var(--text);
-        background: var(--accent-soft);
+
+        &::before {
+          height: 60%;
+        }
       }
+    }
+
+    .button {
+      justify-self: start;
     }
   }
 
@@ -77,9 +117,10 @@
     min-width: 22px;
     padding: 1px 7px;
     border-radius: $radius-pill;
-    background: var(--accent);
-    color: #fff;
-    font-size: 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    color: var(--accent);
+    font-size: 0.72rem;
+    font-weight: 600;
     text-align: center;
   }
 
@@ -87,8 +128,9 @@
     display: grid;
     gap: 8px;
     margin-top: auto;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     color: var(--text-muted);
+    overflow-wrap: anywhere;
 
     @include down(lg) {
       display: none;
@@ -102,68 +144,92 @@
   }
 
   &__main {
-    padding: clamp(24px, 4vw, 48px);
+    width: 100%;
+    max-width: 1100px;
+    padding: clamp(28px, 5vw, 64px) clamp(20px, 4vw, 56px) 64px;
     min-width: 0;
+    animation: page-in 0.3s ease-out both;
   }
 
   &__header {
     display: flex;
     flex-wrap: wrap;
-    gap: 16px;
+    gap: 16px 24px;
     justify-content: space-between;
-    align-items: center;
-    margin-bottom: 32px;
+    align-items: flex-end;
+    margin-bottom: clamp(28px, 4vw, 44px);
 
     h1 {
-      font-size: clamp(1.75rem, 3vw, 2.25rem);
+      @include display(clamp(2.2rem, 4.2vw, 3.2rem));
+    }
+
+    .eyebrow {
+      margin-bottom: 8px;
+      color: var(--accent);
     }
   }
 
   &__panel {
-    @include card;
     padding: clamp(20px, 3vw, 32px);
+    border: 1px solid var(--border);
+    border-radius: $radius-md;
+    background: color-mix(in srgb, var(--surface) 85%, transparent);
 
     & + & {
-      margin-top: 24px;
+      margin-top: 20px;
     }
 
     h2 {
-      font-size: 1.2rem;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
+      font-size: 1.5rem;
     }
   }
 }
 
+// Compteurs du tableau de bord : grands chiffres comme sur l'accueil
 .stats {
   display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 1px;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   margin-bottom: 24px;
+  border: 1px solid var(--border);
+  border-radius: $radius-md;
+  overflow: hidden;
+  background: var(--border);
 }
 
 .stat {
   display: grid;
-  gap: 4px;
-  padding: 20px;
-  @include card;
+  gap: 6px;
+  padding: 22px 20px;
+  background: var(--bg);
+  color: inherit;
   text-decoration: none;
-  @include transition(border-color, transform);
+  @include transition(background-color);
 
   &:hover {
-    border-color: var(--accent);
-    transform: translateY(-2px);
+    background: var(--surface-2);
+
+    .stat__value {
+      color: var(--accent);
+    }
   }
 
   &__value {
     font-family: $font-display;
-    font-size: 2.25rem;
-    font-weight: 800;
+    font-size: 2.6rem;
+    font-weight: 400;
     line-height: 1;
+    font-variant-numeric: lining-nums tabular-nums;
+    @include transition(color);
   }
 
   &__label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
     color: var(--text-muted);
-    font-size: 0.9rem;
   }
 }
 
@@ -185,12 +251,19 @@
   }
 
   th {
-    font-family: $font-mono;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
     color: var(--text-muted);
-    font-weight: 500;
+    font-weight: 600;
+  }
+
+  tbody tr {
+    @include transition(background-color);
+
+    &:hover {
+      background: color-mix(in srgb, var(--surface-2) 60%, transparent);
+    }
   }
 
   tr:last-child td {
@@ -242,9 +315,10 @@
     align-items: center;
     gap: 6px;
     padding: 6px 12px;
-    border-radius: $radius-pill;
+    border-radius: $radius-sm;
     border: 1px solid var(--border);
     cursor: pointer;
+    font-size: 0.92rem;
     @include transition(border-color, background-color);
 
     &:has(input:checked) {
@@ -267,7 +341,9 @@
 }
 
 .media-card {
-  @include card;
+  border: 1px solid var(--border);
+  border-radius: $radius-md;
+  background: var(--surface);
   overflow: hidden;
   display: grid;
 
@@ -328,15 +404,32 @@
   padding: 24px;
 
   &__card {
-    width: min(420px, 100%);
+    width: min(440px, 100%);
     display: grid;
-    gap: 24px;
-    padding: 40px 32px;
-    @include card;
+    gap: 22px;
+    padding: clamp(28px, 5vw, 44px);
+    border: 1px solid var(--border);
+    border-radius: $radius-md;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
     box-shadow: var(--shadow);
+    animation: page-in 0.3s ease-out both;
+
+    .eyebrow {
+      margin-bottom: 8px;
+      color: var(--accent);
+    }
 
     h1 {
-      font-size: 2rem;
+      @include display(2.6rem);
+      margin-bottom: 8px;
+    }
+
+    .muted {
+      font-size: 0.92rem;
+    }
+
+    .text-link {
+      justify-self: start;
     }
   }
 }

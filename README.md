@@ -15,16 +15,17 @@ niveau, contact), liste des projets filtrable par catégorie, page détail
 (labels, compétences utilisées, galerie et visionneuse), CV en PDF (affichage
 et téléchargement direct), formulaire de contact, thème clair/sombre, mise en
 page responsive. L’administration s’ouvre par le petit masque (clin d’œil à
-*Majora’s Mask*) en haut à droite.
+*Majora’s Mask*) dans le pied de page, à côté de la Triforce.
 
-L’accueil se lit de haut en bas : présentation (nom à gauche, texte et liens à
-droite), puis À propos, Projets, Compétences et Contact, chaque section avec son
-titre à gauche et son contenu à droite. Pas de bouton coloré : les actions sont
-des liens soulignés. Animations : rideau violet → rose entre les pages, lettres
-du nom au chargement, parallaxe du haut de page, compteurs, première phrase de
-l’À propos dévoilée mot à mot, grands numéros de section qui glissent, contenus
-qui apparaissent au défilement, lignes de projet surlignées au survol, anneau
-qui suit le curseur, fil de lecture et défilement fluide.
+L’accueil se lit de haut en bas : le nom en très grand sur toute la largeur, la
+présentation et les liens en dessous, puis À propos, Projets, Compétences et
+Contact, chacune dans une carte légèrement teintée (titre à gauche, contenu à
+droite). Titres en Cormorant Garamond, texte en Inter. Pas de bouton coloré : les actions sont
+des liens soulignés. Animations : lettres du nom au chargement, parallaxe du
+haut de page, compteurs, première phrase de l’À propos dévoilée mot à mot,
+contenus qui apparaissent au défilement, lignes de projet surlignées au survol,
+fil de lecture et défilement fluide. L’administration reprend la même identité
+(titres Fraunces, couleurs, halo discret).
 
 **Administration** (`/admin`) : tableau de bord, gestion des projets (catégorie,
 labels, compétences, images), catégories, labels, compétences, images,
@@ -62,14 +63,17 @@ Des clins d’œil discrets à *The Legend of Zelda*, chacun avec sa petite anim
 | N’importe où | Taper `tempete` | Chant des tempêtes : il pleut sur la page |
 | N’importe où | Taper `soleil` | Chant du soleil : bascule jour / nuit |
 | N’importe où | ↑ ↑ ↓ ↓ ← → ← → B A | Une fée traverse l’écran |
+| N’importe où | ← ↑ → ← ↑ → | Berceuse de Zelda : notes de musique |
 | N’importe où | Ne pas cliquer pendant 45 s | « Hey ! Listen ! » (une fois par visite) |
 | Haut de page | Survoler les lettres du nom | Elles sautillent |
 | Haut de page | 5 clics rapides sur le nom | Des cœurs jaillissent |
 | En-tête | 3 clics rapides sur le bouton de thème | La lune tombe (« plus que 72 heures ! ») |
-| En-tête | Survoler le masque en haut à droite | Il prend ses couleurs, ses yeux suivent la souris ; un clic ouvre l’administration |
+| Projets (accueil) | Survoler un projet plus de 2,5 s | Navi apparaît : « Hey ! Regarde ! » (une fois par visite) |
 | Compétences | Double-cliquer une compétence | « Tu as obtenu : … ! » avec des étincelles |
 | Bas de l’accueil | Faire défiler jusqu’en bas | Un Korok sort : « Yahaha ! » (une fois par visite) |
 | Pied de page | Survoler puis cliquer la Triforce | Elle s’allume, puis pluie de Triforces |
+| Pied de page | 10 clics rapides sur « Portfolio » | Les Cocottes débarquent |
+| Pied de page | Survoler le masque à côté de la Triforce | Il prend ses couleurs, ses yeux suivent la souris ; un clic ouvre l’administration |
 
 Les commandes sont ignorées pendant la saisie dans un formulaire, et les
 animations sont désactivées si le système demande de réduire les animations.

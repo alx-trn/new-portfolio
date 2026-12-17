@@ -128,3 +128,22 @@
     height: 17px;
   }
 }
+
+// Lien avec une icône devant le texte (GitHub, LinkedIn, e-mail, CV…)
+.text-link--icon {
+  gap: 8px;
+
+  > svg:first-child {
+    width: 16px;
+    height: 16px;
+    color: var(--text-muted);
+    @include transition(color);
+  }
+
+  @include hover {
+    > svg:first-child {
+      color: var(--accent);
+      transform: none;
+    }
+  }
+}

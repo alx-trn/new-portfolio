@@ -80,7 +80,16 @@
 
     dt {
       @include label;
+      display: flex;
+      align-items: center;
+      gap: 6px;
       margin-bottom: 4px;
+
+      svg {
+        width: 14px;
+        height: 14px;
+        color: var(--accent);
+      }
     }
 
     dd {
