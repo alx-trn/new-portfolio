@@ -9,24 +9,42 @@ import Field from './Field.jsx'
 export default function Login() {
   useDocumentTitle('Connexion')
   useTheme()
-  const { user, login } = useAuth()
+  const { user, login, verifyCode } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const [values, setValues] = useState({ email: '', password: '' })
+  const [values, setValues] = useState({ email: '', password: '', code: '' })
+  // Ticket reçu après le mot de passe quand un code à 6 chiffres est demandé
+  const [ticket, setTicket] = useState(null)
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
 
   if (user) return <Navigate to="/admin" replace />
+
+  const goToAdmin = () => {
+    const from = location.state?.from
+    navigate(from?.startsWith('/admin') ? from : '/admin', { replace: true })
+  }
 
   const submit = async (event) => {
     event.preventDefault()
     setSending(true)
     setError('')
     try {
-      await login(values.email, values.password)
-      const from = location.state?.from
-      navigate(from?.startsWith('/admin') ? from : '/admin', { replace: true })
+      if (ticket) {
+        await verifyCode(ticket, values.code)
+        goToAdmin()
+        return
+      }
+      const result = await login(values.email, values.password)
+      if (result.twoFactor) {
+        setTicket(result.ticket)
+        setSending(false)
+        return
+      }
+      goToAdmin()
     } catch (loginError) {
+      // Ticket expiré : on revient à l'étape du mot de passe
+      if (ticket && loginError.status === 401 && /expirée/.test(loginError.message)) setTicket(null)
       setError(loginError.message)
       setSending(false)
     }
@@ -43,23 +61,41 @@ export default function Login() {
           <h1>Connexion</h1>
           <p className="muted">Connectez-vous pour modifier le contenu du portfolio.</p>
         </div>
-        <Field label="E-mail" name="email" type="email" autoComplete="username" required value={values.email} onChange={update} />
-        <Field
-          label="Mot de passe"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          value={values.password}
-          onChange={update}
-        />
+        {ticket ? (
+          <Field
+            label="Code de vérification"
+            name="code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9 ]*"
+            maxLength={7}
+            required
+            autoFocus
+            value={values.code}
+            onChange={update}
+            hint="Ouvrez votre application d’authentification et saisissez le code à 6 chiffres affiché pour Portfolio."
+          />
+        ) : (
+          <>
+            <Field label="E-mail" name="email" type="email" autoComplete="username" required value={values.email} onChange={update} />
+            <Field
+              label="Mot de passe"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={values.password}
+              onChange={update}
+            />
+          </>
+        )}
         {error && (
           <p className="alert alert--error" role="alert">
             {error}
           </p>
         )}
         <button type="submit" className="button button--primary" disabled={sending}>
-          {sending ? 'Connexion…' : 'Se connecter'}
+          {sending ? 'Connexion…' : ticket ? 'Valider le code' : 'Se connecter'}
         </button>
         <Link to="/" className="text-link">
           ← Retour au portfolio

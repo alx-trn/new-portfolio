@@ -14,8 +14,17 @@ export function AuthProvider({ children }) {
       .finally(() => setChecking(false))
   }, [])
 
+  // Étape 1. Renvoie { twoFactor: true, ticket } si un code à 6 chiffres est demandé.
   const login = useCallback(async (email, password) => {
     const data = await api('/auth/login', { method: 'POST', body: { email, password } })
+    if (data.twoFactor) return data
+    setUser(data.user)
+    return { twoFactor: false }
+  }, [])
+
+  // Étape 2 : code de l'application d'authentification
+  const verifyCode = useCallback(async (ticket, code) => {
+    const data = await api('/auth/login/code', { method: 'POST', body: { ticket, code } })
     setUser(data.user)
   }, [])
 
@@ -24,7 +33,10 @@ export function AuthProvider({ children }) {
     setUser(null)
   }, [])
 
-  const value = useMemo(() => ({ user, checking, login, logout, setUser }), [user, checking, login, logout])
+  const value = useMemo(
+    () => ({ user, checking, login, verifyCode, logout, setUser }),
+    [user, checking, login, verifyCode, logout],
+  )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 

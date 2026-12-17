@@ -4,6 +4,13 @@ import { config } from '../../config.js'
 import { requireAuth } from '../../middleware/auth.js'
 import { imageUpload, pdfUpload, removeUpload } from '../../middleware/upload.js'
 import { buildTestEmail, mailProvider, sendMail } from '../../services/mailer.js'
+import {
+  confirmTwoFactorSetup,
+  disableTwoFactor,
+  startTwoFactorSetup,
+  twoFactorEnabled,
+  verifyTwoFactorCode,
+} from '../../services/security.js'
 import { getProject, listProjects } from '../../services/projects.js'
 import { HttpError, notFound, parseId } from '../../utils/http.js'
 import { validate } from '../../utils/validate.js'
@@ -326,6 +333,31 @@ router.post('/admin/mail/test', async (request, response) => {
   const result = await sendMail(buildTestEmail())
   if (!result.ok) throw new HttpError(502, `L’e-mail de test n’a pas pu être envoyé : ${result.error}`)
   response.json({ ok: true, to: config.mail.to })
+})
+
+// Double authentification (code à 6 chiffres) ---------------------------------
+const codeSchema = { code: { type: 'string', required: true, max: 10 } }
+
+router.get('/admin/2fa', (request, response) => {
+  response.json({ enabled: twoFactorEnabled() })
+})
+
+router.post('/admin/2fa/setup', async (request, response) => {
+  if (twoFactorEnabled()) throw new HttpError(409, 'La double authentification est déjà activée.')
+  response.json(await startTwoFactorSetup(request.user.email))
+})
+
+router.post('/admin/2fa/enable', (request, response) => {
+  const { code } = validate(request.body, codeSchema)
+  if (!confirmTwoFactorSetup(code)) throw new HttpError(422, 'Code incorrect : vérifiez l’heure de votre téléphone et réessayez.')
+  response.json({ enabled: true })
+})
+
+router.post('/admin/2fa/disable', (request, response) => {
+  const { code } = validate(request.body, codeSchema)
+  if (!verifyTwoFactorCode(code)) throw new HttpError(422, 'Code incorrect ou déjà utilisé.')
+  disableTwoFactor()
+  response.json({ enabled: false })
 })
 
 export default router

@@ -41,6 +41,7 @@ export const config = {
   },
   paths: {
     uploads: path.join(serverRoot, 'uploads'),
+    data: path.join(serverRoot, 'data'),
     clientDist: path.resolve(serverRoot, '..', 'client', 'dist'),
   },
 }

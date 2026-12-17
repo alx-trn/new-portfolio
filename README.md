@@ -112,8 +112,10 @@ npm run install:all
 npm run create-admin --prefix server
 ```
 
-Le script demande l’e-mail et le mot de passe (12 caractères minimum) du compte
-administrateur. Si les données de démonstration sont importées, il reprend
+Le script demande l’e-mail et le mot de passe du compte administrateur. Le mot
+de passe doit être fort : 14 caractères minimum, au moins 3 types de caractères
+(minuscules, majuscules, chiffres, symboles), sans mot trop courant (« admin »,
+« azerty », « motdepasse »…) ni l’adresse e-mail. Si les données de démonstration sont importées, il reprend
 l’utilisateur « alex tiron » et lui donne cet e-mail et ce mot de passe ; sinon il
 demande aussi le prénom et le nom. Il peut être relancé pour changer le mot de passe.
 
@@ -150,6 +152,31 @@ simple avec une adresse Gmail est l’envoi SMTP :
 L’API Resend reste possible (`RESEND_API_KEY`) si `SMTP_USER` est vide. Le mot
 de passe d’application et la clé API ne doivent jamais être commités : ils
 restent dans `server/.env`, ignoré par Git.
+
+## Sécurité de l’administration
+
+L’accès par le masque reste visible de tous, mais la connexion est protégée :
+
+- **Mot de passe fort** imposé par `npm run create-admin` (voir plus haut),
+  stocké chiffré avec bcrypt.
+- **Verrouillage du compte** : après 5 échecs (mot de passe ou code), la
+  connexion est bloquée 15 minutes, puis 30, 60… (24 h au maximum), quelle que
+  soit l’adresse IP de l’attaquant. Une limite de 10 essais par adresse IP
+  s’ajoute.
+- **Double authentification** (code à 6 chiffres) : à activer dans
+  **Administration → Profil & CV**, en scannant le QR code avec Google
+  Authenticator, Microsoft Authenticator, 2FAS… Ensuite, chaque connexion
+  demande le mot de passe puis le code. Un code ne sert qu’une fois.
+
+L’état (verrouillages, secret de la double authentification) est conservé dans
+`server/data/security.json`, ignoré par Git. Outils de secours, à lancer sur
+l’ordinateur qui fait tourner le serveur :
+
+```bash
+npm run security --prefix server -- unlock votre@email.fr   # débloquer le compte
+npm run security --prefix server -- disable-2fa             # téléphone perdu
+npm run security --prefix server -- status                  # état actuel
+```
 
 ## Production
 

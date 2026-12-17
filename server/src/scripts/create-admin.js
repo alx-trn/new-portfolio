@@ -9,6 +9,7 @@
 import readline from 'node:readline/promises'
 import bcrypt from 'bcryptjs'
 import { pool, query } from '../db.js'
+import { passwordProblems } from '../utils/password.js'
 
 async function ask(rl, question) {
   return (await rl.question(question)).trim()
@@ -17,10 +18,13 @@ async function ask(rl, question) {
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout })
 try {
   const email = (process.argv[2] ?? (await ask(rl, 'E-mail administrateur : '))).toLowerCase()
-  const password = process.argv[3] ?? (await ask(rl, 'Mot de passe (12 caractères min.) : '))
+  const password = process.argv[3] ?? (await ask(rl, 'Mot de passe (14 caractères min., 3 types de caractères) : '))
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('E-mail invalide.')
-  if (password.length < 12) throw new Error('Le mot de passe doit contenir au moins 12 caractères.')
+  const problems = passwordProblems(password, email)
+  if (problems.length > 0) {
+    throw new Error(`Mot de passe trop faible. Il faut : ${problems.join(' ; ')}.`)
+  }
 
   const hash = await bcrypt.hash(password, 12)
 

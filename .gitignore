@@ -4,6 +4,8 @@ dist/
 dist-ssr/
 
 # Variables d'environnement et secrets
+# (server/data contient l'état de sécurité : verrouillages, secret de double authentification)
+server/data/
 .env
 .env.*
 !.env.example
