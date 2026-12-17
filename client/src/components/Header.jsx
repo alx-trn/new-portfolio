@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router'
 import Icon from './Icon.jsx'
+import { Triforce } from './Secrets.jsx'
 import { revealSecret } from './secret.js'
 
 const LINKS = [
@@ -36,9 +37,13 @@ export default function Header({ theme, onToggleTheme }) {
   return (
     <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
       <div className="container site-header__inner">
-        <Link to="/" className="site-header__brand">
-          Portfolio
-        </Link>
+        {/* La Triforce sert de point final à « Portfolio » (easter egg) */}
+        <span className="site-header__brand-wrap">
+          <Link to="/" className="site-header__brand">
+            Portfolio
+          </Link>
+          <Triforce />
+        </span>
 
         <nav className={`nav${open ? ' is-open' : ''}`} aria-label="Navigation principale">
           <button

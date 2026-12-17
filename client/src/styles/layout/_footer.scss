@@ -79,37 +79,3 @@
     }
   }
 }
-
-// Triforce cachée dans le pied de page (easter egg)
-.triforce {
-  display: inline-flex;
-  width: 14px;
-  height: 13px;
-  margin-left: 8px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  @include focus-ring;
-
-  path {
-    fill: var(--border-strong);
-    transition: fill $duration $ease-out;
-  }
-
-  @include hover {
-    path {
-      fill: var(--accent);
-    }
-
-    path:nth-child(2) {
-      transition-delay: 80ms;
-      fill: color-mix(in srgb, var(--accent) 50%, var(--accent-2));
-    }
-
-    path:nth-child(3) {
-      transition-delay: 160ms;
-      fill: var(--accent-2);
-    }
-  }
-}

@@ -1,8 +1,6 @@
 import { useRef } from 'react'
 import Icon from './Icon.jsx'
 import { CONTACT_EMAIL, SITE_NAME } from '../site.js'
-import MajoraMask from './MajoraMask.jsx'
-import { Triforce } from './Secrets.jsx'
 import { revealSecret } from './secret.js'
 
 const YEAR = new Date().getFullYear()
@@ -29,8 +27,6 @@ export default function Footer({ profile }) {
           </p>
           <p className="site-footer__copy">
             © {YEAR} {profile?.fullName?.toLowerCase() || SITE_NAME} · React, Node.js &amp; MySQL
-            <Triforce />
-            <MajoraMask />
           </p>
         </div>
         <ul className="site-footer__links">

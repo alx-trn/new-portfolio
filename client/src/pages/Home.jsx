@@ -2,6 +2,7 @@ import { Link, useOutletContext } from 'react-router'
 import { Fragment, useEffect, useRef } from 'react'
 import Counter from '../components/Counter.jsx'
 import Icon from '../components/Icon.jsx'
+import MajoraMask from '../components/MajoraMask.jsx'
 import Paragraphs from '../components/Paragraphs.jsx'
 import ProjectRow from '../components/ProjectRow.jsx'
 import { WaveText } from '../components/Secrets.jsx'
@@ -64,6 +65,8 @@ export default function Home() {
       <section className="intro" aria-labelledby="intro-name" ref={introRef}>
         <h1 className="intro__name" id="intro-name" onClick={onNameClick}>
           <WaveText text={name} />
+          {/* Le masque de Majora sert de point final au nom (accès à l'administration) */}
+          <MajoraMask variant="dot" />
         </h1>
         <div className="intro__grid">
           <div className="intro__left">
