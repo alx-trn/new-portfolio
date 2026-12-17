@@ -1,16 +1,16 @@
 @use '../abstracts' as *;
 
-// En-tête : « Portfolio » · navigation · thème + accès admin
+// En-tête : « Portfolio » · navigation en texte · thème + accès admin
 .site-header {
   position: sticky;
   top: 0;
   z-index: 50;
   border-bottom: 1px solid transparent;
-  @include transition(background-color, border-color, backdrop-filter);
+  @include transition(background-color, border-color);
 
   &.is-scrolled {
-    background: color-mix(in srgb, var(--bg) 82%, transparent);
-    backdrop-filter: blur(14px);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px);
     border-bottom-color: var(--border);
   }
 
@@ -22,48 +22,35 @@
   }
 
   &__brand {
-    font-weight: 800;
-    font-size: 1.1rem;
-    letter-spacing: -0.02em;
+    font-family: $font-display;
+    font-size: 1.2rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
     text-decoration: none;
     color: var(--text);
     @include focus-ring;
-
-    // Petit point en dégradé après le mot
-    &::after {
-      content: '';
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      margin-left: 3px;
-      border-radius: 50%;
-      background: var(--accent-2);
-    }
   }
 
   &__actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 4px;
   }
 }
 
 .nav {
   margin-left: auto;
 
-  @include up(md) {
-    margin-inline: auto;
-  }
-
   &__toggle {
     display: inline-flex;
-    padding: 6px 14px;
-    border-radius: $radius-pill;
-    border: 1px solid var(--border);
-    background: var(--surface);
+    padding: 6px 4px;
+    border: 0;
+    background: none;
     color: var(--text);
-    font-weight: 600;
-    font-size: 0.88rem;
+    font-weight: 500;
+    font-size: 0.93rem;
+    text-decoration: underline;
+    text-underline-offset: 4px;
     @include focus-ring;
 
     @include up(md) {
@@ -78,43 +65,39 @@
 
     @include up(md) {
       display: flex;
-      gap: 4px;
-      padding: 4px;
-      border-radius: $radius-pill;
-      background: color-mix(in srgb, var(--surface) 70%, transparent);
-      border: 1px solid var(--border);
+      gap: 24px;
     }
   }
 
   &.is-open &__list {
     position: absolute;
     top: $header-height;
-    left: var(--gutter);
-    right: var(--gutter);
+    left: 0;
+    right: 0;
     display: grid;
-    gap: 4px;
-    padding: 8px;
-    border-radius: $radius-lg;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow);
+    gap: 2px;
+    padding: 8px var(--gutter) 16px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
 
     @include up(md) {
       position: static;
       display: flex;
-      box-shadow: none;
+      padding: 0;
+      border: 0;
+      background: none;
     }
   }
 
   &__link {
     display: block;
-    padding: 7px 16px;
-    border-radius: $radius-pill;
+    padding: 6px 0;
+    border-bottom: 2px solid transparent;
     color: var(--text-muted);
-    font-weight: 600;
-    font-size: 0.92rem;
+    font-weight: 500;
+    font-size: 0.93rem;
     text-decoration: none;
-    @include transition(color, background-color);
+    @include transition(color, border-color);
     @include focus-ring;
 
     @include hover {
@@ -123,31 +106,29 @@
 
     &.active {
       color: var(--text);
-      background: var(--surface-2);
+      border-bottom-color: var(--accent-2);
     }
   }
 }
 
-// Bouton d'accès à l'administration
+// Accès à l'administration : simple lien avec un cadenas
 .admin-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 38px;
-  padding: 0 14px;
-  border-radius: $radius-pill;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 0.88rem;
-  font-weight: 600;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: $radius-sm;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
   text-decoration: none;
-  @include transition(border-color, color);
+  @include transition(color, background-color);
   @include focus-ring;
 
   @include hover {
-    border-color: var(--accent);
-    color: var(--accent);
+    color: var(--text);
+    background: var(--surface-2);
   }
 
   svg {
@@ -159,9 +140,5 @@
     span {
       @include visually-hidden;
     }
-
-    padding: 0;
-    width: 38px;
-    justify-content: center;
   }
 }

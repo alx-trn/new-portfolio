@@ -88,8 +88,8 @@ export default function ProjectDetail() {
             )}
           </dl>
           {project.githubUrl && (
-            <a className="button button--primary" href={project.githubUrl} target="_blank" rel="noreferrer">
-              <Icon name="github" /> Voir le code
+            <a className="text-link" href={project.githubUrl} target="_blank" rel="noreferrer">
+              Voir le code sur GitHub <Icon name="arrowUpRight" />
             </a>
           )}
         </aside>
