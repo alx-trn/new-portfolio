@@ -6,7 +6,7 @@ import helmet from 'helmet'
 import { config } from './config.js'
 import { errorHandler, notFoundHandler } from './middleware/errors.js'
 import { runDataFixes } from './migrations.js'
-import { isMailerConfigured } from './services/mailer.js'
+import { mailProvider } from './services/mailer.js'
 import adminRouter from './routes/admin/index.js'
 import authRouter from './routes/auth.js'
 import healthRouter from './routes/health.js'
@@ -63,7 +63,12 @@ await runDataFixes()
 
 app.listen(config.port, () => {
   console.log(`API Node.js disponible sur http://localhost:${config.port}`)
-  if (!isMailerConfigured()) {
-    console.log('E-mails de contact désactivés : RESEND_API_KEY ou CONTACT_TO manquant dans server/.env.')
+  const provider = mailProvider()
+  if (provider === 'smtp') {
+    console.log(`E-mails de contact : envoi SMTP (${config.mail.smtp.host}) vers ${config.mail.to}.`)
+  } else if (provider === 'resend') {
+    console.log(`E-mails de contact : envoi via Resend vers ${config.mail.to}.`)
+  } else {
+    console.log('E-mails de contact désactivés : renseignez CONTACT_TO et SMTP_USER/SMTP_PASS (ou RESEND_API_KEY) dans server/.env.')
   }
 })

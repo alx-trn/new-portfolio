@@ -156,6 +156,130 @@ function ProfileEditor({ profile }) {
           )}
         </div>
       </section>
+      <TwoFactorPanel />
     </>
+  )
+}
+
+/** Activation / désactivation de la double authentification (code à 6 chiffres). */
+function TwoFactorPanel() {
+  const status = useApi('/admin/2fa')
+  const [setup, setSetup] = useState(null)
+  const [code, setCode] = useState('')
+  const [message, setMessage] = useState(null)
+  const [busy, setBusy] = useState(false)
+
+  const run = async (action) => {
+    setBusy(true)
+    setMessage(null)
+    try {
+      await action()
+    } catch (error) {
+      setMessage({ type: 'error', text: error.message })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const start = () =>
+    run(async () => {
+      setSetup(await api('/admin/2fa/setup', { method: 'POST' }))
+      setCode('')
+    })
+
+  const enable = (event) => {
+    event.preventDefault()
+    run(async () => {
+      await api('/admin/2fa/enable', { method: 'POST', body: { code } })
+      setSetup(null)
+      setCode('')
+      status.setData({ enabled: true })
+      setMessage({ type: 'success', text: 'Double authentification activée : un code sera demandé à chaque connexion.' })
+    })
+  }
+
+  const disable = (event) => {
+    event.preventDefault()
+    if (!window.confirm('Désactiver la double authentification ?')) return
+    run(async () => {
+      await api('/admin/2fa/disable', { method: 'POST', body: { code } })
+      setCode('')
+      status.setData({ enabled: false })
+      setMessage({ type: 'success', text: 'Double authentification désactivée.' })
+    })
+  }
+
+  const codeField = (
+    <Field
+      label="Code à 6 chiffres"
+      name="code"
+      inputMode="numeric"
+      autoComplete="one-time-code"
+      maxLength={7}
+      required
+      value={code}
+      onChange={(event) => setCode(event.target.value)}
+    />
+  )
+
+  return (
+    <section className="admin__panel" style={{ marginTop: 24 }}>
+      <h2>Double authentification</h2>
+      {!status.data ? (
+        <p className="muted">Chargement…</p>
+      ) : status.data.enabled ? (
+        <form className="form" onSubmit={disable}>
+          <p className="muted">
+            Activée : après le mot de passe, un code à 6 chiffres de votre application d’authentification est demandé.
+            Pour la désactiver, saisissez un code actuel.
+          </p>
+          {codeField}
+          <div className="form__actions">
+            <button type="submit" className="button button--danger" disabled={busy}>
+              Désactiver
+            </button>
+          </div>
+        </form>
+      ) : setup ? (
+        <form className="form" onSubmit={enable}>
+          <p className="muted">
+            1. Scannez ce QR code avec une application d’authentification (Google Authenticator, Microsoft
+            Authenticator, 2FAS…). 2. Saisissez le code à 6 chiffres affiché pour « Portfolio ».
+          </p>
+          <div className="two-factor__setup">
+            <img src={setup.qrCode} alt="QR code à scanner avec l’application d’authentification" width="180" height="180" />
+            <p className="muted">
+              Impossible de scanner ? Saisissez cette clé dans l’application :
+              <br />
+              <code className="two-factor__secret">{setup.secret.match(/.{1,4}/g).join(' ')}</code>
+            </p>
+          </div>
+          {codeField}
+          <div className="form__actions">
+            <button type="submit" className="button button--primary" disabled={busy}>
+              Activer
+            </button>
+            <button type="button" className="button button--ghost" onClick={() => setSetup(null)}>
+              Annuler
+            </button>
+          </div>
+        </form>
+      ) : (
+        <>
+          <p className="muted" style={{ marginBottom: 16 }}>
+            Désactivée. Avec la double authentification, votre mot de passe seul ne suffit plus pour entrer : il faut
+            aussi le code affiché par une application sur votre téléphone.
+          </p>
+          <button type="button" className="button button--primary" onClick={start} disabled={busy}>
+            Activer la double authentification
+          </button>
+        </>
+      )}
+      {message && (
+        <p className={`alert alert--${message.type}`} role="status" style={{ marginTop: 16 }}>
+          {message.text}
+        </p>
+      )}
+    </section>
   )
 }

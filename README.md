@@ -112,8 +112,10 @@ npm run install:all
 npm run create-admin --prefix server
 ```
 
-Le script demande l’e-mail et le mot de passe (12 caractères minimum) du compte
-administrateur. Si les données de démonstration sont importées, il reprend
+Le script demande l’e-mail et le mot de passe du compte administrateur. Le mot
+de passe doit être fort : 14 caractères minimum, au moins 3 types de caractères
+(minuscules, majuscules, chiffres, symboles), sans mot trop courant (« admin »,
+« azerty », « motdepasse »…) ni l’adresse e-mail. Si les données de démonstration sont importées, il reprend
 l’utilisateur « alex tiron » et lui donne cet e-mail et ce mot de passe ; sinon il
 demande aussi le prénom et le nom. Il peut être relancé pour changer le mot de passe.
 
@@ -129,22 +131,52 @@ npm run dev
 ## Recevoir les messages de contact par e-mail
 
 Chaque message du formulaire est enregistré dans la table `message` (visible
-dans **Administration → Messages**) et, si l'API est configurée, envoyé en copie
-par e-mail grâce à l'API [Resend](https://resend.com) :
+dans **Administration → Messages**). Pour le recevoir aussi par e-mail, le plus
+simple avec une adresse Gmail est l’envoi SMTP :
 
-1. Créer un compte gratuit sur resend.com **avec l'adresse qui doit recevoir les messages**.
-2. Menu **API Keys → Create API Key** (permission « Sending access »), copier la clé (`re_…`).
+1. Activer la **validation en deux étapes** du compte Google.
+2. Créer un **mot de passe d’application** sur
+   https://myaccount.google.com/apppasswords (16 caractères).
 3. Dans `server/.env` :
-   ```
-   RESEND_API_KEY=re_votre_cle
-   CONTACT_TO=votre.adresse@exemple.com
-   ```
-4. Redémarrer `npm run dev`. Au démarrage, le terminal signale si l'envoi est désactivé.
 
-Sans domaine vérifié, l'expéditeur est `onboarding@resend.dev` et Resend
-n'envoie qu'à l'adresse du compte, ce qui suffit ici. Le bouton « Répondre » de
-votre messagerie écrit directement au visiteur (en-tête `Reply-To`). Si l'envoi
-échoue, le message reste enregistré et l'erreur s'affiche dans le terminal.
+   ```
+   CONTACT_TO=votre.adresse@gmail.com
+   SMTP_USER=votre.adresse@gmail.com
+   SMTP_PASS=le-mot-de-passe-d-application
+   ```
+
+4. Redémarrer le serveur : la console affiche « E-mails de contact : envoi SMTP… ».
+5. Dans le tableau de bord de l’administration, cliquer sur **Envoyer un e-mail
+   de test** pour vérifier la réception.
+
+L’API Resend reste possible (`RESEND_API_KEY`) si `SMTP_USER` est vide. Le mot
+de passe d’application et la clé API ne doivent jamais être commités : ils
+restent dans `server/.env`, ignoré par Git.
+
+## Sécurité de l’administration
+
+L’accès par le masque reste visible de tous, mais la connexion est protégée :
+
+- **Mot de passe fort** imposé par `npm run create-admin` (voir plus haut),
+  stocké chiffré avec bcrypt.
+- **Verrouillage du compte** : après 5 échecs (mot de passe ou code), la
+  connexion est bloquée 15 minutes, puis 30, 60… (24 h au maximum), quelle que
+  soit l’adresse IP de l’attaquant. Une limite de 10 essais par adresse IP
+  s’ajoute.
+- **Double authentification** (code à 6 chiffres) : à activer dans
+  **Administration → Profil & CV**, en scannant le QR code avec Google
+  Authenticator, Microsoft Authenticator, 2FAS… Ensuite, chaque connexion
+  demande le mot de passe puis le code. Un code ne sert qu’une fois.
+
+L’état (verrouillages, secret de la double authentification) est conservé dans
+`server/data/security.json`, ignoré par Git. Outils de secours, à lancer sur
+l’ordinateur qui fait tourner le serveur :
+
+```bash
+npm run security --prefix server -- unlock votre@email.fr   # débloquer le compte
+npm run security --prefix server -- disable-2fa             # téléphone perdu
+npm run security --prefix server -- status                  # état actuel
+```
 
 ## Production
 
