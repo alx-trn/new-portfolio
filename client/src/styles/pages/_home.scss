@@ -1,221 +1,255 @@
 @use '../abstracts' as *;
 
-// Accueil — nom à droite sur deux lignes, présentation à gauche -----------
+// Accueil — présentation à gauche, carte « En bref » à droite ----------------
 .hero {
   display: grid;
-  gap: 40px;
-  padding-top: clamp(40px, 8vw, 104px);
-  padding-bottom: clamp(24px, 4vw, 48px);
+  gap: 32px;
+  padding-top: clamp(40px, 6vw, 72px);
 
   @include up(lg) {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: 64px;
-    min-height: min(560px, 70vh);
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 48px;
+    align-items: center;
+  }
+
+  &__main {
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+  }
+
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px;
+    border-radius: $radius-pill;
+    background: var(--gradient-soft);
+    border: 1px solid var(--border);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  &__pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gradient);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-2) 55%, transparent);
+    animation: pulse 2.4s infinite;
   }
 
   &__name {
-    @include display(clamp(2.8rem, 6vw, 5rem));
-    display: grid;
-    line-height: 0.9;
-    letter-spacing: -0.05em;
-
-    @include up(lg) {
-      grid-column: 2;
-      grid-row: 1;
-      text-align: right;
-      align-self: start;
-    }
-
-    span {
-      display: block;
-      animation: rise 0.9s $ease-out both;
-      animation-delay: calc(var(--i) * 90ms);
-    }
-  }
-
-  &__intro {
-    display: grid;
-    gap: 20px;
-    max-width: 460px;
-
-    @include up(lg) {
-      grid-column: 1;
-      grid-row: 1;
-    }
+    @include display(clamp(2.8rem, 6.4vw, 4.6rem));
+    padding-bottom: 0.06em;
   }
 
   &__role {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    font-family: $font-serif;
-    font-style: italic;
-    font-size: clamp(1.6rem, 2.6vw, 2.2rem);
-    line-height: 1;
-    letter-spacing: -0.01em;
-  }
-
-  &__avatar {
-    width: 1.1em;
-    height: 1.1em;
-    border-radius: 50%;
-    object-fit: cover;
-    flex-shrink: 0;
+    font-size: clamp(1.1rem, 1.8vw, 1.3rem);
+    font-weight: 700;
   }
 
   &__tagline {
-    font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+    max-width: 52ch;
     color: var(--text-muted);
+    font-size: 1.05rem;
   }
 
   &__actions {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    margin-top: 8px;
-  }
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-}
-
-// À propos ------------------------------------------------------------------
-.about {
-  display: grid;
-  gap: 48px;
-
-  @include up(lg) {
-    grid-template-columns: 1fr 2fr;
-    gap: 64px;
+    margin-top: 6px;
   }
 
-  &__statement {
-    display: grid;
-    gap: 28px;
-    align-content: start;
+  &__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    list-style: none;
+    padding: 0;
+    margin-top: 4px;
 
-    p:first-child {
-      color: var(--text);
-      font-size: clamp(1.6rem, 3.2vw, 2.6rem);
-      line-height: 1.12;
-      letter-spacing: -0.035em;
-      font-weight: 500;
-    }
-
-    p + p {
-      max-width: 60ch;
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       color: var(--text-muted);
-      font-size: 1.1rem;
+      font-size: 0.92rem;
+      font-weight: 500;
+      text-decoration: none;
+      @include transition(color);
+      @include focus-ring;
+
+      @include hover {
+        color: var(--accent);
+      }
     }
+
+    svg {
+      width: 17px;
+      height: 17px;
+    }
+  }
+}
+
+// Carte « En bref » -----------------------------------------------------------
+.profile-card {
+  position: relative;
+  display: grid;
+  gap: 20px;
+  padding: 24px;
+  @include panel;
+  border-radius: $radius-xl;
+  box-shadow: var(--shadow);
+
+  // Liseré en dégradé en haut de la carte
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    border-radius: $radius-xl $radius-xl 0 0;
+    background: var(--gradient);
+  }
+
+  &__identity {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  &__name {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  &__role {
+    color: var(--text-muted);
+    font-size: 0.9rem;
   }
 
   &__facts {
     display: grid;
-    list-style: none;
-    padding: 0;
-    align-content: start;
-    order: 2;
+    gap: 14px;
 
-    @include up(lg) {
-      order: 0;
-    }
-
-    li {
+    div {
       display: grid;
-      gap: 4px;
-      padding: 14px 0;
-      border-bottom: 1px solid var(--border);
+      gap: 2px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
     }
 
-    span:first-child {
+    dt {
       @include label;
     }
 
-    a {
-      text-decoration: none;
-      @include transition(color);
-
-      @include hover {
-        color: var(--accent);
-      }
+    dd {
+      font-weight: 600;
     }
   }
 }
 
-// Compétences : nom + niveau (texte) ---------------------------------------
-.skills {
-  display: grid;
-  list-style: none;
-  padding: 0;
-  border-top: 1px solid var(--border);
+// À propos --------------------------------------------------------------------
+.about {
+  padding: clamp(20px, 3vw, 32px);
+  @include panel;
+  background: var(--gradient-soft);
 
-  @include up(md) {
-    grid-template-columns: repeat(2, 1fr);
-    column-gap: 40px;
-  }
+  &__text {
+    display: grid;
+    gap: 14px;
+    max-width: 72ch;
 
-  @include up(lg) {
-    grid-template-columns: repeat(3, 1fr);
+    p:first-child {
+      font-size: clamp(1.1rem, 1.8vw, 1.3rem);
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    p + p {
+      color: var(--text-muted);
+    }
   }
 }
 
-.skill {
-  @include flex-between;
+// Compétences, regroupées par niveau -----------------------------------------
+.skills {
+  display: grid;
   gap: 16px;
-  padding: 18px 0;
-  border-bottom: 1px solid var(--border);
 
-  &__name {
-    font-size: 1.15rem;
-    font-weight: 500;
-    letter-spacing: -0.02em;
+  @include up(md) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  &__group {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+    padding: 20px;
+    @include panel;
   }
 
   &__level {
     @include label;
+    @include gradient-text;
+    justify-self: start;
   }
 }
 
-// Appel au contact ----------------------------------------------------------
+.skill-chip {
+  padding: 6px 12px;
+  border-radius: $radius-pill;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 0.9rem;
+  font-weight: 600;
+  @include transition(border-color, color, transform);
+
+  @include hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+  }
+}
+
+// Appel au contact ------------------------------------------------------------
 .cta {
   display: grid;
-  gap: 32px;
+  gap: 20px;
+  align-items: center;
+  padding: clamp(24px, 4vw, 40px);
+  border-radius: $radius-xl;
+  // Bordure en dégradé : fond de la carte + dégradé en arrière-plan de la bordure
+  border: 1px solid transparent;
+  background:
+    var(--gradient-soft) padding-box,
+    var(--gradient) border-box;
+
+  @include up(md) {
+    grid-template-columns: 1fr auto;
+    gap: 32px;
+  }
 
   &__title {
-    @include display(clamp(2.6rem, 7vw, 5.5rem));
-    line-height: 0.88;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    margin-bottom: 8px;
+  }
 
-    em {
-      font-weight: 400;
-      letter-spacing: -0.03em;
-    }
+  &__text {
+    color: var(--text-muted);
 
     a {
-      text-decoration: none;
-      @include transition(color);
+      color: var(--text);
+      font-weight: 600;
+      text-decoration-color: var(--accent-2);
+      text-underline-offset: 3px;
 
       @include hover {
         color: var(--accent);
       }
     }
-  }
-
-  &__row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px 32px;
-    align-items: center;
-    justify-content: space-between;
-    padding-top: 20px;
-    border-top: 1px solid var(--border);
-  }
-
-  &__note {
-    color: var(--text-muted);
   }
 }

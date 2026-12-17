@@ -5,29 +5,32 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  min-height: 46px;
-  padding: 10px 22px;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
   border-radius: $radius-pill;
   border: 1px solid var(--border-strong);
-  background: transparent;
+  background: var(--surface);
   color: var(--text);
-  font-weight: 500;
+  font-weight: 600;
+  font-size: 0.95rem;
   text-decoration: none;
   white-space: nowrap;
-  @include transition(background-color, border-color, color);
+  @include transition(background-color, border-color, color, box-shadow, transform);
   @include focus-ring;
 
   @include hover {
-    background: var(--text);
-    color: var(--on-text);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  &:active {
+    transform: translateY(1px);
   }
 
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
-    background: transparent;
-    color: var(--text);
   }
 
   svg {
@@ -36,35 +39,30 @@
     @include transition(transform);
   }
 
-  @include hover {
-    svg {
-      transform: translate(2px, -2px);
-    }
-  }
-
   &--primary {
-    background: var(--text);
-    border-color: var(--text);
-    color: var(--on-text);
+    border-color: transparent;
+    background: var(--gradient);
+    background-size: 160% 100%;
+    background-position: 0 0;
+    color: var(--on-gradient);
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 28%, transparent);
+    transition-property: background-position, box-shadow, transform;
 
     @include hover {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--on-accent);
+      background-position: 100% 0;
+      color: var(--on-gradient);
+      border-color: transparent;
+      box-shadow: 0 10px 26px color-mix(in srgb, var(--accent-2) 34%, transparent);
     }
 
     &:disabled {
-      background: var(--text);
-      color: var(--on-text);
+      box-shadow: none;
     }
   }
 
   &--ghost {
+    background: transparent;
     border-color: var(--border);
-
-    @include hover {
-      border-color: var(--text);
-    }
   }
 
   &--danger {
@@ -79,7 +77,7 @@
   }
 
   &--small {
-    min-height: 32px;
+    min-height: 34px;
     padding: 4px 14px;
     font-size: 0.85rem;
   }
@@ -93,7 +91,7 @@
   color: var(--text);
   font-weight: 500;
   text-decoration: none;
-  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  background: var(--gradient) 0 100% / 100% 1px no-repeat;
   padding-bottom: 2px;
   @include transition(color, background-size);
   @include focus-ring;
@@ -117,4 +115,28 @@
 .button.is-disabled {
   opacity: 0.5;
   pointer-events: none;
+}
+
+// Bouton rond avec icône (thème, menu)
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  @include transition(border-color, color);
+  @include focus-ring;
+
+  @include hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  svg {
+    width: 17px;
+    height: 17px;
+  }
 }

@@ -9,7 +9,7 @@ const LINKS = [
   { to: '/contact', label: 'Contact' },
 ]
 
-export default function Header({ theme, onToggleTheme, name }) {
+export default function Header({ theme, onToggleTheme }) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
@@ -24,8 +24,7 @@ export default function Header({ theme, onToggleTheme, name }) {
     <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
       <div className="container site-header__inner">
         <Link to="/" className="site-header__brand">
-          {name?.toLowerCase() || 'alex tiron'}
-          <small>développeur web</small>
+          Portfolio
         </Link>
 
         <nav className={`nav${open ? ' is-open' : ''}`} aria-label="Navigation principale">
@@ -36,7 +35,7 @@ export default function Header({ theme, onToggleTheme, name }) {
             aria-controls="main-nav"
             onClick={() => setOpen((value) => !value)}
           >
-            {open ? 'fermer' : 'menu'}
+            {open ? 'Fermer' : 'Menu'}
           </button>
           <ul className="nav__list" id="main-nav">
             {LINKS.map((link) => (
@@ -59,6 +58,10 @@ export default function Header({ theme, onToggleTheme, name }) {
           >
             <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
           </button>
+          <Link to="/admin" className="admin-link" title="Modifier le contenu du portfolio">
+            <Icon name="lock" />
+            <span>Admin</span>
+          </Link>
         </div>
       </div>
     </header>

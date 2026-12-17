@@ -20,7 +20,7 @@ export default function PublicLayout() {
       <a className="skip-link" href="#contenu">
         Aller au contenu
       </a>
-      <Header theme={theme} onToggleTheme={toggle} name={portfolio.data?.profile.fullName} />
+      <Header theme={theme} onToggleTheme={toggle} />
       <main id="contenu" className="app__main">
         <Outlet context={portfolio} />
       </main>

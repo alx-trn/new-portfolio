@@ -1,33 +1,37 @@
-// Jetons de design — éditorial, violet / rose / blanc, contrastes adoucis ---
+// Jetons de design — minimaliste : blanc, violet et rose en dégradés doux ----
 // Thème clair par défaut ; le thème sombre redéfinit les variables CSS.
 
-// Clair : blanc légèrement lavande, encre prune (pas de noir pur)
-$paper: #fbfafd;
+// Clair
+$paper: #fdfbff;
 $paper-raised: #ffffff;
-$paper-sunken: #f3eff8;
-$ink: #3a3148;
-$ink-muted: #786e86;
-$line: #e6e0ee;
-$violet: #7d5ab5;
+$paper-sunken: #f6f1fc;
+$ink: #2b2238;
+$ink-muted: #6f6680;
+$line: #ece5f4;
+$line-strong: #d9cde8;
+$violet: #7f5ae0;
+$pink: #e2709f;
 
-// Sombre : violet très foncé (pas de noir pur), texte lavande (pas de blanc pur)
-$night: #1d1825;
-$night-raised: #251f2f;
-$night-sunken: #2e2739;
-$night-ink: #ebe5f2;
-$night-muted: #a79db4;
-$night-line: #3a3246;
-$night-violet: #b9a0e8;
+// Sombre
+$night: #15111d;
+$night-raised: #1d1828;
+$night-sunken: #261f33;
+$night-ink: #f1ecf8;
+$night-muted: #a99fb8;
+$night-line: #2e263c;
+$night-line-strong: #40354f;
+$night-violet: #b59cff;
+$night-pink: #f5a3c8;
 
 $color-success: #4f9a7a;
 $color-warning: #d99a1e;
 $color-danger: #c4506a;
 
 // Typographie
-$font-body: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
-$font-display: 'Inter Tight', system-ui, sans-serif;
-$font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
-$font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
+$font-body: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+$font-display: $font-body;
+$font-serif: $font-body;
+$font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, monospace;
 
 // Points de rupture
 $breakpoints: (
@@ -38,13 +42,13 @@ $breakpoints: (
 );
 
 // Espacements, rayons, animations
-$radius-sm: 4px;
-$radius-md: 6px;
-$radius-lg: 10px;
-$radius-xl: 14px;
+$radius-sm: 6px;
+$radius-md: 10px;
+$radius-lg: 16px;
+$radius-xl: 22px;
 $radius-pill: 999px;
-$container-width: 1320px;
-$header-height: 68px;
+$container-width: 1120px;
+$header-height: 64px;
 $ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 $duration-fast: 0.18s;
 $duration: 0.35s;

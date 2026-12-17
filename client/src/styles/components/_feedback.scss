@@ -54,38 +54,3 @@
     transform: none;
   }
 }
-
-// Message « secret trouvé » (easter eggs)
-.secret-toast {
-  position: fixed;
-  left: var(--gutter);
-  bottom: 24px;
-  z-index: 300;
-  display: grid;
-  gap: 4px;
-  max-width: min(420px, calc(100vw - 2 * var(--gutter)));
-  padding: 14px 18px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--border-strong);
-  border-radius: $radius-md;
-  box-shadow: var(--shadow);
-  pointer-events: none;
-  animation: secret-in 0.4s $ease-out both;
-
-  &__label {
-    @include label;
-    color: var(--text-muted);
-  }
-
-  p {
-    font-size: 0.95rem;
-  }
-}
-
-@keyframes secret-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-}

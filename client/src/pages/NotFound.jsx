@@ -6,7 +6,7 @@ export default function NotFound() {
   return (
     <div className="container not-found">
       <p className="not-found__code">404</p>
-      <h1>page introuvable</h1>
+      <h1>Page introuvable</h1>
       <p>Cette page n’existe pas ou a été déplacée. On dirait que vous vous êtes perdu dans les Bois Perdus.</p>
       <Link to="/" className="button button--primary">
         Retour à l’accueil

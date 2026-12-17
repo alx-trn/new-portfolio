@@ -15,84 +15,56 @@
 
 .app__main {
   flex: 1;
+  padding-bottom: clamp(56px, 7vw, 88px);
 }
 
+// Sections : espacement régulier, sans grands vides
 .section {
-  padding-block: clamp(64px, 9vw, 128px) 0;
-
-  @include up(lg) {
-    display: grid;
-    grid-template-columns: 200px minmax(0, 1fr);
-    gap: 0 48px;
-    align-items: start;
-  }
+  padding-top: clamp(56px, 7vw, 88px);
 }
 
-// En-tête de section : numéro + libellé (+ lien facultatif)
+// En-tête de section : sur-titre en dégradé, titre, lien facultatif à droite
 .section-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--border-strong);
-  margin-bottom: clamp(28px, 4vw, 48px);
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 28px;
 
-  @include up(lg) {
-    position: sticky;
-    top: calc(#{$header-height} + 24px);
-    flex-direction: column;
-    gap: 10px;
-    margin-bottom: 0;
-  }
-
-  &__index,
-  &__label {
+  &__eyebrow {
     @include label;
-    color: var(--text);
+    @include gradient-text;
+    display: inline-block;
+    margin-bottom: 6px;
   }
 
-  &__label {
-    color: var(--text-muted);
-  }
-
-  > :last-child:not(.section-head__label) {
-    margin-left: auto;
-
-    @include up(lg) {
-      margin-left: 0;
-      margin-top: 8px;
-    }
+  &__title {
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
   }
 }
 
+// En-tête des pages intérieures (Projets, Contact, CV)
 .page-head {
   display: grid;
-  gap: 28px;
-  padding-top: clamp(56px, 9vw, 120px);
-  padding-bottom: clamp(40px, 6vw, 80px);
+  gap: 10px;
+  padding-top: clamp(40px, 6vw, 72px);
+  padding-bottom: 32px;
 
-  &__top {
-    @include flex-between;
-    gap: 16px;
-    padding-top: 14px;
-    border-top: 1px solid var(--border-strong);
-
-    span {
-      @include label;
-      color: var(--text);
-    }
+  &__eyebrow {
+    @include label;
+    @include gradient-text;
+    justify-self: start;
   }
 
   h1 {
-    @include display(clamp(3.5rem, 12vw, 11rem));
-    padding-bottom: 0.1em;
+    @include display(clamp(2.2rem, 5vw, 3.4rem));
   }
 
   p {
     color: var(--text-muted);
-    max-width: 52ch;
-    font-size: 1.15rem;
+    max-width: 56ch;
+    font-size: 1.08rem;
   }
 }
 

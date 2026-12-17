@@ -1,9 +1,11 @@
-/** En-tête de section éditorial : (01) — libellé ………… action facultative */
-export default function SectionHead({ index, label, children }) {
+/** En-tête de section : sur-titre en dégradé, titre et lien facultatif à droite. */
+export default function SectionHead({ eyebrow, title, children }) {
   return (
-    <div className="section-head reveal">
-      <span className="section-head__index">({String(index).padStart(2, '0')})</span>
-      <h2 className="section-head__label">{label}</h2>
+    <div className="section-head">
+      <div>
+        {eyebrow && <p className="section-head__eyebrow">{eyebrow}</p>}
+        <h2 className="section-head__title">{title}</h2>
+      </div>
       {children}
     </div>
   )

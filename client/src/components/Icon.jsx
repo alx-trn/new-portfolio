@@ -22,6 +22,12 @@ const PATHS = {
     </>
   ),
   download: <path d="M12 4v12M6 10l6 6 6-6M4 20h16" />,
+  lock: (
+    <>
+      <rect x="5" y="11" width="14" height="10" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </>
+  ),
   sun: (
     <>
       <circle cx="12" cy="12" r="4" />

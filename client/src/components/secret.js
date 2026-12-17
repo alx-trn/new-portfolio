@@ -1,6 +1,9 @@
 export const SECRET_EVENT = 'portfolio:secret'
 
-/** Affiche un message « secret trouvé » (utilisable depuis n'importe quel composant). */
-export function revealSecret(text) {
-  window.dispatchEvent(new CustomEvent(SECRET_EVENT, { detail: text }))
+/**
+ * Déclenche un easter egg : une animation (facultative) et un petit message.
+ * effect : 'fairy' | 'rupees' | 'notes' | 'triforce' | 'sweep' | 'hearts' | null
+ */
+export function revealSecret(text, effect = null, origin = null) {
+  window.dispatchEvent(new CustomEvent(SECRET_EVENT, { detail: { text, effect, origin } }))
 }

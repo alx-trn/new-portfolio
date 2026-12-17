@@ -1,23 +1,22 @@
 @use '../abstracts' as *;
 
 .site-footer {
-  margin-top: clamp(96px, 12vw, 180px);
-  padding-block: 20px 28px;
-  border-top: 1px solid var(--border-strong);
+  border-top: 1px solid var(--border);
+  padding-block: 24px;
+  font-size: 0.9rem;
 
   &__inner {
-    display: grid;
-    gap: 20px;
-
-    @include up(md) {
-      grid-template-columns: 1fr auto auto;
-      align-items: center;
-      gap: 40px;
-    }
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
   }
 
   &__copy {
-    @include label;
+    display: inline-flex;
+    align-items: center;
+    color: var(--text-muted);
   }
 
   &__links {
@@ -28,27 +27,15 @@
     padding: 0;
 
     a {
-      text-decoration: none;
-      text-transform: lowercase;
       color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
       @include transition(color);
+      @include focus-ring;
 
       @include hover {
         color: var(--accent);
       }
-    }
-  }
-
-  &__top {
-    @include label;
-    color: var(--text);
-    background: none;
-    border: 0;
-    padding: 0;
-    @include focus-ring;
-
-    @include hover {
-      color: var(--accent);
     }
   }
 }
@@ -62,26 +49,27 @@
   padding: 0;
   border: 0;
   background: none;
-  vertical-align: -1px;
   cursor: pointer;
   @include focus-ring;
 
   path {
-    fill: var(--border);
+    fill: var(--border-strong);
     transition: fill $duration $ease-out;
   }
 
   @include hover {
     path {
-      fill: var(--text-muted);
+      fill: var(--accent);
     }
 
     path:nth-child(2) {
       transition-delay: 80ms;
+      fill: color-mix(in srgb, var(--accent) 50%, var(--accent-2));
     }
 
     path:nth-child(3) {
       transition-delay: 160ms;
+      fill: var(--accent-2);
     }
   }
 }
