@@ -9,33 +9,23 @@ import { uploadImage } from './upload.js'
 
 const EMPTY = {
   title: '',
-  summary: '',
   description: '',
   categoryId: '',
-  coverUrl: '',
-  repoUrl: '',
-  demoUrl: '',
-  year: String(new Date().getFullYear()),
-  featured: false,
-  published: true,
-  position: 0,
+  githubUrl: '',
+  date: '',
   labelIds: [],
+  skillIds: [],
 }
 
 function toForm(project) {
   return {
     title: project.title,
-    summary: project.summary,
     description: project.description,
-    categoryId: project.category?.id ? String(project.category.id) : '',
-    coverUrl: project.coverUrl,
-    repoUrl: project.repoUrl,
-    demoUrl: project.demoUrl,
-    year: project.year ? String(project.year) : '',
-    featured: project.featured,
-    published: project.published,
-    position: project.position,
+    categoryId: String(project.category.id),
+    githubUrl: project.githubUrl,
+    date: project.date ?? '',
     labelIds: project.labels.map((label) => label.id),
+    skillIds: project.skills.map((skill) => skill.id),
   }
 }
 
@@ -57,6 +47,7 @@ function ProjectEditor({ id, project }) {
   const navigate = useNavigate()
   const categories = useApi('/admin/categories')
   const labels = useApi('/admin/labels')
+  const skills = useApi('/admin/skills')
 
   const [values, setValues] = useState(() => (project.data ? toForm(project.data) : EMPTY))
   const [errors, setErrors] = useState({})
@@ -70,12 +61,13 @@ function ProjectEditor({ id, project }) {
     setErrors((previous) => ({ ...previous, [name]: undefined }))
   }
 
-  const toggleLabel = (labelId) =>
+  // Coche / décoche un label ou une compétence (listes d'identifiants).
+  const toggle = (key, itemId) =>
     setValues((previous) => ({
       ...previous,
-      labelIds: previous.labelIds.includes(labelId)
-        ? previous.labelIds.filter((value) => value !== labelId)
-        : [...previous.labelIds, labelId],
+      [key]: previous[key].includes(itemId)
+        ? previous[key].filter((value) => value !== itemId)
+        : [...previous[key], itemId],
     }))
 
   const submit = async (event) => {
@@ -97,21 +89,6 @@ function ProjectEditor({ id, project }) {
       setMessage({ type: 'error', text: saveError.message })
     } finally {
       setSaving(false)
-    }
-  }
-
-  const uploadCover = async (event) => {
-    const file = event.target.files?.[0]
-    event.target.value = ''
-    if (!file) return
-    setUploading(true)
-    try {
-      const image = await uploadImage(file, { alt: values.title })
-      setValues((previous) => ({ ...previous, coverUrl: image.url }))
-    } catch (uploadError) {
-      setMessage({ type: 'error', text: uploadError.message })
-    } finally {
-      setUploading(false)
     }
   }
 
@@ -153,17 +130,7 @@ function ProjectEditor({ id, project }) {
         <section className="admin__panel">
           <h2>Informations</h2>
           <div className="form">
-            <Field label="Titre" name="title" required maxLength={160} value={values.title} onChange={update} error={errors.title} />
-            <Field
-              label="Résumé"
-              name="summary"
-              optional
-              maxLength={300}
-              value={values.summary}
-              onChange={update}
-              error={errors.summary}
-              hint="Une ou deux phrases affichées sur la carte du projet."
-            />
+            <Field label="Titre" name="title" required maxLength={150} value={values.title} onChange={update} error={errors.title} />
             <Field
               label="Description"
               name="description"
@@ -173,79 +140,49 @@ function ProjectEditor({ id, project }) {
               value={values.description}
               onChange={update}
               error={errors.description}
-              hint="Séparez les paragraphes par une ligne vide."
+              hint="Séparez les paragraphes par une ligne vide. Le premier paragraphe sert de résumé dans les listes."
             />
             <div className="form__row">
-              <Field label="Catégorie" name="categoryId" as="select" value={values.categoryId} onChange={update} error={errors.categoryId}>
-                <option value="">— Aucune —</option>
+              <Field label="Catégorie" name="categoryId" as="select" required value={values.categoryId} onChange={update} error={errors.categoryId}>
+                <option value="">— Choisir —</option>
                 {categories.data?.map((category) => (
                   <option key={category.id} value={category.id}>
                     {category.name}
                   </option>
                 ))}
               </Field>
-              <Field label="Année" name="year" type="number" min={1990} max={2100} optional value={values.year} onChange={update} error={errors.year} />
+              <Field label="Date de réalisation" name="date" type="date" optional value={values.date} onChange={update} error={errors.date} />
             </div>
           </div>
         </section>
 
         <section className="admin__panel">
-          <h2>Technologies</h2>
-          {labels.data?.length ? (
-            <div className="label-picker">
-              {labels.data.map((label) => (
-                <label key={label.id}>
-                  <input type="checkbox" checked={values.labelIds.includes(label.id)} onChange={() => toggleLabel(label.id)} />
-                  <span className="swatch" style={{ background: label.color, marginRight: 0 }} />
-                  {label.name}
-                </label>
-              ))}
-            </div>
-          ) : (
-            <p className="muted">
-              Aucun label. <Link to="/admin/labels">Créer des labels</Link>
-            </p>
-          )}
+          <h2>Labels</h2>
+          <Picker items={labels.data} selected={values.labelIds} onToggle={(itemId) => toggle('labelIds', itemId)} empty="Aucun label." link="/admin/labels" />
         </section>
 
         <section className="admin__panel">
-          <h2>Liens &amp; visuel</h2>
-          <div className="form">
-            <div className="form__row">
-              <Field label="Démo en ligne" name="demoUrl" type="url" optional placeholder="https://" value={values.demoUrl} onChange={update} error={errors.demoUrl} />
-              <Field label="Code source" name="repoUrl" type="url" optional placeholder="https://github.com/…" value={values.repoUrl} onChange={update} error={errors.repoUrl} />
-            </div>
-            <Field
-              label="Image de couverture (URL)"
-              name="coverUrl"
-              optional
-              value={values.coverUrl}
-              onChange={update}
-              error={errors.coverUrl}
-              hint="Collez une adresse ou envoyez une image ci-dessous."
-            />
-            <div className="form__actions">
-              <label className="button button--small">
-                {uploading ? 'Envoi…' : 'Envoyer une couverture'}
-                <input type="file" accept="image/*" hidden onChange={uploadCover} disabled={uploading} />
-              </label>
-              {values.coverUrl && <img className="upload-preview" src={values.coverUrl} alt="Aperçu de la couverture" />}
-            </div>
-          </div>
+          <h2>Compétences utilisées</h2>
+          <Picker items={skills.data} selected={values.skillIds} onToggle={(itemId) => toggle('skillIds', itemId)} empty="Aucune compétence." link="/admin/competences" />
+        </section>
+
+        <section className="admin__panel">
+          <h2>Lien</h2>
+          <Field label="Dépôt GitHub" name="githubUrl" type="url" optional placeholder="https://github.com/…" value={values.githubUrl} onChange={update} error={errors.githubUrl} />
         </section>
 
         {!isNew && (
           <section className="admin__panel">
-            <h2>Galerie</h2>
+            <h2>Images</h2>
+            <p className="muted" style={{ marginBottom: 16 }}>
+              La première image sert de couverture du projet.
+            </p>
             {project.data?.images.length ? (
               <ul className="media-grid" style={{ marginBottom: 16 }}>
                 {project.data.images.map((image) => (
                   <li key={image.id} className="media-card">
                     <img src={image.url} alt={image.alt} />
                     <div className="media-card__body">
-                      <button type="button" className="button button--small" onClick={() => setValues((previous) => ({ ...previous, coverUrl: image.url }))}>
-                        Utiliser en couverture
-                      </button>
                       <button type="button" className="button button--small button--danger" onClick={() => detachImage(image)}>
                         Supprimer
                       </button>
@@ -255,7 +192,7 @@ function ProjectEditor({ id, project }) {
               </ul>
             ) : (
               <p className="muted" style={{ marginBottom: 16 }}>
-                Aucune image dans la galerie.
+                Aucune image pour ce projet.
               </p>
             )}
             <label className="button button--small">
@@ -264,23 +201,6 @@ function ProjectEditor({ id, project }) {
             </label>
           </section>
         )}
-
-        <section className="admin__panel">
-          <h2>Publication</h2>
-          <div className="form">
-            <Field label="Publié sur le site" name="published" type="checkbox" checked={values.published} onChange={update} />
-            <Field label="Mettre en avant sur la page d’accueil" name="featured" type="checkbox" checked={values.featured} onChange={update} />
-            <Field
-              label="Ordre d’affichage"
-              name="position"
-              type="number"
-              value={values.position}
-              onChange={update}
-              error={errors.position}
-              hint="Les plus petits nombres apparaissent en premier."
-            />
-          </div>
-        </section>
 
         {message && (
           <p className={`alert alert--${message.type}`} role="status">
@@ -297,5 +217,26 @@ function ProjectEditor({ id, project }) {
         </div>
       </form>
     </>
+  )
+}
+
+function Picker({ items, selected, onToggle, empty, link }) {
+  if (!items) return <Loading />
+  if (items.length === 0) {
+    return (
+      <p className="muted">
+        {empty} <Link to={link}>En créer</Link>
+      </p>
+    )
+  }
+  return (
+    <div className="label-picker">
+      {items.map((item) => (
+        <label key={item.id}>
+          <input type="checkbox" checked={selected.includes(item.id)} onChange={() => onToggle(item.id)} />
+          {item.name}
+        </label>
+      ))}
+    </div>
   )
 }

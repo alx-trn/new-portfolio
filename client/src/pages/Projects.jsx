@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
-import QuestCard from '../components/QuestCard.jsx'
+import ProjectRow from '../components/ProjectRow.jsx'
 import { ErrorState, Loading } from '../components/States.jsx'
 import { useApi } from '../hooks/useApi.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
@@ -14,19 +14,21 @@ export default function Projects() {
 
   const projects = useMemo(() => {
     if (!data) return []
-    return active === 'all' ? data.projects : data.projects.filter((project) => project.category?.slug === active)
+    return active === 'all' ? data.projects : data.projects.filter((project) => String(project.category?.id) === active)
   }, [data, active])
 
   const revealRef = useReveal(`${active}-${projects.length}`)
-  const select = (slug) => setParams(slug === 'all' ? {} : { categorie: slug }, { replace: true })
+  const select = (value) => setParams(value === 'all' ? {} : { categorie: value }, { replace: true })
 
   return (
     <div className="container" ref={revealRef}>
       <header className="page-head">
         <div className="page-head__top">
-          <span>✦ Le journal des quêtes ✦</span>
+          <span>Index des projets</span>
+          {data && <span>{String(data.projects.length).padStart(2, '0')} projets</span>}
         </div>
         <h1>projets</h1>
+        <p>Projets personnels, académiques et professionnels — du prototype à la mise en ligne.</p>
       </header>
 
       {loading && !data && <Loading />}
@@ -34,7 +36,7 @@ export default function Projects() {
 
       {data && (
         <>
-          <div className="filters" role="group" aria-label="Filtrer par catégorie" style={{ marginBottom: 40 }}>
+          <div className="filters" role="group" aria-label="Filtrer par catégorie" style={{ marginBottom: 32 }}>
             <button type="button" className="filter-chip" aria-pressed={active === 'all'} onClick={() => select('all')}>
               Tous <span className="count">{data.projects.length}</span>
             </button>
@@ -49,8 +51,8 @@ export default function Projects() {
                   key={category.id}
                   type="button"
                   className="filter-chip"
-                  aria-pressed={active === category.slug}
-                  onClick={() => select(category.slug)}
+                  aria-pressed={active === String(category.id)}
+                  onClick={() => select(String(category.id))}
                 >
                   {category.name} <span className="count">{category.count}</span>
                 </button>
@@ -64,16 +66,11 @@ export default function Projects() {
           {projects.length === 0 ? (
             <p className="state">Aucun projet dans cette catégorie pour le moment.</p>
           ) : (
-            <ul className="quest-grid">
+            <ol className="project-list">
               {projects.map((project, index) => (
-                <QuestCard
-                  key={project.id}
-                  project={project}
-                  index={index}
-                  style={{ '--reveal-delay': `${(index % 3) * 90}ms` }}
-                />
+                <ProjectRow key={project.id} project={project} index={index} />
               ))}
-            </ul>
+            </ol>
           )}
         </>
       )}

@@ -1,16 +1,12 @@
 @use '../abstracts' as *;
 
-html {
-  background: #f07a36; // couleur du bas de page lors du « rebond » de défilement
-}
-
 body {
   font-family: $font-body;
-  font-size: 1.05rem;
+  font-size: 1rem;
+  font-feature-settings: 'ss01', 'cv11';
   color: var(--text);
-  // Le ciel s'étend sur toute la hauteur de la page : on « descend » vers le soleil couchant
-  background: $sunset;
-  min-height: 100vh;
+  background: var(--bg);
+  transition: background-color $duration $ease-out, color $duration $ease-out;
 }
 
 h1,
@@ -18,9 +14,9 @@ h2,
 h3,
 h4 {
   font-family: $font-display;
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
@@ -28,24 +24,22 @@ p {
   text-wrap: pretty;
 }
 
+em,
+.serif {
+  font-family: $font-serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
 ::selection {
-  background: var(--pink);
-  color: #fff;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .eyebrow,
 .label {
   @include label;
-}
-
-.fantasy {
-  font-family: $font-fantasy;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-}
-
-.gradient-text {
-  @include gradient-text;
 }
 
 .muted {
@@ -60,8 +54,8 @@ p {
   display: grid;
   gap: 1em;
   color: var(--text-muted);
-  font-size: 1.08rem;
-  line-height: 1.7;
+  font-size: 1.05rem;
+  line-height: 1.65;
   max-width: 64ch;
 }
 
@@ -76,6 +70,17 @@ p {
     height: 8px;
     border-radius: 50%;
     background: var(--success);
-    box-shadow: 0 0 10px var(--success);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 60%, transparent);
+    animation: pulse 2.4s infinite;
+  }
+}
+
+@keyframes pulse {
+  70% {
+    box-shadow: 0 0 0 8px transparent;
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 transparent;
   }
 }

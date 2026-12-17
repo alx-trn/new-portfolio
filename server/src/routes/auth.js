@@ -26,10 +26,14 @@ router.post('/auth/login', loginLimiter, async (request, response) => {
     password: { type: 'string', required: true, max: 200 },
   })
 
-  const user = await queryOne('SELECT id, email, password_hash FROM users WHERE email = ?', [email.toLowerCase()])
-  const valid = await bcrypt.compare(password, user?.password_hash ?? DUMMY_HASH)
+  const user = await queryOne(
+    'SELECT id_utilisateur AS id, email, mot_de_passe AS passwordHash FROM utilisateur WHERE email = ?',
+    [email.toLowerCase()],
+  )
+  // Un compte sans mot de passe (données de démonstration) ne peut pas se connecter.
+  const valid = await bcrypt.compare(password, user?.passwordHash || DUMMY_HASH)
 
-  if (!user || !valid) {
+  if (!user?.passwordHash || !valid) {
     throw new HttpError(401, 'E-mail ou mot de passe incorrect.')
   }
 

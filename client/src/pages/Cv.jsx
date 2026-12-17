@@ -11,9 +11,10 @@ export default function Cv() {
     <div className="container">
       <header className="page-head">
         <div className="page-head__top">
-          <span>✦ La fiche du héros ✦</span>
+          <span>Curriculum vitæ</span>
+          <span>PDF</span>
         </div>
-        <h1>cv</h1>
+        <h1>cv.</h1>
       </header>
 
       {loading && !data && <Loading />}

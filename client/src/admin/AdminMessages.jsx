@@ -7,18 +7,10 @@ import { formatDate } from './upload.js'
 
 export default function AdminMessages() {
   useDocumentTitle('Messages')
-  const { data, error, loading, reload, setData } = useApi('/admin/messages')
+  const { data, error, loading, reload } = useApi('/admin/messages')
   const [openId, setOpenId] = useState(null)
 
-  const setRead = async (message, isRead) => {
-    await api(`/admin/messages/${message.id}`, { method: 'PUT', body: { isRead } })
-    setData((list) => list.map((item) => (item.id === message.id ? { ...item, isRead } : item)))
-  }
-
-  const toggle = (message) => {
-    setOpenId((current) => (current === message.id ? null : message.id))
-    if (!message.isRead) setRead(message, true)
-  }
+  const toggle = (message) => setOpenId((current) => (current === message.id ? null : message.id))
 
   const remove = async (message) => {
     if (!window.confirm(`Supprimer le message de ${message.name} ?`)) return
@@ -43,7 +35,6 @@ export default function AdminMessages() {
                 <thead>
                   <tr>
                     <th>De</th>
-                    <th>Sujet</th>
                     <th>Reçu le</th>
                     <th>
                       <span className="visually-hidden">Actions</span>
@@ -57,7 +48,6 @@ export default function AdminMessages() {
                       message={message}
                       open={openId === message.id}
                       onToggle={() => toggle(message)}
-                      onUnread={() => setRead(message, false)}
                       onDelete={() => remove(message)}
                     />
                   ))}
@@ -70,10 +60,10 @@ export default function AdminMessages() {
   )
 }
 
-function MessageRow({ message, open, onToggle, onUnread, onDelete }) {
+function MessageRow({ message, open, onToggle, onDelete }) {
   return (
     <>
-      <tr className={message.isRead ? '' : 'is-unread'}>
+      <tr>
         <td>
           {message.name}
           <br />
@@ -81,18 +71,12 @@ function MessageRow({ message, open, onToggle, onUnread, onDelete }) {
             {message.email}
           </a>
         </td>
-        <td>{message.subject || '—'}</td>
         <td>{formatDate(message.createdAt)}</td>
         <td>
           <div className="table__actions">
             <button type="button" className="button button--small" aria-expanded={open} onClick={onToggle}>
               {open ? 'Fermer' : 'Lire'}
             </button>
-            {message.isRead && (
-              <button type="button" className="button button--small button--ghost" onClick={onUnread}>
-                Non lu
-              </button>
-            )}
             <button type="button" className="button button--small button--danger" onClick={onDelete}>
               Supprimer
             </button>
@@ -101,13 +85,13 @@ function MessageRow({ message, open, onToggle, onUnread, onDelete }) {
       </tr>
       {open && (
         <tr>
-          <td colSpan={4}>
+          <td colSpan={3}>
             <div className="message">
               <p className="message__body">{message.body}</p>
               <p>
                 <a
                   className="button button--small button--primary"
-                  href={`mailto:${message.email}?subject=${encodeURIComponent(`Re: ${message.subject || 'Votre message'}`)}`}
+                  href={`mailto:${message.email}?subject=${encodeURIComponent('Re: votre message')}`}
                 >
                   Répondre par e-mail
                 </a>

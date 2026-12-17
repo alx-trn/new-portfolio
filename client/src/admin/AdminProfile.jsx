@@ -4,9 +4,10 @@ import { ErrorState, Loading } from '../components/States.jsx'
 import { useApi } from '../hooks/useApi.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import Field from './Field.jsx'
-import { uploadImage } from './upload.js'
+import { uploadAvatar as sendAvatar } from './upload.js'
 
-const FIELDS = ['fullName', 'jobTitle', 'tagline', 'about', 'email', 'phone', 'location', 'githubUrl', 'linkedinUrl', 'avatarUrl']
+// Colonnes de la table utilisateur (hors mot de passe et CV).
+const FIELDS = ['firstName', 'lastName', 'email', 'about', 'githubUrl', 'linkedinUrl', 'avatarUrl']
 
 export default function AdminProfile() {
   useDocumentTitle('Profil')
@@ -54,9 +55,9 @@ function ProfileEditor({ profile }) {
     event.target.value = ''
     if (!file) return
     run(async () => {
-      const image = await uploadImage(file, { alt: `Portrait de ${values.fullName}` })
-      setValues((previous) => ({ ...previous, avatarUrl: image.url }))
-      return api('/admin/profile', { method: 'PUT', body: { avatarUrl: image.url } })
+      const data = await sendAvatar(file)
+      setValues((previous) => ({ ...previous, avatarUrl: data.avatarUrl }))
+      return data
     }, 'Photo mise à jour.')
   }
 
@@ -89,26 +90,21 @@ function ProfileEditor({ profile }) {
           <h2>Identité</h2>
           <div className="form">
             <div className="form__row">
-              {field('fullName', 'Nom complet', { maxLength: 120 })}
-              {field('jobTitle', 'Intitulé du poste', { maxLength: 160 })}
+              {field('firstName', 'Prénom', { required: true, maxLength: 100 })}
+              {field('lastName', 'Nom', { required: true, maxLength: 100 })}
             </div>
-            {field('tagline', 'Accroche', { maxLength: 255, hint: 'Affichée sous votre nom en haut de la page d’accueil.' })}
-            {field('about', 'À propos', { as: 'textarea', rows: 7, maxLength: 5000, hint: 'Séparez les paragraphes par une ligne vide.' })}
+            {field('about', 'Description', { as: 'textarea', rows: 7, maxLength: 5000, optional: true, hint: 'Section « À propos » de l’accueil. Séparez les paragraphes par une ligne vide.' })}
           </div>
         </section>
 
         <section className="admin__panel">
-          <h2>Coordonnées</h2>
+          <h2>Compte &amp; liens</h2>
           <div className="form">
+            {field('email', 'E-mail de connexion', { type: 'email', required: true, hint: 'Sert à vous connecter à l’administration. Il n’est pas affiché sur le site.' })}
             <div className="form__row">
-              {field('email', 'E-mail public', { type: 'email', optional: true })}
-              {field('phone', 'Téléphone', { type: 'tel', optional: true })}
-            </div>
-            <div className="form__row">
-              {field('location', 'Localisation', { optional: true })}
               {field('githubUrl', 'GitHub', { type: 'url', optional: true, placeholder: 'https://github.com/…' })}
+              {field('linkedinUrl', 'LinkedIn', { type: 'url', optional: true, placeholder: 'https://www.linkedin.com/in/…' })}
             </div>
-            {field('linkedinUrl', 'LinkedIn', { type: 'url', optional: true, placeholder: 'https://www.linkedin.com/in/…' })}
           </div>
         </section>
 
@@ -141,14 +137,14 @@ function ProfileEditor({ profile }) {
       <section className="admin__panel" style={{ marginTop: 24 }}>
         <h2>CV (PDF)</h2>
         <p className="muted" style={{ marginBottom: 16 }}>
-          {profile.data.cvFile ? 'Un CV est en ligne.' : 'Aucun CV en ligne.'} PDF uniquement, 10 Mo maximum.
+          {profile.data.cvLink ? 'Un CV est en ligne.' : 'Aucun CV en ligne.'} PDF uniquement, 10 Mo maximum.
         </p>
         <div className="form__actions">
           <label className="button button--small">
-            {profile.data.cvFile ? 'Remplacer le CV' : 'Envoyer un CV'}
+            {profile.data.cvLink ? 'Remplacer le CV' : 'Envoyer un CV'}
             <input type="file" accept="application/pdf" hidden onChange={uploadCv} disabled={busy} />
           </label>
-          {profile.data.cvFile && (
+          {profile.data.cvLink && (
             <>
               <a className="button button--small button--ghost" href="/api/cv" target="_blank" rel="noreferrer">
                 Voir

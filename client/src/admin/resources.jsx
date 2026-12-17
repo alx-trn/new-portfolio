@@ -6,15 +6,8 @@ export function AdminCategories() {
       title="Catégories"
       itemName="Catégorie"
       endpoint="/admin/categories"
-      fields={[
-        { name: 'name', label: 'Nom', required: true, maxLength: 80 },
-        { name: 'position', label: 'Ordre d’affichage', type: 'number', default: 0 },
-      ]}
-      columns={[
-        { key: 'name', label: 'Nom' },
-        { key: 'slug', label: 'Identifiant URL' },
-        { key: 'position', label: 'Ordre' },
-      ]}
+      fields={[{ name: 'name', label: 'Nom', required: true, maxLength: 100, hint: 'Ex. : Web, Mobile, Design' }]}
+      columns={[{ key: 'name', label: 'Nom' }]}
     />
   )
 }
@@ -25,23 +18,8 @@ export function AdminLabels() {
       title="Labels"
       itemName="Label"
       endpoint="/admin/labels"
-      fields={[
-        { name: 'name', label: 'Nom', required: true, maxLength: 60, hint: 'Ex. : React, Figma, MySQL…' },
-        { name: 'color', label: 'Couleur', type: 'color', default: '#7c8cff' },
-      ]}
-      columns={[
-        {
-          key: 'name',
-          label: 'Nom',
-          render: (item) => (
-            <>
-              <span className="swatch" style={{ background: item.color }} />
-              {item.name}
-            </>
-          ),
-        },
-        { key: 'color', label: 'Couleur' },
-      ]}
+      fields={[{ name: 'name', label: 'Nom', required: true, maxLength: 100, hint: 'Ex. : Application web, API REST, Responsive…' }]}
+      columns={[{ key: 'name', label: 'Nom' }]}
     />
   )
 }
@@ -53,16 +31,12 @@ export function AdminSkills() {
       itemName="Compétence"
       endpoint="/admin/skills"
       fields={[
-        { name: 'name', label: 'Nom', required: true, maxLength: 80 },
-        { name: 'group', label: 'Groupe', maxLength: 60, default: 'Général', hint: 'Ex. : Front-end, Back-end, Outils' },
-        { name: 'level', label: 'Niveau (0 à 100)', type: 'number', min: 0, max: 100, default: 50 },
-        { name: 'position', label: 'Ordre d’affichage', type: 'number', default: 0 },
+        { name: 'name', label: 'Nom', required: true, maxLength: 100 },
+        { name: 'level', label: 'Niveau', optional: true, maxLength: 50, hint: 'Ex. : Notions, Intermédiaire, Avancé' },
       ]}
       columns={[
         { key: 'name', label: 'Nom' },
-        { key: 'group', label: 'Groupe' },
-        { key: 'level', label: 'Niveau', render: (item) => `${item.level} %` },
-        { key: 'position', label: 'Ordre' },
+        { key: 'level', label: 'Niveau', render: (item) => item.level || '—' },
       ]}
     />
   )

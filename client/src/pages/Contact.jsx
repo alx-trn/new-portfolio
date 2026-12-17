@@ -4,7 +4,7 @@ import { api } from '../api/client.js'
 import Icon from '../components/Icon.jsx'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 
-const EMPTY = { name: '', email: '', subject: '', message: '', website: '' }
+const EMPTY = { name: '', email: '', message: '', website: '' }
 
 export default function Contact() {
   useDocumentTitle('Contact')
@@ -27,7 +27,7 @@ export default function Contact() {
       await api('/contact', { method: 'POST', body: values })
       setValues(EMPTY)
       setErrors({})
-      setStatus({ state: 'success', message: 'Message envoyé ! Votre missive voyage déjà vers mon village. Merci, voyageur !' })
+      setStatus({ state: 'success', message: 'Merci ! Votre message a bien été envoyé.' })
     } catch (error) {
       setErrors(error.details ?? {})
       setStatus({ state: 'error', message: error.message })
@@ -54,31 +54,24 @@ export default function Contact() {
     <div className="container">
       <header className="page-head">
         <div className="page-head__top">
-          <span>✦ La taverne ✦</span>
+          <span>Contact</span>
+          <span className="dot">Réponse sous 48 h</span>
         </div>
-        <h1>contact</h1>
-        <p>Une question, une opportunité ou une nouvelle quête à proposer ? Laissez-moi un message.</p>
+        <h1>écrivons-nous.</h1>
+        <p>Une question, une opportunité ou simplement envie d’échanger ? Laissez-moi un message.</p>
       </header>
 
       <div className="contact">
         <aside className="contact__aside">
-          {profile?.email && (
-            <a className="contact__method" href={`mailto:${profile.email}`}>
-              <span>E-mail</span>
-              <strong>{profile.email}</strong>
+          <div className="contact__method">
+            <span>Formulaire</span>
+            <strong>Votre message arrive directement dans ma boîte mail.</strong>
+          </div>
+          {profile?.githubUrl && (
+            <a className="contact__method" href={profile.githubUrl} target="_blank" rel="noreferrer">
+              <span>GitHub</span>
+              <strong>Voir le profil ↗</strong>
             </a>
-          )}
-          {profile?.phone && (
-            <a className="contact__method" href={`tel:${profile.phone.replace(/\s+/g, '')}`}>
-              <span>Téléphone</span>
-              <strong>{profile.phone}</strong>
-            </a>
-          )}
-          {profile?.location && (
-            <div className="contact__method">
-              <span>Localisation</span>
-              <strong>{profile.location}</strong>
-            </div>
           )}
           {profile?.linkedinUrl && (
             <a className="contact__method" href={profile.linkedinUrl} target="_blank" rel="noreferrer">
@@ -95,23 +88,16 @@ export default function Contact() {
                 <label className="field__label" htmlFor="contact-name">
                   Nom
                 </label>
-                <input className="input" autoComplete="name" required maxLength={120} {...field('name')} />
+                <input className="input" autoComplete="name" required maxLength={100} {...field('name')} />
                 {fieldError('name')}
               </div>
               <div className="field">
                 <label className="field__label" htmlFor="contact-email">
                   E-mail
                 </label>
-                <input className="input" type="email" autoComplete="email" required maxLength={190} {...field('email')} />
+                <input className="input" type="email" autoComplete="email" required maxLength={255} {...field('email')} />
                 {fieldError('email')}
               </div>
-            </div>
-            <div className="field">
-              <label className="field__label" htmlFor="contact-subject">
-                Sujet <span className="optional">(facultatif)</span>
-              </label>
-              <input className="input" maxLength={160} {...field('subject')} />
-              {fieldError('subject')}
             </div>
             <div className="field">
               <label className="field__label" htmlFor="contact-message">

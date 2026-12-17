@@ -1,6 +1,6 @@
 export default function Tag({ label }) {
   return (
-    <li className="tag" style={{ '--tag-color': label.color }}>
+    <li className="tag">
       {label.name}
     </li>
   )

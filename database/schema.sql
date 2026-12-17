@@ -1,15 +1,32 @@
 -- =====================================================================
 --  Portfolio — schéma de la base de données (MySQL 8 / MariaDB 10.6+)
+--  Conforme au MCD / MLD / MPD du projet :
+--    Utilisateur, Projet, Image, Competence, Categorie, Message, Label,
+--    Projet_Label, Projet_Competence.
 --
 --  Dans phpMyAdmin : cliquez d'abord sur VOTRE base dans la colonne de
 --  gauche (ex. « new-portfolio »), puis onglet « Importer » > ce fichier.
 --  Les tables sont créées dans la base sélectionnée.
 --  Le nom de la base doit être le même que DB_NAME dans server/.env.
+--
+--  ATTENTION : l'import supprime les tables existantes et leurs données.
 -- =====================================================================
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
+-- Tables du modèle
+DROP TABLE IF EXISTS projet_competence;
+DROP TABLE IF EXISTS projet_label;
+DROP TABLE IF EXISTS image;
+DROP TABLE IF EXISTS message;
+DROP TABLE IF EXISTS projet;
+DROP TABLE IF EXISTS label;
+DROP TABLE IF EXISTS competence;
+DROP TABLE IF EXISTS categorie;
+DROP TABLE IF EXISTS utilisateur;
+
+-- Anciennes tables (versions précédentes du portfolio)
 DROP TABLE IF EXISTS project_labels;
 DROP TABLE IF EXISTS project_images;
 DROP TABLE IF EXISTS images;
@@ -24,133 +41,117 @@ DROP TABLE IF EXISTS users;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
--- Administrateurs ------------------------------------------------------
-CREATE TABLE users (
-  id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  email         VARCHAR(190) NOT NULL,
-  password_hash VARCHAR(255) NOT NULL,
-  created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY uq_users_email (email)
+-- Utilisateur ------------------------------------------------------------
+-- Le propriétaire du portfolio : ses informations de profil et son compte
+-- d'administration (mot_de_passe = empreinte bcrypt, jamais le mot de passe).
+CREATE TABLE utilisateur (
+  id_utilisateur INT          NOT NULL AUTO_INCREMENT,
+  nom            VARCHAR(100) NOT NULL,
+  prenom         VARCHAR(100) NOT NULL,
+  email          VARCHAR(255) NOT NULL,
+  mot_de_passe   VARCHAR(255) NOT NULL,
+  image_profil   VARCHAR(255) NULL,
+  description    TEXT         NULL,
+  lien_cv        VARCHAR(255) NULL,
+  lien_github    VARCHAR(255) NULL,
+  lien_linkedin  VARCHAR(255) NULL,
+  PRIMARY KEY (id_utilisateur),
+  UNIQUE KEY uq_utilisateur_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Profil (une seule ligne, id = 1) ---------------------------------------
-CREATE TABLE profile (
-  id           TINYINT UNSIGNED NOT NULL DEFAULT 1,
-  full_name    VARCHAR(120) NOT NULL DEFAULT '',
-  job_title    VARCHAR(160) NOT NULL DEFAULT '',
-  tagline      VARCHAR(255) NOT NULL DEFAULT '',
-  about        TEXT         NULL,
-  email        VARCHAR(190) NOT NULL DEFAULT '',
-  phone        VARCHAR(40)  NOT NULL DEFAULT '',
-  location     VARCHAR(120) NOT NULL DEFAULT '',
-  github_url   VARCHAR(255) NOT NULL DEFAULT '',
-  linkedin_url VARCHAR(255) NOT NULL DEFAULT '',
-  avatar_url   VARCHAR(255) NOT NULL DEFAULT '',
-  cv_file      VARCHAR(255) NOT NULL DEFAULT '',
-  updated_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id)
+-- Categorie --------------------------------------------------------------
+CREATE TABLE categorie (
+  id_categorie INT          NOT NULL AUTO_INCREMENT,
+  nom          VARCHAR(100) NOT NULL,
+  PRIMARY KEY (id_categorie),
+  UNIQUE KEY uq_categorie_nom (nom)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Catégories de projets --------------------------------------------------
-CREATE TABLE categories (
-  id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  name       VARCHAR(80)  NOT NULL,
-  slug       VARCHAR(90)  NOT NULL,
-  position   INT          NOT NULL DEFAULT 0,
-  PRIMARY KEY (id),
-  UNIQUE KEY uq_categories_slug (slug)
+-- Competence -------------------------------------------------------------
+CREATE TABLE competence (
+  id_competence INT          NOT NULL AUTO_INCREMENT,
+  nom           VARCHAR(100) NOT NULL,
+  niveau        VARCHAR(50)  NULL,
+  PRIMARY KEY (id_competence),
+  UNIQUE KEY uq_competence_nom (nom)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Labels (technologies, outils…) associés aux projets -------------------
-CREATE TABLE labels (
-  id    INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  name  VARCHAR(60)  NOT NULL,
-  color CHAR(7)      NOT NULL DEFAULT '#7c8cff',
-  PRIMARY KEY (id),
-  UNIQUE KEY uq_labels_name (name)
+-- Label ------------------------------------------------------------------
+CREATE TABLE label (
+  id_label INT          NOT NULL AUTO_INCREMENT,
+  nom      VARCHAR(100) NOT NULL,
+  PRIMARY KEY (id_label),
+  UNIQUE KEY uq_label_nom (nom)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Compétences -------------------------------------------------------------
-CREATE TABLE skills (
-  id         INT UNSIGNED     NOT NULL AUTO_INCREMENT,
-  name       VARCHAR(80)      NOT NULL,
-  skill_group VARCHAR(60)     NOT NULL DEFAULT 'Général',
-  level      TINYINT UNSIGNED NOT NULL DEFAULT 50,
-  position   INT              NOT NULL DEFAULT 0,
-  PRIMARY KEY (id),
-  CONSTRAINT chk_skills_level CHECK (level BETWEEN 0 AND 100)
+-- Projet -----------------------------------------------------------------
+-- Publie   : un projet est publié par 1 et 1 seul utilisateur (1,1).
+-- Appartient : un projet appartient à 1 et 1 seule catégorie (1,1).
+CREATE TABLE projet (
+  id_projet        INT          NOT NULL AUTO_INCREMENT,
+  titre            VARCHAR(150) NOT NULL,
+  description      TEXT         NULL,
+  lien_github      VARCHAR(255) NULL,
+  date_realisation DATE         NULL,
+  utilisateur_id   INT          NOT NULL,
+  categorie_id     INT          NOT NULL,
+  PRIMARY KEY (id_projet),
+  KEY idx_projet_utilisateur (utilisateur_id),
+  KEY idx_projet_categorie (categorie_id),
+  CONSTRAINT fk_projet_utilisateur FOREIGN KEY (utilisateur_id)
+    REFERENCES utilisateur (id_utilisateur) ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT fk_projet_categorie FOREIGN KEY (categorie_id)
+    REFERENCES categorie (id_categorie) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Projets -----------------------------------------------------------------
-CREATE TABLE projects (
-  id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  title       VARCHAR(160) NOT NULL,
-  summary     VARCHAR(300) NOT NULL DEFAULT '',
-  description TEXT         NULL,
-  category_id INT UNSIGNED NULL,
-  cover_url   VARCHAR(255) NOT NULL DEFAULT '',
-  repo_url    VARCHAR(255) NOT NULL DEFAULT '',
-  demo_url    VARCHAR(255) NOT NULL DEFAULT '',
-  year        SMALLINT UNSIGNED NULL,
-  featured    TINYINT(1)   NOT NULL DEFAULT 0,
-  published   TINYINT(1)   NOT NULL DEFAULT 1,
-  position    INT          NOT NULL DEFAULT 0,
-  created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  KEY idx_projects_category (category_id),
-  CONSTRAINT fk_projects_category FOREIGN KEY (category_id)
-    REFERENCES categories (id) ON DELETE SET NULL
+-- Image ------------------------------------------------------------------
+-- Contient : une image appartient à 1 et 1 seul projet (1,1).
+CREATE TABLE image (
+  id_image  INT          NOT NULL AUTO_INCREMENT,
+  chemin    VARCHAR(255) NOT NULL,
+  alt       VARCHAR(255) NULL,
+  projet_id INT          NOT NULL,
+  PRIMARY KEY (id_image),
+  KEY idx_image_projet (projet_id),
+  CONSTRAINT fk_image_projet FOREIGN KEY (projet_id)
+    REFERENCES projet (id_projet) ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE project_labels (
-  project_id INT UNSIGNED NOT NULL,
-  label_id   INT UNSIGNED NOT NULL,
-  PRIMARY KEY (project_id, label_id),
-  CONSTRAINT fk_pl_project FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE,
-  CONSTRAINT fk_pl_label   FOREIGN KEY (label_id)   REFERENCES labels (id)   ON DELETE CASCADE
+-- Message ----------------------------------------------------------------
+-- Recoit : un message est reçu par 1 et 1 seul utilisateur (1,1).
+CREATE TABLE message (
+  id_message     INT          NOT NULL AUTO_INCREMENT,
+  nom            VARCHAR(100) NOT NULL,
+  email          VARCHAR(255) NOT NULL,
+  contenu        TEXT         NOT NULL,
+  date_envoi     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  utilisateur_id INT          NOT NULL,
+  PRIMARY KEY (id_message),
+  KEY idx_message_utilisateur (utilisateur_id),
+  CONSTRAINT fk_message_utilisateur FOREIGN KEY (utilisateur_id)
+    REFERENCES utilisateur (id_utilisateur) ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Images téléversées (galerie des projets, couverture, avatar…) ---------
-CREATE TABLE images (
-  id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  filename      VARCHAR(255) NOT NULL,
-  original_name VARCHAR(255) NOT NULL DEFAULT '',
-  alt           VARCHAR(255) NOT NULL DEFAULT '',
-  mime_type     VARCHAR(60)  NOT NULL,
-  size_bytes    INT UNSIGNED NOT NULL DEFAULT 0,
-  project_id    INT UNSIGNED NULL,
-  position      INT          NOT NULL DEFAULT 0,
-  created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY uq_images_filename (filename),
-  KEY idx_images_project (project_id),
-  CONSTRAINT fk_images_project FOREIGN KEY (project_id)
-    REFERENCES projects (id) ON DELETE SET NULL
+-- Projet_Label (association « Associe », 0,N — 0,N) ----------------------
+CREATE TABLE projet_label (
+  projet_id INT NOT NULL,
+  label_id  INT NOT NULL,
+  PRIMARY KEY (projet_id, label_id),
+  KEY idx_projet_label_label (label_id),
+  CONSTRAINT fk_projet_label_projet FOREIGN KEY (projet_id)
+    REFERENCES projet (id_projet) ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT fk_projet_label_label FOREIGN KEY (label_id)
+    REFERENCES label (id_label) ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Activités / expériences (parcours) ------------------------------------
-CREATE TABLE activities (
-  id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  title        VARCHAR(160) NOT NULL,
-  organization VARCHAR(160) NOT NULL DEFAULT '',
-  period       VARCHAR(80)  NOT NULL DEFAULT '',
-  description  TEXT         NULL,
-  url          VARCHAR(255) NOT NULL DEFAULT '',
-  position     INT          NOT NULL DEFAULT 0,
-  PRIMARY KEY (id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- Messages du formulaire de contact -------------------------------------
-CREATE TABLE messages (
-  id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  name       VARCHAR(120) NOT NULL,
-  email      VARCHAR(190) NOT NULL,
-  subject    VARCHAR(160) NOT NULL DEFAULT '',
-  body       TEXT         NOT NULL,
-  is_read    TINYINT(1)   NOT NULL DEFAULT 0,
-  created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  KEY idx_messages_read (is_read)
+-- Projet_Competence (association « Utilise », 0,N — 0,N) ----------------
+CREATE TABLE projet_competence (
+  projet_id     INT NOT NULL,
+  competence_id INT NOT NULL,
+  PRIMARY KEY (projet_id, competence_id),
+  KEY idx_projet_competence_competence (competence_id),
+  CONSTRAINT fk_projet_competence_projet FOREIGN KEY (projet_id)
+    REFERENCES projet (id_projet) ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT fk_projet_competence_competence FOREIGN KEY (competence_id)
+    REFERENCES competence (id_competence) ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

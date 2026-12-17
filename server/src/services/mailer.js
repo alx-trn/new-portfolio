@@ -13,33 +13,30 @@ export function isMailerConfigured() {
   return Boolean(config.mail.apiKey && config.mail.to)
 }
 
-export function buildContactEmail({ name, email, subject, message }) {
-  const title = oneLine(subject) || 'Nouveau message'
+export function buildContactEmail({ name, email, message }) {
   const paragraphs = escapeHtml(message).replace(/\r?\n/g, '<br>')
 
   return {
     from: config.mail.from,
     to: [config.mail.to],
     reply_to: email,
-    subject: `[Portfolio] ${title} — ${oneLine(name)}`.slice(0, 200),
+    subject: `[Portfolio] Nouveau message — ${oneLine(name)}`.slice(0, 200),
     text: `Nouveau message depuis le formulaire de contact du portfolio.
 
 Nom : ${name}
 E-mail : ${email}
-Sujet : ${subject || '—'}
 
 ${message}
 
 —
 Répondez directement à cet e-mail pour écrire à ${name}.`,
-    html: `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#121211;max-width:600px">
+    html: `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#3a3148;max-width:600px">
   <p style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6d6a63;margin:0 0 16px">Nouveau message — portfolio</p>
   <table style="border-collapse:collapse;margin-bottom:20px">
     <tr><td style="padding:4px 16px 4px 0;color:#6d6a63">Nom</td><td style="padding:4px 0"><strong>${escapeHtml(name)}</strong></td></tr>
     <tr><td style="padding:4px 16px 4px 0;color:#6d6a63">E-mail</td><td style="padding:4px 0"><a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></td></tr>
-    <tr><td style="padding:4px 16px 4px 0;color:#6d6a63">Sujet</td><td style="padding:4px 0">${escapeHtml(subject) || '—'}</td></tr>
   </table>
-  <div style="padding:16px 20px;background:#f1efe9;border-left:3px solid #ff4f1f">${paragraphs}</div>
+  <div style="padding:16px 20px;background:#f3eff8;border-left:3px solid #7d5ab5">${paragraphs}</div>
   <p style="font-size:13px;color:#6d6a63;margin-top:20px">Répondez directement à cet e-mail pour écrire à ${escapeHtml(name)}.</p>
 </div>`,
   }

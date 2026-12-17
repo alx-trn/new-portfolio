@@ -29,7 +29,12 @@ export function errorHandler(error, request, response, next) {
   }
 
   if (error?.code === 'ER_NO_REFERENCED_ROW_2' || error?.code === 'ER_NO_REFERENCED_ROW') {
-    response.status(422).json({ error: 'Un élément lié (catégorie, label ou projet) n’existe pas.' })
+    response.status(422).json({ error: 'Un élément lié (catégorie, label, compétence ou projet) n’existe pas.' })
+    return
+  }
+
+  if (error?.code === 'ER_ROW_IS_REFERENCED_2' || error?.code === 'ER_ROW_IS_REFERENCED') {
+    response.status(409).json({ error: 'Impossible de supprimer : cet élément est encore utilisé par un projet.' })
     return
   }
 

@@ -4,6 +4,7 @@ import Icon from '../components/Icon.jsx'
 import { Loading } from '../components/States.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useApi } from '../hooks/useApi.js'
+import { useTheme } from '../hooks/useTheme.js'
 
 const LINKS = [
   { to: '/admin', label: 'Tableau de bord', end: true },
@@ -12,20 +13,20 @@ const LINKS = [
   { to: '/admin/labels', label: 'Labels' },
   { to: '/admin/competences', label: 'Compétences' },
   { to: '/admin/images', label: 'Images' },
-  { to: '/admin/activites', label: 'Parcours' },
-  { to: '/admin/messages', label: 'Messages', badge: 'unreadMessages' },
+  { to: '/admin/messages', label: 'Messages', badge: 'messages' },
   { to: '/admin/profil', label: 'Profil & CV' },
 ]
 
 export default function AdminLayout() {
   const { user, checking, logout } = useAuth()
+  const { theme, toggle } = useTheme()
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const dashboard = useApi(user ? '/admin/dashboard' : null)
   const { reload } = dashboard
 
   useEffect(() => {
-    // Rafraîchit les compteurs (messages non lus…) à chaque changement de page.
+    // Rafraîchit les compteurs (messages…) à chaque changement de page.
     if (user) reload()
   }, [location.pathname, user, reload])
 
@@ -39,7 +40,16 @@ export default function AdminLayout() {
       <aside className="admin__sidebar">
         <div className="admin__brand">
           <span>Administration</span>
-          <button
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              type="button"
+              className="icon-button"
+              onClick={toggle}
+              aria-label={theme === 'light' ? 'Activer le thème sombre' : 'Activer le thème clair'}
+            >
+              <Icon name={theme === 'light' ? 'moon' : 'sun'} />
+            </button>
+            <button
               type="button"
               className="icon-button admin__menu-toggle"
               aria-expanded={menuOpen}
@@ -49,6 +59,7 @@ export default function AdminLayout() {
               <Icon name={menuOpen ? 'close' : 'menu'} />
               <span className="visually-hidden">Menu</span>
             </button>
+          </div>
         </div>
         <nav id="admin-nav" className={`admin__nav${menuOpen ? ' is-open' : ''}`} aria-label="Administration">
           {LINKS.map((link) => (

@@ -1,49 +1,35 @@
-// Jetons de design — « Crépuscule sur Hyrule » ------------------------------
-// Thème unique : nuit violette, dégradés violet → rose → orange.
+// Jetons de design — éditorial, violet / rose / blanc, contrastes adoucis ---
+// Thème clair par défaut ; le thème sombre redéfinit les variables CSS.
 
-$night: #120822;
-$night-2: #1b0f33;
-// Surfaces translucides : elles restent lisibles sur tout le dégradé du ciel
-$surface: rgb(26 12 48 / 78%);
-$surface-2: rgb(44 24 78 / 80%);
-$line: rgb(255 214 245 / 18%);
-$text: #fff6fb;
-$text-muted: #e2cfee;
+// Clair : blanc légèrement lavande, encre prune (pas de noir pur)
+$paper: #fbfafd;
+$paper-raised: #ffffff;
+$paper-sunken: #f3eff8;
+$ink: #3a3148;
+$ink-muted: #786e86;
+$line: #e6e0ee;
+$violet: #7d5ab5;
+$rose: #c76b98;
 
-$violet: #a855f7;
-$violet-deep: #6d28d9;
-$pink: #ff4fa3;
-$orange: #ff8a3d;
-$gold: #ffd166; // cœurs, triangles, éclats
-$rupee: #3ee08f;
+// Sombre : violet très foncé (pas de noir pur), texte lavande (pas de blanc pur)
+$night: #1d1825;
+$night-raised: #251f2f;
+$night-sunken: #2e2739;
+$night-ink: #ebe5f2;
+$night-muted: #a79db4;
+$night-line: #3a3246;
+$night-violet: #b9a0e8;
+$night-rose: #e7a3c4;
 
-$color-success: #3ee08f;
-$color-warning: #ffd166;
-$color-danger: #ff5470;
-
-$gradient: linear-gradient(100deg, $violet 0%, $pink 52%, $orange 100%);
-
-// Coucher de soleil : violet nuit en haut de page → rose → orange en bas
-$sunset: linear-gradient(
-  180deg,
-  #120822 0%,
-  #1f0b3a 18%,
-  #3a1052 36%,
-  #6a1a5e 54%,
-  #a52d5a 72%,
-  #d9513f 88%,
-  #f07a36 100%
-);
-
-// Titres : dégradé clair « lumière du soir », lisible sur tout le ciel
-$gradient-light: linear-gradient(100deg, #ffe08a 0%, #ffa6d6 50%, #d9b8ff 100%);
+$color-success: #4f9a7a;
+$color-warning: #d99a1e;
+$color-danger: #c4506a;
 
 // Typographie
-$font-body: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
-$font-display: 'Outfit', system-ui, sans-serif;
-$font-fantasy: 'Cinzel', Georgia, serif;
-$font-pixel: 'Pixelify Sans', ui-monospace, monospace;
-$font-mono: $font-pixel;
+$font-body: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
+$font-display: 'Inter Tight', system-ui, sans-serif;
+$font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+$font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
 
 // Points de rupture
 $breakpoints: (
@@ -53,15 +39,15 @@ $breakpoints: (
   xl: 1280px,
 );
 
-$radius-sm: 6px;
-$radius-md: 10px;
-$radius-lg: 16px;
-$radius-xl: 24px;
+// Espacements, rayons, animations
+$radius-sm: 4px;
+$radius-md: 6px;
+$radius-lg: 10px;
+$radius-xl: 14px;
 $radius-pill: 999px;
-$container-width: 1200px;
-$header-height: 72px;
+$container-width: 1320px;
+$header-height: 68px;
 $ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-$ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 $duration-fast: 0.18s;
 $duration: 0.35s;
 $duration-slow: 0.7s;

@@ -8,6 +8,12 @@ import Tag from '../components/Tag.jsx'
 import { useApi } from '../hooks/useApi.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 
+function formatMonth(date) {
+  if (!date) return ''
+  const value = new Date(`${date}T00:00:00`)
+  return Number.isNaN(value.getTime()) ? date : value.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
+}
+
 export default function ProjectDetail() {
   const { id } = useParams()
   const { data, error, loading, reload } = useApi(`/projects/${encodeURIComponent(id)}`)
@@ -26,12 +32,11 @@ export default function ProjectDetail() {
   return (
     <article className="project-detail container">
       <Link to="/projets" className="text-link project-detail__back">
-        <Icon name="arrowLeft" /> Toutes les quêtes
+        <Icon name="arrowLeft" /> Tous les projets
       </Link>
 
       <header className="project-detail__header">
         <h1>{project.title}</h1>
-        {project.summary && <p className="project-detail__lead">{project.summary}</p>}
       </header>
 
       <dl className="project-detail__specs">
@@ -40,11 +45,11 @@ export default function ProjectDetail() {
           <dd>{project.category?.name ?? '—'}</dd>
         </div>
         <div>
-          <dt>Année</dt>
-          <dd>{project.year ?? '—'}</dd>
+          <dt>Réalisation</dt>
+          <dd>{formatMonth(project.date) || '—'}</dd>
         </div>
         <div>
-          <dt>Technologies</dt>
+          <dt>Labels</dt>
           <dd>
             {project.labels.length > 0 ? (
               <ul className="tag-list">
@@ -58,19 +63,15 @@ export default function ProjectDetail() {
           </dd>
         </div>
         <div>
-          <dt>Liens</dt>
+          <dt>Code</dt>
           <dd className="project-detail__links">
-            {project.demoUrl && (
-              <a className="text-link" href={project.demoUrl} target="_blank" rel="noreferrer">
-                Voir le projet <Icon name="arrowUpRight" />
+            {project.githubUrl ? (
+              <a className="text-link" href={project.githubUrl} target="_blank" rel="noreferrer">
+                Voir sur GitHub <Icon name="arrowUpRight" />
               </a>
+            ) : (
+              '—'
             )}
-            {project.repoUrl && (
-              <a className="text-link" href={project.repoUrl} target="_blank" rel="noreferrer">
-                Code source <Icon name="arrowUpRight" />
-              </a>
-            )}
-            {!project.demoUrl && !project.repoUrl && '—'}
           </dd>
         </div>
       </dl>
@@ -82,13 +83,24 @@ export default function ProjectDetail() {
       )}
 
       <section className="project-detail__block">
-        <h2>Récit de la quête</h2>
+        <h2>Le projet</h2>
         {project.description ? <Paragraphs text={project.description} /> : <p className="muted">Description à venir.</p>}
       </section>
 
+      {project.skills.length > 0 && (
+        <section className="project-detail__block">
+          <h2>Compétences utilisées</h2>
+          <ul className="tag-list">
+            {project.skills.map((skill) => (
+              <Tag key={skill.id} label={skill} />
+            ))}
+          </ul>
+        </section>
+      )}
+
       {images.length > 0 && (
         <section className="project-detail__block">
-          <h2>Souvenirs</h2>
+          <h2>Galerie</h2>
           <ul className="gallery">
             {images.map((image, index) => (
               <li key={image.id}>

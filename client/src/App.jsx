@@ -1,5 +1,4 @@
 import { BrowserRouter, Outlet, Route, Routes } from 'react-router'
-import AdminActivities from './admin/AdminActivities.jsx'
 import AdminImages from './admin/AdminImages.jsx'
 import AdminLayout from './admin/AdminLayout.jsx'
 import AdminMessages from './admin/AdminMessages.jsx'
@@ -49,7 +48,6 @@ export default function App() {
             <Route path="labels" element={<AdminLabels />} />
             <Route path="competences" element={<AdminSkills />} />
             <Route path="images" element={<AdminImages />} />
-            <Route path="activites" element={<AdminActivities />} />
             <Route path="messages" element={<AdminMessages />} />
             <Route path="profil" element={<AdminProfile />} />
             </Route>

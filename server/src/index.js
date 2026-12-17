@@ -4,7 +4,6 @@ import cookieParser from 'cookie-parser'
 import express from 'express'
 import helmet from 'helmet'
 import { config } from './config.js'
-import { runDataFixes } from './migrations.js'
 import { errorHandler, notFoundHandler } from './middleware/errors.js'
 import { isMailerConfigured } from './services/mailer.js'
 import adminRouter from './routes/admin/index.js'
@@ -58,8 +57,6 @@ if (fs.existsSync(config.paths.clientDist)) {
 }
 
 app.use(errorHandler)
-
-await runDataFixes()
 
 app.listen(config.port, () => {
   console.log(`API Node.js disponible sur http://localhost:${config.port}`)
