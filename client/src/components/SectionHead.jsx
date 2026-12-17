@@ -4,7 +4,7 @@ export default function SectionHead({ index, label, children }) {
     <div className="section-head reveal">
       <span className="section-head__index">({String(index).padStart(2, '0')})</span>
       <h2 className="section-head__label">{label}</h2>
-      {children ?? <span />}
+      {children}
     </div>
   )
 }

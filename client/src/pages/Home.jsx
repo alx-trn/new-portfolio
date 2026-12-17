@@ -23,25 +23,27 @@ export default function Home() {
   return (
     <div ref={revealRef}>
       <section className="hero container" aria-labelledby="hero-name">
-        <h1 className="hero__name" id="hero-name">
-          {name}
+        <h1 className="hero__name" id="hero-name" aria-label={name}>
+          {name.split(' ').map((word, index) => (
+            <span key={index} aria-hidden="true" style={{ '--i': index }}>
+              {word}
+            </span>
+          ))}
         </h1>
 
-        <div className="hero__bottom">
+        <div className="hero__intro">
           <p className="hero__role">
             {profile.avatarUrl && <img className="hero__avatar" src={profile.avatarUrl} alt="" />}
             {JOB_TITLE}
           </p>
-          <div className="hero__intro">
-            <p>{TAGLINE}</p>
-            <div className="hero__actions">
-              <Link to="/projets" className="button button--primary">
-                Voir les projets <Icon name="arrowUpRight" />
-              </Link>
-              <Link to="/contact" className="button">
-                Me contacter
-              </Link>
-            </div>
+          <p className="hero__tagline">{TAGLINE}</p>
+          <div className="hero__actions">
+            <Link to="/projets" className="button button--primary">
+              Voir les projets <Icon name="arrowUpRight" />
+            </Link>
+            <Link to="/contact" className="button">
+              Me contacter
+            </Link>
           </div>
         </div>
       </section>

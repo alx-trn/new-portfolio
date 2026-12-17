@@ -9,7 +9,7 @@
   --text-muted: #{$ink-muted};
   --border: #{$line};
   --accent: #{$violet};
-  --accent-2: #{$rose};
+  --accent-2: var(--accent); // accent unique
   --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
   --border-strong: color-mix(in srgb, var(--text) 30%, var(--bg)); // filets de section, plus doux que l'encre
   --on-text: #{$paper}; // texte posé sur un fond couleur « encre »
@@ -34,7 +34,7 @@
   --text-muted: #{$night-muted};
   --border: #{$night-line};
   --accent: #{$night-violet};
-  --accent-2: #{$night-rose};
+  --accent-2: var(--accent);
   --on-text: #{$night};
   --on-accent: #{$night};
   --shadow: 0 20px 50px rgb(0 0 0 / 35%);
