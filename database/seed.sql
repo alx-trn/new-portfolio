@@ -8,7 +8,7 @@ SET NAMES utf8mb4;
 
 INSERT INTO profile (id, full_name, job_title, tagline, about, email, location, github_url, linkedin_url)
 VALUES (1,
-  'Prénom Nom',
+  'alex tiron',
   'Développeur web full-stack',
   'Je conçois des interfaces soignées et des API solides, du prototype à la mise en production.',
   'Passionné par le développement web, je travaille principalement avec React, Node.js et MySQL.\n\nJ''aime les projets où le design et la technique avancent ensemble : des interfaces rapides, accessibles et faciles à maintenir.',

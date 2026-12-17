@@ -10,8 +10,11 @@ export default function Cv() {
   return (
     <div className="container">
       <header className="page-head">
-        <p className="eyebrow">Curriculum vitæ</p>
-        <h1>Mon CV</h1>
+        <div className="page-head__top">
+          <span>Curriculum vitæ</span>
+          <span>PDF</span>
+        </div>
+        <h1>cv.</h1>
       </header>
 
       {loading && !data && <Loading />}
@@ -25,7 +28,7 @@ export default function Cv() {
                 <Icon name="download" /> Télécharger le PDF
               </a>
               <a className="button" href="/api/cv" target="_blank" rel="noreferrer">
-                Ouvrir dans un onglet <Icon name="external" />
+                Ouvrir dans un onglet <Icon name="arrowUpRight" />
               </a>
             </div>
             <div className="cv__viewer">

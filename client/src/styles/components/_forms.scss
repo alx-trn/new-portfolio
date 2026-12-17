@@ -2,11 +2,11 @@
 
 .form {
   display: grid;
-  gap: 20px;
+  gap: 22px;
 
   &__row {
     display: grid;
-    gap: 20px;
+    gap: 22px;
 
     @include up(md) {
       grid-template-columns: repeat(2, 1fr);
@@ -26,7 +26,7 @@
   gap: 8px;
 
   &__label {
-    font-weight: 600;
+    font-weight: 500;
     font-size: 0.92rem;
 
     .optional {
@@ -63,7 +63,7 @@
 .textarea,
 .select {
   width: 100%;
-  padding: 12px 14px;
+  padding: 11px 14px;
   border-radius: $radius-md;
   border: 1px solid var(--border);
   background: var(--surface);
@@ -74,14 +74,14 @@
     color: color-mix(in srgb, var(--text-muted) 70%, transparent);
   }
 
-  &:hover {
-    border-color: color-mix(in srgb, var(--text-muted) 50%, var(--border));
+  @include hover {
+    border-color: color-mix(in srgb, var(--text) 35%, var(--border));
   }
 
   &:focus {
     outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 4px var(--accent-soft);
+    border-color: var(--text);
+    box-shadow: 0 0 0 3px var(--accent-soft);
   }
 
   &[aria-invalid='true'] {
@@ -97,6 +97,36 @@
 .input[type='color'] {
   height: 46px;
   padding: 4px;
+}
+
+// Variante « ligne » : champs soulignés (formulaire de contact)
+.form--line {
+  gap: 34px;
+
+  .field__label {
+    @include label;
+    color: var(--text);
+  }
+
+  .input,
+  .textarea {
+    padding: 10px 0 14px;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+    background: transparent;
+    font-size: clamp(1.15rem, 2vw, 1.5rem);
+    letter-spacing: -0.02em;
+
+    &:focus {
+      border-bottom-color: var(--accent);
+      box-shadow: 0 1px 0 0 var(--accent);
+    }
+  }
+
+  .textarea {
+    min-height: 120px;
+  }
 }
 
 .honeypot {

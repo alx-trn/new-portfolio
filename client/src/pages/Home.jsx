@@ -1,10 +1,13 @@
 import { Link, useOutletContext } from 'react-router'
 import Icon from '../components/Icon.jsx'
 import Paragraphs from '../components/Paragraphs.jsx'
-import ProjectCard from '../components/ProjectCard.jsx'
+import ProjectRow from '../components/ProjectRow.jsx'
+import SectionHead from '../components/SectionHead.jsx'
 import { ErrorState, Loading } from '../components/States.jsx'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { useReveal } from '../hooks/useReveal.js'
+
+const YEAR = new Date().getFullYear()
 
 function groupSkills(skills) {
   const groups = new Map()
@@ -18,58 +21,58 @@ function groupSkills(skills) {
 export default function Home() {
   const { data, error, loading, reload } = useOutletContext()
   const revealRef = useReveal(data)
-  useDocumentTitle(data?.profile.fullName ? `${data.profile.fullName} — ${data.profile.jobTitle}` : '')
+  const name = data?.profile.fullName?.toLowerCase() || 'portfolio'
+  useDocumentTitle(data ? `${name}${data.profile.jobTitle ? ` — ${data.profile.jobTitle.toLowerCase()}` : ''}` : '')
 
   if (loading && !data) return <Loading />
   if (error) return <ErrorState error={error} onRetry={reload} />
 
   const { profile, skills, activities, featuredProjects } = data
-  const [firstName, ...lastNames] = (profile.fullName || 'Bonjour').split(' ')
+  let section = 0
 
   return (
     <div ref={revealRef}>
-      <section className="hero">
-        <div className="container hero__inner">
-          <div className="hero__content">
-            <p className="hero__status">Disponible pour de nouveaux projets</p>
-            <h1 className="hero__title">
-              {firstName} <span className="accent">{lastNames.join(' ')}</span>
-            </h1>
-            {profile.jobTitle && <p className="eyebrow">{profile.jobTitle}</p>}
-            {profile.tagline && <p className="hero__tagline">{profile.tagline}</p>}
+      <section className="hero container" aria-labelledby="hero-name">
+        <div className="hero__meta">
+          <span className="dot">Disponible</span>
+          {profile.location && <span>Basé en {profile.location}</span>}
+          <span>Portfolio — {YEAR}</span>
+        </div>
+
+        <h1 className="hero__name" id="hero-name" aria-label={name}>
+          {name.split(' ').map((word, index, words) => (
+            <span key={index} style={{ '--i': index }} aria-hidden="true">
+              {word}
+              {index < words.length - 1 ? '\u00a0' : ''}
+            </span>
+          ))}
+        </h1>
+
+        <div className="hero__bottom">
+          {profile.jobTitle && (
+            <p className="hero__role">
+              {profile.avatarUrl && <img className="hero__avatar" src={profile.avatarUrl} alt="" />}
+              {profile.jobTitle.toLowerCase()}
+            </p>
+          )}
+          <div className="hero__intro">
+            {profile.tagline && <p>{profile.tagline}</p>}
             <div className="hero__actions">
               <Link to="/projets" className="button button--primary">
-                Voir mes projets <Icon name="arrowRight" />
+                Voir les projets <Icon name="arrowUpRight" />
               </Link>
               <Link to="/contact" className="button">
                 Me contacter
               </Link>
             </div>
           </div>
-          <div className="hero__visual">
-            {profile.avatarUrl ? (
-              <img src={profile.avatarUrl} alt={`Portrait de ${profile.fullName}`} />
-            ) : (
-              <div className="hero__monogram" aria-hidden="true">
-                {(profile.fullName || 'P')
-                  .split(' ')
-                  .map((part) => part.charAt(0))
-                  .slice(0, 2)
-                  .join('')}
-              </div>
-            )}
-          </div>
         </div>
       </section>
 
       {profile.about && (
-        <section className="section" id="a-propos">
-          <div className="container about">
-            <div className="section__head reveal">
-              <p className="eyebrow">À propos</p>
-              <h2>Qui suis-je ?</h2>
-              <Paragraphs text={profile.about} />
-            </div>
+        <section className="section container" id="a-propos">
+          <SectionHead index={++section} label="À propos" />
+          <div className="about">
             <ul className="about__facts reveal">
               {profile.location && (
                 <li>
@@ -106,110 +109,106 @@ export default function Home() {
                 </li>
               )}
             </ul>
+            <Paragraphs text={profile.about} className="about__statement reveal" />
           </div>
         </section>
       )}
 
       {featuredProjects.length > 0 && (
-        <section className="section" id="projets">
-          <div className="container">
-            <div className="section__head section__head--split reveal">
-              <div>
-                <p className="eyebrow">Sélection</p>
-                <h2>Projets récents</h2>
-              </div>
-              <Link to="/projets" className="text-link">
-                Tous les projets <Icon name="arrowRight" />
-              </Link>
-            </div>
-            <div className="project-grid">
-              {featuredProjects.map((project, index) => (
-                <ProjectCard key={project.id} project={project} style={{ '--reveal-delay': `${index * 80}ms` }} />
-              ))}
-            </div>
-          </div>
+        <section className="section container" id="projets">
+          <SectionHead index={++section} label="Projets sélectionnés">
+            <Link to="/projets" className="text-link">
+              Tous les projets <Icon name="arrowUpRight" />
+            </Link>
+          </SectionHead>
+          <ol className="project-list">
+            {featuredProjects.map((project, index) => (
+              <ProjectRow key={project.id} project={project} index={index} />
+            ))}
+          </ol>
         </section>
       )}
 
       {skills.length > 0 && (
-        <section className="section" id="competences">
-          <div className="container">
-            <div className="section__head reveal">
-              <p className="eyebrow">Savoir-faire</p>
-              <h2>Compétences</h2>
-            </div>
-            <div className="skills">
-              {groupSkills(skills).map(([group, items], index) => (
-                <div key={group} className="skills__group reveal" style={{ '--reveal-delay': `${index * 80}ms` }}>
-                  <h3>{group}</h3>
-                  <ul className="skills__list">
-                    {items.map((skill) => (
-                      <li key={skill.id} className="skill">
-                        <div className="skill__head">
-                          <span>{skill.name}</span>
-                          <span>{skill.level}%</span>
-                        </div>
-                        <div
-                          className="skill__bar"
-                          role="meter"
-                          aria-label={skill.name}
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                          aria-valuenow={skill.level}
-                        >
-                          <span style={{ '--level': `${skill.level}%` }} />
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
+        <section className="section container" id="competences">
+          <SectionHead index={++section} label="Compétences" />
+          <div className="skills">
+            {groupSkills(skills).map(([group, items], index) => (
+              <div key={group} className="skills__group reveal" style={{ '--reveal-delay': `${index * 90}ms` }}>
+                <h3>{group.toLowerCase()}</h3>
+                <ul className="skills__list">
+                  {items.map((skill) => (
+                    <li key={skill.id} className="skill">
+                      <div className="skill__head">
+                        <span>{skill.name}</span>
+                        <span>{skill.level}%</span>
+                      </div>
+                      <div
+                        className="skill__bar"
+                        role="meter"
+                        aria-label={skill.name}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={skill.level}
+                      >
+                        <span style={{ '--level': `${skill.level}%` }} />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </section>
       )}
 
       {activities.length > 0 && (
-        <section className="section" id="parcours">
-          <div className="container">
-            <div className="section__head reveal">
-              <p className="eyebrow">Parcours</p>
-              <h2>Expériences &amp; formations</h2>
-            </div>
-            <ol className="timeline">
-              {activities.map((activity) => (
-                <li key={activity.id} className="timeline__item reveal">
-                  <p className="timeline__period">{activity.period}</p>
-                  <div className="timeline__body">
-                    <h3 className="timeline__title">{activity.title}</h3>
-                    {activity.organization && (
-                      <p className="timeline__org">
-                        {activity.url ? (
-                          <a href={activity.url} target="_blank" rel="noreferrer">
-                            {activity.organization}
-                          </a>
-                        ) : (
-                          activity.organization
-                        )}
-                      </p>
-                    )}
-                    {activity.description && <p>{activity.description}</p>}
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
+        <section className="section container" id="parcours">
+          <SectionHead index={++section} label="Parcours" />
+          <ol className="timeline">
+            {activities.map((activity) => (
+              <li key={activity.id} className="timeline__item reveal">
+                <p className="timeline__period">{activity.period}</p>
+                <div>
+                  <h3 className="timeline__title">{activity.title}</h3>
+                  {activity.organization && (
+                    <p className="timeline__org">
+                      {activity.url ? (
+                        <a href={activity.url} target="_blank" rel="noreferrer">
+                          {activity.organization} ↗
+                        </a>
+                      ) : (
+                        activity.organization
+                      )}
+                    </p>
+                  )}
+                </div>
+                {activity.description && <p className="timeline__desc">{activity.description}</p>}
+              </li>
+            ))}
+          </ol>
         </section>
       )}
 
-      <section className="section">
-        <div className="container">
-          <div className="cta reveal">
-            <p className="eyebrow">Contact</p>
-            <h2>Un projet en tête ?</h2>
-            <p>Discutons-en : je réponds généralement sous 48 heures.</p>
+      <section className="section container">
+        <SectionHead index={++section} label="Contact" />
+        <div className="cta reveal">
+          <p className="cta__title">
+            un projet ?<br />
+            <Link to="/contact">
+              <em>écrivons-nous.</em>
+            </Link>
+          </p>
+          <div className="cta__row">
+            {profile.email ? (
+              <a className="cta__mail text-link" href={`mailto:${profile.email}`}>
+                {profile.email}
+              </a>
+            ) : (
+              <span />
+            )}
             <Link to="/contact" className="button button--primary">
-              Écrire un message <Icon name="arrowRight" />
+              Envoyer un message <Icon name="arrowUpRight" />
             </Link>
           </div>
         </div>

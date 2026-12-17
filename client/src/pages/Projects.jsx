@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
-import ProjectCard from '../components/ProjectCard.jsx'
+import ProjectRow from '../components/ProjectRow.jsx'
 import { ErrorState, Loading } from '../components/States.jsx'
 import { useApi } from '../hooks/useApi.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
@@ -18,15 +18,17 @@ export default function Projects() {
   }, [data, active])
 
   const revealRef = useReveal(`${active}-${projects.length}`)
-
   const select = (slug) => setParams(slug === 'all' ? {} : { categorie: slug }, { replace: true })
 
   return (
     <div className="container" ref={revealRef}>
       <header className="page-head">
-        <p className="eyebrow">Réalisations</p>
-        <h1>Projets</h1>
-        <p>Une sélection de projets personnels, académiques et professionnels.</p>
+        <div className="page-head__top">
+          <span>Index des projets</span>
+          {data && <span>{String(data.projects.length).padStart(2, '0')} projets</span>}
+        </div>
+        <h1>projets</h1>
+        <p>Projets personnels, académiques et professionnels — du prototype à la mise en ligne.</p>
       </header>
 
       {loading && !data && <Loading />}
@@ -34,7 +36,7 @@ export default function Projects() {
 
       {data && (
         <>
-          <div className="filters" role="group" aria-label="Filtrer par catégorie">
+          <div className="filters" role="group" aria-label="Filtrer par catégorie" style={{ marginBottom: 32 }}>
             <button type="button" className="filter-chip" aria-pressed={active === 'all'} onClick={() => select('all')}>
               Tous <span className="count">{data.projects.length}</span>
             </button>
@@ -61,21 +63,15 @@ export default function Projects() {
             {projects.length} projet{projects.length > 1 ? 's' : ''} affiché{projects.length > 1 ? 's' : ''}
           </p>
 
-          <div className="section" style={{ paddingTop: 40 }}>
-            {projects.length === 0 ? (
-              <p className="state">Aucun projet dans cette catégorie pour le moment.</p>
-            ) : (
-              <div className="project-grid">
-                {projects.map((project, index) => (
-                  <ProjectCard
-                    key={project.id}
-                    project={project}
-                    style={{ '--reveal-delay': `${(index % 3) * 80}ms` }}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
+          {projects.length === 0 ? (
+            <p className="state">Aucun projet dans cette catégorie pour le moment.</p>
+          ) : (
+            <ol className="project-list">
+              {projects.map((project, index) => (
+                <ProjectRow key={project.id} project={project} index={index} />
+              ))}
+            </ol>
+          )}
         </>
       )}
     </div>

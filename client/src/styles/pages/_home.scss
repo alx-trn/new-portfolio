@@ -1,183 +1,190 @@
 @use '../abstracts' as *;
 
+// Accueil — grand nom en minuscules, sans visuel ---------------------------
 .hero {
-  position: relative;
-  padding-block: clamp(64px, 12vw, 140px) clamp(48px, 8vw, 96px);
+  padding-top: clamp(32px, 6vw, 72px);
   overflow: hidden;
 
-  &::before {
-    content: '';
-    position: absolute;
-    inset: -30% -10% auto auto;
-    width: 640px;
-    height: 640px;
-    border-radius: 50%;
-    background: radial-gradient(circle, color-mix(in srgb, var(--accent) 28%, transparent), transparent 65%);
-    filter: blur(20px);
-    pointer-events: none;
-    z-index: -1;
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 32px;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--text);
+
+    span {
+      @include label;
+      color: var(--text);
+    }
+
+    @include down(sm) {
+      span:last-child {
+        display: none;
+      }
+    }
   }
 
-  &__inner {
+  &__name {
+    @include display(clamp(4rem, 24vw, 23.5rem));
+    margin: clamp(20px, 4vw, 48px) 0 clamp(28px, 5vw, 64px) -0.05em;
+    line-height: 0.8;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+
+    @include down(sm) {
+      white-space: normal;
+    }
+
+    span {
+      display: inline-block;
+      animation: rise 1s $ease-out both;
+      animation-delay: calc(var(--i) * 70ms);
+    }
+  }
+
+  &__bottom {
     display: grid;
-    gap: 40px;
-    align-items: center;
+    gap: 28px;
 
     @include up(lg) {
-      grid-template-columns: 1.5fr 1fr;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: end;
     }
   }
 
-  &__content {
+  &__role {
+    font-family: $font-serif;
+    font-style: italic;
+    font-size: clamp(2rem, 4.6vw, 4rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  &__avatar {
+    width: 0.95em;
+    height: 0.95em;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  &__intro {
     display: grid;
-    gap: 24px;
-  }
+    gap: 28px;
+    max-width: 520px;
 
-  &__title {
-    font-size: clamp(2.75rem, 8vw, 6rem);
-    font-weight: 800;
-    line-height: 0.98;
-
-    .accent {
-      background: linear-gradient(100deg, var(--accent), var(--accent-2));
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+    @include up(lg) {
+      justify-self: end;
     }
-  }
 
-  &__tagline {
-    font-size: clamp(1.05rem, 2vw, 1.3rem);
-    color: var(--text-muted);
-    max-width: 52ch;
+    p {
+      font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+      color: var(--text-muted);
+    }
   }
 
   &__actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
-  }
-
-  &__status {
-    display: inline-flex;
-    align-items: center;
     gap: 10px;
-    width: fit-content;
-    padding: 6px 14px 6px 10px;
-    border-radius: $radius-pill;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    font-size: 0.88rem;
-    color: var(--text-muted);
-
-    &::before {
-      content: '';
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--success);
-      box-shadow: 0 0 0 4px color-mix(in srgb, var(--success) 25%, transparent);
-    }
-  }
-
-  &__visual {
-    justify-self: center;
-    position: relative;
-    width: min(360px, 80vw);
-    aspect-ratio: 1;
-
-    img,
-    .hero__monogram {
-      width: 100%;
-      height: 100%;
-      border-radius: $radius-xl;
-      object-fit: cover;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-    }
-
-    &::after {
-      content: '';
-      position: absolute;
-      inset: 18px -18px -18px 18px;
-      border-radius: $radius-xl;
-      border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
-      z-index: -1;
-    }
-  }
-
-  &__monogram {
-    @include flex-center;
-    font-family: $font-display;
-    font-size: 7rem;
-    font-weight: 800;
-    color: #fff;
-    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent-2) 80%, var(--accent)));
   }
 }
 
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(40%);
+  }
+}
+
+// À propos ------------------------------------------------------------------
 .about {
   display: grid;
-  gap: 40px;
+  gap: 48px;
 
   @include up(lg) {
-    grid-template-columns: 1fr 1fr;
-    gap: 80px;
+    grid-template-columns: 1fr 2fr;
+    gap: 64px;
+  }
+
+  &__statement {
+    display: grid;
+    gap: 28px;
+    align-content: start;
+
+    p:first-child {
+      color: var(--text);
+      font-size: clamp(1.6rem, 3.2vw, 2.6rem);
+      line-height: 1.12;
+      letter-spacing: -0.035em;
+      font-weight: 500;
+    }
+
+    p + p {
+      max-width: 60ch;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
   }
 
   &__facts {
     display: grid;
-    gap: 12px;
     list-style: none;
     padding: 0;
     align-content: start;
+    order: 2;
+
+    @include up(lg) {
+      order: 0;
+    }
 
     li {
-      @include flex-between;
-      gap: 16px;
-      padding: 16px 0;
+      display: grid;
+      gap: 4px;
+      padding: 14px 0;
       border-bottom: 1px solid var(--border);
     }
 
     span:first-child {
-      color: var(--text-muted);
-      font-family: $font-mono;
-      font-size: 0.82rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
+      @include label;
     }
 
     a {
       text-decoration: none;
+      @include transition(color);
 
-      &:hover {
+      @include hover {
         color: var(--accent);
       }
     }
   }
 }
 
+// Compétences ---------------------------------------------------------------
 .skills {
   display: grid;
-  gap: 24px;
+  gap: 48px;
 
   @include up(md) {
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 40px;
   }
 
-  &__group {
-    @include card;
-    padding: 24px;
-
-    h3 {
-      font-size: 1.15rem;
-      margin-bottom: 20px;
-    }
+  &__group h3 {
+    font-family: $font-serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 2rem;
+    letter-spacing: -0.01em;
+    margin-bottom: 16px;
   }
 
   &__list {
-    display: grid;
-    gap: 16px;
     list-style: none;
     padding: 0;
   }
@@ -185,33 +192,33 @@
 
 .skill {
   display: grid;
-  gap: 8px;
+  gap: 10px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
 
   &__head {
     @include flex-between;
+    font-size: 1.1rem;
     font-weight: 500;
+    letter-spacing: -0.02em;
 
     span:last-child {
-      font-family: $font-mono;
-      font-size: 0.8rem;
-      color: var(--text-muted);
+      @include label;
     }
   }
 
   &__bar {
-    height: 6px;
-    border-radius: $radius-pill;
-    background: var(--surface-2);
+    height: 2px;
+    background: var(--border);
     overflow: hidden;
 
     span {
       display: block;
       height: 100%;
       width: var(--level);
-      border-radius: inherit;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      background: var(--text);
       transform-origin: left;
-      animation: grow 1.2s $ease-out both;
+      animation: grow 1.4s $ease-out both;
     }
   }
 }
@@ -222,87 +229,93 @@
   }
 }
 
+// Parcours ------------------------------------------------------------------
 .timeline {
-  position: relative;
-  display: grid;
-  gap: 32px;
   list-style: none;
-  padding: 0 0 0 28px;
-
-  &::before {
-    content: '';
-    position: absolute;
-    left: 5px;
-    top: 8px;
-    bottom: 8px;
-    width: 2px;
-    background: linear-gradient(var(--accent), transparent);
-  }
+  padding: 0;
+  border-bottom: 1px solid var(--border);
 
   &__item {
-    position: relative;
     display: grid;
-    gap: 6px;
+    gap: 8px 24px;
+    padding: 28px 0;
+    border-top: 1px solid var(--border);
 
-    &::before {
-      content: '';
-      position: absolute;
-      left: -28px;
-      top: 7px;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: var(--bg);
-      border: 2px solid var(--accent);
-    }
-
-    @include up(md) {
-      grid-template-columns: 200px 1fr;
-      gap: 24px;
+    @include up(lg) {
+      grid-template-columns: 1fr 1.4fr 1.6fr;
     }
   }
 
   &__period {
-    font-family: $font-mono;
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    padding-top: 3px;
+    @include label;
+    color: var(--text);
+    padding-top: 6px;
   }
 
   &__title {
-    font-size: 1.25rem;
+    font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+    letter-spacing: -0.035em;
   }
 
   &__org {
-    color: var(--accent);
-    font-weight: 500;
+    margin-top: 4px;
+    font-family: $font-serif;
+    font-style: italic;
+    font-size: 1.2rem;
+    color: var(--text-muted);
+
+    a {
+      text-decoration: none;
+
+      @include hover {
+        color: var(--accent);
+      }
+    }
   }
 
-  &__body p {
+  &__desc {
     color: var(--text-muted);
-    margin-top: 8px;
+    max-width: 56ch;
   }
 }
 
+// Appel au contact ----------------------------------------------------------
 .cta {
-  @include card;
-  position: relative;
-  overflow: hidden;
   display: grid;
-  gap: 24px;
-  padding: clamp(32px, 6vw, 64px);
-  text-align: center;
-  justify-items: center;
-  background:
-    radial-gradient(circle at 50% 0%, var(--accent-soft), transparent 70%),
-    var(--surface);
+  gap: 32px;
 
-  h2 {
-    font-size: clamp(2rem, 5vw, 3.5rem);
+  &__title {
+    @include display(clamp(3.25rem, 11vw, 10rem));
+    line-height: 0.88;
+
+    em {
+      font-weight: 400;
+      letter-spacing: -0.03em;
+      color: var(--accent);
+    }
+
+    a {
+      text-decoration: none;
+      @include transition(color);
+
+      @include hover {
+        color: var(--accent);
+      }
+    }
   }
 
-  p {
-    color: var(--text-muted);
-    max-width: 50ch;
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 32px;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  &__mail {
+    font-size: clamp(1.2rem, 2.4vw, 1.8rem);
+    letter-spacing: -0.03em;
   }
 }

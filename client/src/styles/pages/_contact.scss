@@ -2,68 +2,77 @@
 
 .contact {
   display: grid;
-  gap: 40px;
-  padding-bottom: 96px;
+  gap: 56px;
 
   @include up(lg) {
-    grid-template-columns: 340px 1fr;
-    gap: 64px;
+    grid-template-columns: 1fr 2fr;
+    gap: 80px;
   }
 
   &__aside {
     display: grid;
-    gap: 16px;
     align-content: start;
+    border-top: 1px solid var(--text);
   }
 
   &__method {
     display: grid;
     gap: 4px;
-    padding: 20px;
-    @include card;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
     text-decoration: none;
-    @include transition(border-color);
-
-    &[href]:hover {
-      border-color: var(--accent);
-    }
 
     span {
-      @include eyebrow;
-      color: var(--text-muted);
+      @include label;
     }
 
     strong {
-      font-weight: 600;
+      font-weight: 500;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
       word-break: break-word;
+      @include transition(color);
+    }
+
+    &[href] {
+      @include hover {
+        strong {
+          color: var(--accent);
+        }
+      }
     }
   }
 
   &__panel {
-    @include card;
-    padding: clamp(24px, 4vw, 40px);
+    padding-top: 14px;
+    border-top: 1px solid var(--text);
   }
 }
 
 .not-found {
   display: grid;
-  justify-items: center;
-  gap: 20px;
-  padding-block: 120px;
-  text-align: center;
+  gap: 24px;
+  padding-block: clamp(64px, 10vw, 140px) 0;
 
   &__code {
-    font-family: $font-display;
-    font-size: clamp(6rem, 20vw, 12rem);
-    font-weight: 800;
-    line-height: 1;
-    background: linear-gradient(100deg, var(--accent), var(--accent-2));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    @include display(clamp(8rem, 34vw, 30rem));
+    line-height: 0.8;
+    letter-spacing: -0.08em;
+  }
+
+  h1 {
+    font-family: $font-serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    letter-spacing: -0.01em;
   }
 
   p {
     color: var(--text-muted);
+  }
+
+  .button {
+    justify-self: start;
   }
 }
