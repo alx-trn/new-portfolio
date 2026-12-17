@@ -1,14 +1,18 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { useApi } from '../hooks/useApi.js'
-import { useTheme } from '../hooks/useTheme.js'
+import { useFairySetting } from '../hooks/useFairySetting.js'
 import Footer from './Footer.jsx'
 import Header from './Header.jsx'
+import Fairy from './zelda/Fairy.jsx'
+
+export const SITE_NAME = 'alex tiron'
 
 export default function PublicLayout() {
-  const { theme, toggle } = useTheme()
   const portfolio = useApi('/portfolio')
+  const fairy = useFairySetting()
   const { pathname } = useLocation()
+  const name = portfolio.data?.profile.fullName?.toLowerCase() || SITE_NAME
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -16,14 +20,16 @@ export default function PublicLayout() {
 
   return (
     <div className="app">
+      <div className="starfield" aria-hidden="true" />
       <a className="skip-link" href="#contenu">
         Aller au contenu
       </a>
-      <Header theme={theme} onToggleTheme={toggle} name={portfolio.data?.profile.fullName} />
+      <Header name={name} />
       <main id="contenu" className="app__main">
         <Outlet context={portfolio} />
       </main>
-      <Footer profile={portfolio.data?.profile} />
+      <Footer profile={portfolio.data?.profile} name={name} fairyOn={fairy.enabled} onToggleFairy={fairy.toggle} />
+      {fairy.enabled && <Fairy />}
     </div>
   )
 }

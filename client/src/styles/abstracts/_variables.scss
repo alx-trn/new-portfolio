@@ -1,33 +1,33 @@
-// Jetons de design — direction « éditoriale » -------------------------------
-// Thème clair « papier » par défaut ; le thème sombre redéfinit les variables CSS.
+// Jetons de design — « Crépuscule sur Hyrule » ------------------------------
+// Thème unique : nuit violette, dégradés violet → rose → orange.
 
-// Clair
-$paper: #f1efe9;
-$paper-raised: #f8f7f3;
-$paper-sunken: #e7e4dc;
-$ink: #121211;
-$ink-muted: #6d6a63;
-$line: #d6d2c8;
-$accent: #ff4f1f; // vermillon
+$night: #120822;
+$night-2: #1b0f33;
+$surface: #20133b;
+$surface-2: #2c1b4f;
+$line: #3d2a68;
+$text: #f7efff;
+$text-muted: #b9a7dc;
 
-// Sombre
-$night: #0f0f0e;
-$night-raised: #181817;
-$night-sunken: #222220;
-$night-ink: #ecebe5;
-$night-muted: #8f8c84;
-$night-line: #2c2b28;
-$night-accent: #ff6b3d;
+$violet: #a855f7;
+$violet-deep: #6d28d9;
+$pink: #ff4fa3;
+$orange: #ff8a3d;
+$gold: #ffd166; // cœurs, triangles, éclats
+$rupee: #3ee08f;
 
-$color-success: #2f9e6a;
-$color-warning: #d99a1e;
-$color-danger: #d93a2b;
+$color-success: #3ee08f;
+$color-warning: #ffd166;
+$color-danger: #ff5470;
+
+$gradient: linear-gradient(100deg, $violet 0%, $pink 52%, $orange 100%);
 
 // Typographie
-$font-body: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
-$font-display: 'Inter Tight', system-ui, sans-serif;
-$font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
-$font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
+$font-body: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+$font-display: 'Outfit', system-ui, sans-serif;
+$font-fantasy: 'Cinzel', Georgia, serif;
+$font-pixel: 'Pixelify Sans', ui-monospace, monospace;
+$font-mono: $font-pixel;
 
 // Points de rupture
 $breakpoints: (
@@ -37,15 +37,15 @@ $breakpoints: (
   xl: 1280px,
 );
 
-// Espacements, rayons, animations
-$radius-sm: 4px;
-$radius-md: 6px;
-$radius-lg: 10px;
-$radius-xl: 14px;
+$radius-sm: 6px;
+$radius-md: 10px;
+$radius-lg: 16px;
+$radius-xl: 24px;
 $radius-pill: 999px;
-$container-width: 1320px;
-$header-height: 68px;
+$container-width: 1200px;
+$header-height: 72px;
 $ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+$ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 $duration-fast: 0.18s;
 $duration: 0.35s;
 $duration-slow: 0.7s;

@@ -26,7 +26,7 @@ export default function ProjectDetail() {
   return (
     <article className="project-detail container">
       <Link to="/projets" className="text-link project-detail__back">
-        <Icon name="arrowLeft" /> Tous les projets
+        <Icon name="arrowLeft" /> Toutes les quêtes
       </Link>
 
       <header className="project-detail__header">
