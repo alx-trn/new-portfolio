@@ -23,6 +23,12 @@ export const config = {
     password: process.env.DB_PASSWORD ?? '',
     database: process.env.DB_NAME ?? 'portfolio',
   },
+  mail: {
+    apiUrl: process.env.RESEND_API_URL || 'https://api.resend.com/emails',
+    apiKey: process.env.RESEND_API_KEY ?? '',
+    to: process.env.CONTACT_TO ?? '',
+    from: process.env.CONTACT_FROM || 'Portfolio <onboarding@resend.dev>',
+  },
   paths: {
     uploads: path.join(serverRoot, 'uploads'),
     clientDist: path.resolve(serverRoot, '..', 'client', 'dist'),
