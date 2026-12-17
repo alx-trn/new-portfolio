@@ -4,28 +4,26 @@ import { rateLimit } from 'express-rate-limit'
 import { query } from '../db.js'
 import { uploadPath } from '../middleware/upload.js'
 import { sendContactEmail } from '../services/mailer.js'
-import { getProfile, listActivities, listCategories, listSkills } from '../services/profile.js'
+import { getOwner, listCategories, listSkills, toPublicProfile } from '../services/utilisateur.js'
 import { getProject, getSiblings, listProjects } from '../services/projects.js'
-import { notFound, parseId } from '../utils/http.js'
+import { HttpError, notFound, parseId } from '../utils/http.js'
 import { validate } from '../utils/validate.js'
 
 const router = Router()
 
 router.get('/portfolio', async (request, response) => {
-  const [profile, skills, activities, categories, projects] = await Promise.all([
-    getProfile(),
+  const [owner, skills, categories, projects] = await Promise.all([
+    getOwner(),
     listSkills(),
-    listActivities(),
     listCategories(),
     listProjects(),
   ])
-  const { cvFile, ...publicProfile } = profile
   response.json({
-    profile: { ...publicProfile, hasCv: Boolean(cvFile) },
+    profile: toPublicProfile(owner),
     skills,
-    activities,
     categories,
-    featuredProjects: projects.filter((project) => project.featured).slice(0, 6),
+    // Les projets les plus récents (par date de réalisation)
+    latestProjects: projects.slice(0, 3),
     projectCount: projects.length,
   })
 })
@@ -43,8 +41,14 @@ router.get('/projects/:id', async (request, response) => {
 })
 
 router.get('/cv', async (request, response) => {
-  const { cvFile, fullName } = await getProfile()
-  if (!cvFile || !fs.existsSync(uploadPath(cvFile))) throw notFound('CV')
+  const { cvLink, fullName } = await getOwner()
+  if (!cvLink) throw notFound('CV')
+  // lien_cv peut pointer vers un fichier téléversé (/uploads/…) ou vers une adresse externe.
+  if (/^https?:\/\//i.test(cvLink)) {
+    response.redirect(cvLink)
+    return
+  }
+  if (!fs.existsSync(uploadPath(cvLink))) throw notFound('CV')
 
   const downloadName = `CV${fullName ? ` - ${fullName}` : ''}.pdf`.replace(/[^\p{L}\p{N} ._-]/gu, '')
   const disposition = request.query.download ? 'attachment' : 'inline'
@@ -53,7 +57,7 @@ router.get('/cv', async (request, response) => {
     'Content-Disposition',
     `${disposition}; filename="cv.pdf"; filename*=UTF-8''${encodeURIComponent(downloadName)}`,
   )
-  response.sendFile(uploadPath(cvFile))
+  response.sendFile(uploadPath(cvLink))
 })
 
 const contactLimiter = rateLimit({
@@ -71,17 +75,20 @@ router.post('/contact', contactLimiter, async (request, response) => {
     return
   }
   const data = validate(request.body, {
-    name: { type: 'string', required: true, max: 120 },
-    email: { type: 'email', required: true, max: 190 },
-    subject: { type: 'string', max: 160 },
+    name: { type: 'string', required: true, max: 100 },
+    email: { type: 'email', required: true, max: 255 },
     message: { type: 'text', required: true, max: 5000 },
   })
+  // Le message est reçu par le propriétaire du portfolio (association « Recoit »).
+  const { id: ownerId } = await getOwner()
+  if (!ownerId) throw new HttpError(503, 'Le portfolio n’a pas encore d’utilisateur : lancez npm run create-admin.')
+
   // 1. Le message est toujours enregistré (visible dans Administration → Messages).
-  await query('INSERT INTO messages (name, email, subject, body) VALUES (?, ?, ?, ?)', [
+  await query('INSERT INTO message (nom, email, contenu, utilisateur_id) VALUES (?, ?, ?, ?)', [
     data.name,
     data.email,
-    data.subject,
     data.message,
+    ownerId,
   ])
   // 2. Une copie est envoyée par e-mail si l'API est configurée ; un échec n'empêche pas l'enregistrement.
   void sendContactEmail(data)

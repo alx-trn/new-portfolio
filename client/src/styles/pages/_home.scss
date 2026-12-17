@@ -138,117 +138,38 @@
   }
 }
 
-// Compétences ---------------------------------------------------------------
+// Compétences : nom + niveau (texte) ---------------------------------------
 .skills {
   display: grid;
-  gap: 48px;
+  list-style: none;
+  padding: 0;
+  border-top: 1px solid var(--border);
 
   @include up(md) {
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 40px;
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: 40px;
   }
 
-  &__group h3 {
-    font-family: $font-serif;
-    font-style: italic;
-    font-weight: 400;
-    font-size: 2rem;
-    letter-spacing: -0.01em;
-    margin-bottom: 16px;
-  }
-
-  &__list {
-    list-style: none;
-    padding: 0;
+  @include up(lg) {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
 .skill {
-  display: grid;
-  gap: 10px;
-  padding: 14px 0;
-  border-top: 1px solid var(--border);
-
-  &__head {
-    @include flex-between;
-    font-size: 1.1rem;
-    font-weight: 500;
-    letter-spacing: -0.02em;
-
-    span:last-child {
-      @include label;
-    }
-  }
-
-  &__bar {
-    height: 2px;
-    background: var(--border);
-    overflow: hidden;
-
-    span {
-      display: block;
-      height: 100%;
-      width: var(--level);
-      background: var(--accent);
-      transform-origin: left;
-      animation: grow 1.4s $ease-out both;
-    }
-  }
-}
-
-@keyframes grow {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-// Parcours ------------------------------------------------------------------
-.timeline {
-  list-style: none;
-  padding: 0;
+  @include flex-between;
+  gap: 16px;
+  padding: 18px 0;
   border-bottom: 1px solid var(--border);
 
-  &__item {
-    display: grid;
-    gap: 8px 24px;
-    padding: 28px 0;
-    border-top: 1px solid var(--border);
-
-    @include up(lg) {
-      grid-template-columns: 1fr 1.4fr 1.6fr;
-    }
+  &__name {
+    font-size: 1.15rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
   }
 
-  &__period {
+  &__level {
     @include label;
-    color: var(--text);
-    padding-top: 6px;
-  }
-
-  &__title {
-    font-size: clamp(1.35rem, 2.4vw, 1.9rem);
-    letter-spacing: -0.035em;
-  }
-
-  &__org {
-    margin-top: 4px;
-    font-family: $font-serif;
-    font-style: italic;
-    font-size: 1.2rem;
-    color: var(--text-muted);
-
-    a {
-      text-decoration: none;
-
-      @include hover {
-        color: var(--accent);
-      }
-    }
-  }
-
-  &__desc {
-    color: var(--text-muted);
-    max-width: 56ch;
+    color: var(--accent);
   }
 }
 
@@ -287,8 +208,7 @@
     border-top: 1px solid var(--border);
   }
 
-  &__mail {
-    font-size: clamp(1.2rem, 2.4vw, 1.8rem);
-    letter-spacing: -0.03em;
+  &__note {
+    color: var(--text-muted);
   }
 }

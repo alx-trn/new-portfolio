@@ -3,7 +3,7 @@
 .site-footer {
   margin-top: clamp(96px, 12vw, 180px);
   padding-block: 20px 28px;
-  border-top: 1px solid var(--text);
+  border-top: 1px solid var(--border-strong);
 
   &__inner {
     display: grid;

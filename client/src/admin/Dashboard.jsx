@@ -9,8 +9,7 @@ const CARDS = [
   { key: 'labels', label: 'Labels', to: '/admin/labels' },
   { key: 'skills', label: 'Compétences', to: '/admin/competences' },
   { key: 'images', label: 'Images', to: '/admin/images' },
-  { key: 'activities', label: 'Étapes du parcours', to: '/admin/activites' },
-  { key: 'unreadMessages', label: 'Messages non lus', to: '/admin/messages' },
+  { key: 'messages', label: 'Messages reçus', to: '/admin/messages' },
 ]
 
 export default function Dashboard() {
@@ -51,15 +50,15 @@ export default function Dashboard() {
               <thead>
                 <tr>
                   <th>De</th>
-                  <th>Sujet</th>
+                  <th>E-mail</th>
                   <th>Reçu le</th>
                 </tr>
               </thead>
               <tbody>
                 {data.latestMessages.map((message) => (
-                  <tr key={message.id} className={message.isRead ? '' : 'is-unread'}>
+                  <tr key={message.id}>
                     <td>{message.name}</td>
-                    <td>{message.subject || '—'}</td>
+                    <td>{message.email}</td>
                     <td>{formatDate(message.createdAt)}</td>
                   </tr>
                 ))}

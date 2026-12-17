@@ -9,7 +9,7 @@ export default function AdminProjects() {
   const { data, error, loading, reload } = useApi('/admin/projects')
 
   const remove = async (project) => {
-    if (!window.confirm(`Supprimer le projet « ${project.title} » ? Ses images resteront dans la médiathèque.`)) return
+    if (!window.confirm(`Supprimer le projet « ${project.title} » et ses images ?`)) return
     try {
       await api(`/admin/projects/${project.id}`, { method: 'DELETE' })
       reload()
@@ -39,8 +39,8 @@ export default function AdminProjects() {
                   <tr>
                     <th>Titre</th>
                     <th>Catégorie</th>
-                    <th>Année</th>
-                    <th>Statut</th>
+                    <th>Réalisation</th>
+                    <th>Images</th>
                     <th>
                       <span className="visually-hidden">Actions</span>
                     </th>
@@ -51,22 +51,15 @@ export default function AdminProjects() {
                     <tr key={project.id}>
                       <td>
                         <strong>{project.title}</strong>
-                        {project.featured && <span className="pill" style={{ marginLeft: 8 }}>★ En avant</span>}
                       </td>
                       <td>{project.category?.name ?? '—'}</td>
-                      <td>{project.year ?? '—'}</td>
-                      <td>
-                        <span className={`pill${project.published ? ' pill--on' : ''}`}>
-                          {project.published ? 'Publié' : 'Brouillon'}
-                        </span>
-                      </td>
+                      <td>{project.date ?? '—'}</td>
+                      <td>{project.images.length}</td>
                       <td>
                         <div className="table__actions">
-                          {project.published && (
-                            <Link to={`/projets/${project.id}`} target="_blank" className="button button--small button--ghost">
-                              Voir
-                            </Link>
-                          )}
+                          <Link to={`/projets/${project.id}`} target="_blank" className="button button--small button--ghost">
+                            Voir
+                          </Link>
                           <Link to={`/admin/projets/${project.id}`} className="button button--small">
                             Modifier
                           </Link>

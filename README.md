@@ -10,14 +10,30 @@ Portfolio full-stack avec un site public et un espace d’administration.
 
 ## Fonctionnalités
 
-**Site public** : accueil (présentation, projets mis en avant, compétences,
-parcours), liste des projets filtrable par catégorie, page détail avec galerie
-et visionneuse, CV en PDF (affichage et téléchargement), formulaire de contact,
-thème clair/sombre, mise en page responsive.
+**Site public** : accueil (présentation, projets récents, compétences),
+liste des projets filtrable par catégorie, page détail (labels, compétences
+utilisées, galerie et visionneuse), CV en PDF, formulaire de contact,
+thème clair/sombre, mise en page responsive, quelques easter eggs discrets.
 
-**Administration** (`/admin`) : tableau de bord, gestion des projets (labels,
-couverture, galerie, brouillon/publié, mise en avant), catégories, labels,
-compétences, médiathèque d’images, parcours, messages reçus, profil et CV.
+**Administration** (`/admin`) : tableau de bord, gestion des projets (catégorie,
+labels, compétences, images), catégories, labels, compétences, images,
+messages reçus, profil et CV.
+
+## Base de données
+
+Le schéma suit le MCD / MLD / MPD du projet (9 tables) :
+
+| Table | Contenu |
+| --- | --- |
+| `utilisateur` | Propriétaire du portfolio : profil, liens, CV et compte d’administration (mot de passe chiffré avec bcrypt) |
+| `projet` | Projets — publié par un utilisateur (`utilisateur_id`), appartient à une catégorie (`categorie_id`) |
+| `image` | Images d’un projet (`projet_id`) ; la première sert de couverture |
+| `categorie`, `label`, `competence` | Listes gérées dans l’administration |
+| `projet_label`, `projet_competence` | Associations plusieurs-à-plusieurs entre projets et labels / compétences |
+| `message` | Messages du formulaire de contact, reçus par un utilisateur (`utilisateur_id`) |
+
+Le titre (« développeur web ») et la phrase d’accroche de l’accueil ne sont pas
+en base : ils se modifient dans `client/src/site.js`.
 
 ## Installation
 
@@ -28,7 +44,8 @@ compétences, médiathèque d’images, parcours, messages reçus, profil et CV.
 1. Ouvrir phpMyAdmin et créer une base (par exemple `portfolio`), en
    interclassement `utf8mb4_unicode_ci`.
 2. Cliquer sur cette base dans la colonne de gauche, puis onglet **Importer**.
-3. Importer `database/schema.sql` (crée les tables dans la base sélectionnée).
+3. Importer `database/schema.sql` (crée les tables dans la base sélectionnée ;
+   **les anciennes tables et leurs données sont supprimées**).
 4. Importer `database/seed.sql` (contenu de démonstration, facultatif).
 5. Reporter le nom de la base dans `DB_NAME` du fichier `server/.env`.
 
@@ -53,7 +70,9 @@ npm run create-admin --prefix server
 ```
 
 Le script demande l’e-mail et le mot de passe (12 caractères minimum) du compte
-administrateur. Il peut être relancé pour changer le mot de passe.
+administrateur. Si les données de démonstration sont importées, il reprend
+l’utilisateur « alex tiron » et lui donne cet e-mail et ce mot de passe ; sinon il
+demande aussi le prénom et le nom. Il peut être relancé pour changer le mot de passe.
 
 ### 4. Lancement en développement
 
@@ -66,7 +85,7 @@ npm run dev
 
 ## Recevoir les messages de contact par e-mail
 
-Chaque message du formulaire est enregistré dans la table `messages` (visible
+Chaque message du formulaire est enregistré dans la table `message` (visible
 dans **Administration → Messages**) et, si l'API est configurée, envoyé en copie
 par e-mail grâce à l'API [Resend](https://resend.com) :
 

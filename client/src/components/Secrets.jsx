@@ -1,17 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
+import { revealSecret, SECRET_EVENT } from './secret.js'
 
 // Petits clins d'œil à The Legend of Zelda, volontairement discrets :
 // - le code Konami (↑ ↑ ↓ ↓ ← → ← → B A) ;
 // - la Triforce cachée dans le pied de page ;
 // - un message dans la console du navigateur.
 
-const SECRET_EVENT = 'portfolio:secret'
 const KONAMI = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a']
-
-/** Affiche un message « secret trouvé » (utilisable depuis n'importe quel composant). */
-export function revealSecret(text) {
-  window.dispatchEvent(new CustomEvent(SECRET_EVENT, { detail: text }))
-}
 
 export default function Secrets() {
   const [message, setMessage] = useState(null)

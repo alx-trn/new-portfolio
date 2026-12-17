@@ -4,7 +4,7 @@ import { HttpError } from './http.js'
  * Validation minimale d'un corps de requête.
  *
  * Chaque champ du schéma décrit : type ('string' | 'text' | 'int' | 'bool' |
- * 'url' | 'email' | 'color' | 'ids'), required, max, min.
+ * 'url' | 'email' | 'date' | 'ids'), required, max, min.
  * Retourne un objet ne contenant que les champs connus, nettoyés.
  */
 export function validate(body, schema, { partial = false } = {}) {
@@ -60,8 +60,8 @@ export function validate(body, schema, { partial = false } = {}) {
           errors[field] = 'Adresse e-mail invalide.'
         } else if (rules.type === 'url' && text && !isSafeUrl(text)) {
           errors[field] = 'Adresse web invalide (http:// ou https://).'
-        } else if (rules.type === 'color' && !/^#[0-9a-fA-F]{6}$/.test(text)) {
-          errors[field] = 'Couleur au format #RRGGBB attendue.'
+        } else if (rules.type === 'date' && !isValidDate(text)) {
+          errors[field] = 'Date au format AAAA-MM-JJ attendue.'
         } else if (rules.required && !text) {
           errors[field] = 'Ce champ est obligatoire.'
         } else {
@@ -85,6 +85,12 @@ function defaultFor(rules) {
   return ''
 }
 
+function isValidDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const date = new Date(`${value}T00:00:00Z`)
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value)
+}
+
 /** Accepte les URL http(s) et les chemins locaux commençant par « / ». */
 function isSafeUrl(value) {
   if (value.startsWith('/') && !value.startsWith('//')) return true
@@ -94,14 +100,4 @@ function isSafeUrl(value) {
   } catch {
     return false
   }
-}
-
-export function slugify(text) {
-  return String(text)
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 80) || 'categorie'
 }

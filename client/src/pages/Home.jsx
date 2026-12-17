@@ -6,26 +6,18 @@ import SectionHead from '../components/SectionHead.jsx'
 import { ErrorState, Loading } from '../components/States.jsx'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { useReveal } from '../hooks/useReveal.js'
-
-function groupSkills(skills) {
-  const groups = new Map()
-  for (const skill of skills) {
-    if (!groups.has(skill.group)) groups.set(skill.group, [])
-    groups.get(skill.group).push(skill)
-  }
-  return [...groups.entries()]
-}
+import { JOB_TITLE, SITE_NAME, TAGLINE } from '../site.js'
 
 export default function Home() {
   const { data, error, loading, reload } = useOutletContext()
   const revealRef = useReveal(data)
-  const name = data?.profile.fullName?.toLowerCase() || 'alex tiron'
-  useDocumentTitle(data ? `${name}${data.profile.jobTitle ? ` — ${data.profile.jobTitle.toLowerCase()}` : ''}` : '')
+  const name = data?.profile.fullName?.toLowerCase() || SITE_NAME
+  useDocumentTitle(data ? `${name} — ${JOB_TITLE}` : '')
 
   if (loading && !data) return <Loading />
   if (error) return <ErrorState error={error} onRetry={reload} />
 
-  const { profile, skills, activities, featuredProjects } = data
+  const { profile, skills, latestProjects } = data
   let section = 0
 
   return (
@@ -36,14 +28,12 @@ export default function Home() {
         </h1>
 
         <div className="hero__bottom">
-          {profile.jobTitle && (
-            <p className="hero__role">
-              {profile.avatarUrl && <img className="hero__avatar" src={profile.avatarUrl} alt="" />}
-              {profile.jobTitle.toLowerCase()}
-            </p>
-          )}
+          <p className="hero__role">
+            {profile.avatarUrl && <img className="hero__avatar" src={profile.avatarUrl} alt="" />}
+            {JOB_TITLE}
+          </p>
           <div className="hero__intro">
-            {profile.tagline && <p>{profile.tagline}</p>}
+            <p>{TAGLINE}</p>
             <div className="hero__actions">
               <Link to="/projets" className="button button--primary">
                 Voir les projets <Icon name="arrowUpRight" />
@@ -61,18 +51,6 @@ export default function Home() {
           <SectionHead index={++section} label="À propos" />
           <div className="about">
             <ul className="about__facts reveal">
-              {profile.location && (
-                <li>
-                  <span>Localisation</span>
-                  <span>{profile.location}</span>
-                </li>
-              )}
-              {profile.email && (
-                <li>
-                  <span>E-mail</span>
-                  <a href={`mailto:${profile.email}`}>{profile.email}</a>
-                </li>
-              )}
               {profile.githubUrl && (
                 <li>
                   <span>GitHub</span>
@@ -101,15 +79,15 @@ export default function Home() {
         </section>
       )}
 
-      {featuredProjects.length > 0 && (
+      {latestProjects.length > 0 && (
         <section className="section container" id="projets">
-          <SectionHead index={++section} label="Projets sélectionnés">
+          <SectionHead index={++section} label="Projets récents">
             <Link to="/projets" className="text-link">
               Tous les projets <Icon name="arrowUpRight" />
             </Link>
           </SectionHead>
           <ol className="project-list">
-            {featuredProjects.map((project, index) => (
+            {latestProjects.map((project, index) => (
               <ProjectRow key={project.id} project={project} index={index} />
             ))}
           </ol>
@@ -119,61 +97,14 @@ export default function Home() {
       {skills.length > 0 && (
         <section className="section container" id="competences">
           <SectionHead index={++section} label="Compétences" />
-          <div className="skills">
-            {groupSkills(skills).map(([group, items], index) => (
-              <div key={group} className="skills__group reveal" style={{ '--reveal-delay': `${index * 90}ms` }}>
-                <h3>{group.toLowerCase()}</h3>
-                <ul className="skills__list">
-                  {items.map((skill) => (
-                    <li key={skill.id} className="skill">
-                      <div className="skill__head">
-                        <span>{skill.name}</span>
-                        <span>{skill.level}%</span>
-                      </div>
-                      <div
-                        className="skill__bar"
-                        role="meter"
-                        aria-label={skill.name}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        aria-valuenow={skill.level}
-                      >
-                        <span style={{ '--level': `${skill.level}%` }} />
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {activities.length > 0 && (
-        <section className="section container" id="parcours">
-          <SectionHead index={++section} label="Parcours" />
-          <ol className="timeline">
-            {activities.map((activity) => (
-              <li key={activity.id} className="timeline__item reveal">
-                <p className="timeline__period">{activity.period}</p>
-                <div>
-                  <h3 className="timeline__title">{activity.title}</h3>
-                  {activity.organization && (
-                    <p className="timeline__org">
-                      {activity.url ? (
-                        <a href={activity.url} target="_blank" rel="noreferrer">
-                          {activity.organization} ↗
-                        </a>
-                      ) : (
-                        activity.organization
-                      )}
-                    </p>
-                  )}
-                </div>
-                {activity.description && <p className="timeline__desc">{activity.description}</p>}
+          <ul className="skills reveal">
+            {skills.map((skill) => (
+              <li key={skill.id} className="skill">
+                <span className="skill__name">{skill.name}</span>
+                {skill.level && <span className="skill__level">{skill.level}</span>}
               </li>
             ))}
-          </ol>
+          </ul>
         </section>
       )}
 
@@ -187,13 +118,7 @@ export default function Home() {
             </Link>
           </p>
           <div className="cta__row">
-            {profile.email ? (
-              <a className="cta__mail text-link" href={`mailto:${profile.email}`}>
-                {profile.email}
-              </a>
-            ) : (
-              <span />
-            )}
+            <p className="cta__note">Le formulaire arrive directement dans ma boîte mail.</p>
             <Link to="/contact" className="button button--primary">
               Envoyer un message <Icon name="arrowUpRight" />
             </Link>

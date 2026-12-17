@@ -31,7 +31,7 @@
   &__specs {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    border-top: 1px solid var(--text);
+    border-top: 1px solid var(--border-strong);
     margin-bottom: clamp(40px, 6vw, 72px);
 
     @include up(lg) {
@@ -88,7 +88,7 @@
       @include label;
       color: var(--text);
       padding-top: 14px;
-      border-top: 1px solid var(--text);
+      border-top: 1px solid var(--border-strong);
       align-self: start;
     }
 
@@ -101,7 +101,7 @@
 
   &__pager {
     display: grid;
-    border-top: 1px solid var(--text);
+    border-top: 1px solid var(--border-strong);
 
     @include up(md) {
       grid-template-columns: 1fr 1fr;

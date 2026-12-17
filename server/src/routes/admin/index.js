@@ -2,118 +2,120 @@ import { Router } from 'express'
 import { query, queryOne, transaction } from '../../db.js'
 import { requireAuth } from '../../middleware/auth.js'
 import { imageUpload, pdfUpload, removeUpload } from '../../middleware/upload.js'
-import { getProfile, listActivities } from '../../services/profile.js'
 import { getProject, listProjects } from '../../services/projects.js'
 import { HttpError, notFound, parseId } from '../../utils/http.js'
-import { slugify, validate } from '../../utils/validate.js'
+import { validate } from '../../utils/validate.js'
 import { crudRouter } from './crud.js'
 
 const router = Router()
 router.use('/admin', requireAuth)
 
+const uploadUrl = (filename) => `/uploads/${filename}`
+// Seuls les fichiers téléversés (/uploads/…) sont supprimés du disque, jamais une adresse externe.
+const removeLocal = (link) => (link?.startsWith('/uploads/') ? removeUpload(link) : undefined)
+
 // Tableau de bord ---------------------------------------------------------
 router.get('/admin/dashboard', async (request, response) => {
   const counts = await queryOne(`
     SELECT
-      (SELECT COUNT(*) FROM projects)                  AS projects,
-      (SELECT COUNT(*) FROM projects WHERE published = 1) AS publishedProjects,
-      (SELECT COUNT(*) FROM categories)                AS categories,
-      (SELECT COUNT(*) FROM skills)                    AS skills,
-      (SELECT COUNT(*) FROM labels)                    AS labels,
-      (SELECT COUNT(*) FROM images)                    AS images,
-      (SELECT COUNT(*) FROM activities)                AS activities,
-      (SELECT COUNT(*) FROM messages)                  AS messages,
-      (SELECT COUNT(*) FROM messages WHERE is_read = 0) AS unreadMessages`)
+      (SELECT COUNT(*) FROM projet)     AS projects,
+      (SELECT COUNT(*) FROM categorie)  AS categories,
+      (SELECT COUNT(*) FROM competence) AS skills,
+      (SELECT COUNT(*) FROM label)      AS labels,
+      (SELECT COUNT(*) FROM image)      AS images,
+      (SELECT COUNT(*) FROM message)    AS messages`)
   const latestMessages = await query(
-    `SELECT id, name, email, subject, is_read AS isRead, created_at AS createdAt
-       FROM messages ORDER BY created_at DESC, id DESC LIMIT 5`,
+    `SELECT id_message AS id, nom AS name, email, date_envoi AS createdAt
+       FROM message ORDER BY date_envoi DESC, id_message DESC LIMIT 5`,
   )
   const stats = Object.fromEntries(Object.entries(counts).map(([key, value]) => [key, Number(value)]))
-  response.json({
-    stats,
-    latestMessages: latestMessages.map((message) => ({ ...message, isRead: Boolean(message.isRead) })),
-    user: request.user,
-  })
+  response.json({ stats, latestMessages, user: request.user })
 })
 
 // Projets -----------------------------------------------------------------
 const projectSchema = {
-  title: { type: 'string', required: true, max: 160 },
-  summary: { type: 'string', max: 300 },
+  title: { type: 'string', required: true, max: 150 },
   description: { type: 'text' },
-  categoryId: { type: 'int', min: 1 },
-  coverUrl: { type: 'url' },
-  repoUrl: { type: 'url' },
-  demoUrl: { type: 'url' },
-  year: { type: 'int', min: 1990, max: 2100 },
-  featured: { type: 'bool' },
-  published: { type: 'bool', default: 1 },
-  position: { type: 'int', default: 0 },
+  githubUrl: { type: 'url', default: null },
+  date: { type: 'date', default: null },
+  categoryId: { type: 'int', min: 1, required: true },
   labelIds: { type: 'ids' },
+  skillIds: { type: 'ids' },
 }
 const projectColumns = {
-  title: 'title', summary: 'summary', description: 'description', categoryId: 'category_id',
-  coverUrl: 'cover_url', repoUrl: 'repo_url', demoUrl: 'demo_url', year: 'year',
-  featured: 'featured', published: 'published', position: 'position',
+  title: 'titre',
+  description: 'description',
+  githubUrl: 'lien_github',
+  date: 'date_realisation',
+  categoryId: 'categorie_id',
 }
 
-async function saveProject(connection, id, data) {
-  const { labelIds, ...fields } = data
+async function replaceLinks(connection, table, column, projectId, ids) {
+  if (ids === undefined) return
+  await connection.execute(`DELETE FROM ${table} WHERE projet_id = ?`, [projectId])
+  for (const id of ids) {
+    await connection.execute(`INSERT INTO ${table} (projet_id, ${column}) VALUES (?, ?)`, [projectId, id])
+  }
+}
+
+async function saveProject(connection, id, data, userId) {
+  const { labelIds, skillIds, ...fields } = data
   const keys = Object.keys(fields)
   let projectId = id
 
   if (id === null) {
+    // Association « Publie » : le projet est publié par l'utilisateur connecté.
     const [result] = await connection.execute(
-      `INSERT INTO projects (${keys.map((key) => projectColumns[key]).join(', ')})
-       VALUES (${keys.map(() => '?').join(', ')})`,
-      keys.map((key) => fields[key]),
+      `INSERT INTO projet (${keys.map((key) => projectColumns[key]).join(', ')}, utilisateur_id)
+       VALUES (${keys.map(() => '?').join(', ')}, ?)`,
+      [...keys.map((key) => fields[key]), userId],
     )
     projectId = result.insertId
   } else if (keys.length > 0) {
     const [result] = await connection.execute(
-      `UPDATE projects SET ${keys.map((key) => `${projectColumns[key]} = ?`).join(', ')} WHERE id = ?`,
+      `UPDATE projet SET ${keys.map((key) => `${projectColumns[key]} = ?`).join(', ')} WHERE id_projet = ?`,
       [...keys.map((key) => fields[key]), id],
     )
     if (result.affectedRows === 0) throw notFound('Projet')
   }
 
-  if (labelIds !== undefined) {
-    await connection.execute('DELETE FROM project_labels WHERE project_id = ?', [projectId])
-    for (const labelId of labelIds) {
-      await connection.execute('INSERT INTO project_labels (project_id, label_id) VALUES (?, ?)', [projectId, labelId])
-    }
-  }
+  await replaceLinks(connection, 'projet_label', 'label_id', projectId, labelIds)
+  await replaceLinks(connection, 'projet_competence', 'competence_id', projectId, skillIds)
   return projectId
 }
 
 router.get('/admin/projects', async (request, response) => {
-  response.json(await listProjects({ includeUnpublished: true }))
+  response.json(await listProjects())
 })
 
 router.get('/admin/projects/:id', async (request, response) => {
-  const project = await getProject(parseId(request.params.id), { includeUnpublished: true })
+  const project = await getProject(parseId(request.params.id))
   if (!project) throw notFound('Projet')
   response.json(project)
 })
 
 router.post('/admin/projects', async (request, response) => {
   const data = validate(request.body, projectSchema)
-  const id = await transaction((connection) => saveProject(connection, null, data))
-  response.status(201).json(await getProject(id, { includeUnpublished: true }))
+  const id = await transaction((connection) => saveProject(connection, null, data, request.user.id))
+  response.status(201).json(await getProject(id))
 })
 
 router.put('/admin/projects/:id', async (request, response) => {
   const id = parseId(request.params.id)
   const data = validate(request.body, projectSchema, { partial: true })
-  await transaction((connection) => saveProject(connection, id, data))
-  const project = await getProject(id, { includeUnpublished: true })
+  await transaction((connection) => saveProject(connection, id, data, request.user.id))
+  const project = await getProject(id)
   if (!project) throw notFound('Projet')
   response.json(project)
 })
 
 router.delete('/admin/projects/:id', async (request, response) => {
-  const result = await query('DELETE FROM projects WHERE id = ?', [parseId(request.params.id)])
+  const id = parseId(request.params.id)
+  const images = await query('SELECT chemin FROM image WHERE projet_id = ?', [id])
+  // Les images et les liens (labels, compétences) sont supprimés en cascade.
+  const result = await query('DELETE FROM projet WHERE id_projet = ?', [id])
   if (result.affectedRows === 0) throw notFound('Projet')
+  await Promise.all(images.map((image) => removeLocal(image.chemin)))
   response.status(204).end()
 })
 
@@ -121,85 +123,66 @@ router.delete('/admin/projects/:id', async (request, response) => {
 router.use(
   crudRouter({
     path: '/admin/categories',
-    table: 'categories',
-    select: 'id, name, slug, position',
-    orderBy: 'position, name',
+    table: 'categorie',
+    idColumn: 'id_categorie',
+    select: 'id_categorie AS id, nom AS name',
+    orderBy: 'nom',
     label: 'Catégorie',
-    schema: {
-      name: { type: 'string', required: true, max: 80 },
-      position: { type: 'int', default: 0 },
-    },
-    columns: { name: 'name', slug: 'slug', position: 'position' },
-    prepare: (data) => (data.name ? { ...data, slug: slugify(data.name) } : data),
+    schema: { name: { type: 'string', required: true, max: 100 } },
+    columns: { name: 'nom' },
   }),
 )
 
 router.use(
   crudRouter({
     path: '/admin/skills',
-    table: 'skills',
-    select: 'id, name, skill_group AS `group`, level, position',
-    orderBy: 'position, name',
+    table: 'competence',
+    idColumn: 'id_competence',
+    select: 'id_competence AS id, nom AS name, niveau AS level',
+    orderBy: 'id_competence',
     label: 'Compétence',
     schema: {
-      name: { type: 'string', required: true, max: 80 },
-      group: { type: 'string', max: 60, default: 'Général' },
-      level: { type: 'int', min: 0, max: 100, default: 50 },
-      position: { type: 'int', default: 0 },
+      name: { type: 'string', required: true, max: 100 },
+      level: { type: 'string', max: 50, default: null },
     },
-    columns: { name: 'name', group: 'skill_group', level: 'level', position: 'position' },
+    columns: { name: 'nom', level: 'niveau' },
   }),
 )
 
 router.use(
   crudRouter({
     path: '/admin/labels',
-    table: 'labels',
-    select: 'id, name, color',
-    orderBy: 'name',
+    table: 'label',
+    idColumn: 'id_label',
+    select: 'id_label AS id, nom AS name',
+    orderBy: 'nom',
     label: 'Label',
-    schema: {
-      name: { type: 'string', required: true, max: 60 },
-      color: { type: 'color', default: '#7c8cff' },
-    },
-    columns: { name: 'name', color: 'color' },
+    schema: { name: { type: 'string', required: true, max: 100 } },
+    columns: { name: 'nom' },
   }),
 )
 
-// Images ------------------------------------------------------------------
-const IMAGE_SELECT = `id, filename, original_name AS originalName, alt, mime_type AS mimeType,
-  size_bytes AS sizeBytes, project_id AS projectId, position, created_at AS createdAt`
-
-const withUrl = (image) => ({ ...image, url: `/uploads/${image.filename}` })
+// Images (association « Contient » : chaque image appartient à un projet) --
+const IMAGE_SELECT = `i.id_image AS id, i.chemin AS url, i.alt, i.projet_id AS projectId, p.titre AS projectTitle
+  FROM image i JOIN projet p ON p.id_projet = i.projet_id`
 
 router.get('/admin/images', async (request, response) => {
-  const rows = await query(`SELECT ${IMAGE_SELECT} FROM images ORDER BY created_at DESC, id DESC`)
-  response.json(rows.map(withUrl))
+  response.json(await query(`SELECT ${IMAGE_SELECT} ORDER BY i.id_image DESC`))
 })
 
 router.post('/admin/images', imageUpload.single('image'), async (request, response) => {
   if (!request.file) throw new HttpError(400, 'Aucune image reçue (champ « image »).')
   try {
     const data = validate(request.body, {
-      alt: { type: 'string', max: 255 },
-      projectId: { type: 'int', min: 1 },
-      position: { type: 'int', default: 0 },
+      alt: { type: 'string', max: 255, default: null },
+      projectId: { type: 'int', min: 1, required: true },
     })
-    const result = await query(
-      `INSERT INTO images (filename, original_name, alt, mime_type, size_bytes, project_id, position)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [
-        request.file.filename,
-        request.file.originalname.slice(0, 255),
-        data.alt,
-        request.file.mimetype,
-        request.file.size,
-        data.projectId,
-        data.position,
-      ],
-    )
-    const image = await queryOne(`SELECT ${IMAGE_SELECT} FROM images WHERE id = ?`, [result.insertId])
-    response.status(201).json(withUrl(image))
+    const result = await query('INSERT INTO image (chemin, alt, projet_id) VALUES (?, ?, ?)', [
+      uploadUrl(request.file.filename),
+      data.alt,
+      data.projectId,
+    ])
+    response.status(201).json(await queryOne(`SELECT ${IMAGE_SELECT} WHERE i.id_image = ?`, [result.insertId]))
   } catch (error) {
     await removeUpload(request.file.filename)
     throw error
@@ -210,147 +193,124 @@ router.put('/admin/images/:id', async (request, response) => {
   const id = parseId(request.params.id)
   const data = validate(
     request.body,
-    { alt: { type: 'string', max: 255 }, projectId: { type: 'int', min: 1 }, position: { type: 'int' } },
+    { alt: { type: 'string', max: 255 }, projectId: { type: 'int', min: 1 } },
     { partial: true },
   )
-  const columns = { alt: 'alt', projectId: 'project_id', position: 'position' }
-  const keys = Object.keys(data)
+  const columns = { alt: 'alt', projectId: 'projet_id' }
+  const keys = Object.keys(data).filter((key) => !(key === 'projectId' && data[key] === null))
   if (keys.length > 0) {
-    await query(`UPDATE images SET ${keys.map((key) => `${columns[key]} = ?`).join(', ')} WHERE id = ?`, [
+    await query(`UPDATE image SET ${keys.map((key) => `${columns[key]} = ?`).join(', ')} WHERE id_image = ?`, [
       ...keys.map((key) => data[key]),
       id,
     ])
   }
-  const image = await queryOne(`SELECT ${IMAGE_SELECT} FROM images WHERE id = ?`, [id])
+  const image = await queryOne(`SELECT ${IMAGE_SELECT} WHERE i.id_image = ?`, [id])
   if (!image) throw notFound('Image')
-  response.json(withUrl(image))
+  response.json(image)
 })
 
 router.delete('/admin/images/:id', async (request, response) => {
   const id = parseId(request.params.id)
-  const image = await queryOne('SELECT filename FROM images WHERE id = ?', [id])
+  const image = await queryOne('SELECT chemin FROM image WHERE id_image = ?', [id])
   if (!image) throw notFound('Image')
-  await query('DELETE FROM images WHERE id = ?', [id])
-  await removeUpload(image.filename)
+  await query('DELETE FROM image WHERE id_image = ?', [id])
+  await removeLocal(image.chemin)
   response.status(204).end()
 })
 
-// Profil ------------------------------------------------------------------
+// Profil (table utilisateur) -------------------------------------------------
 const profileSchema = {
-  fullName: { type: 'string', max: 120 },
-  jobTitle: { type: 'string', max: 160 },
-  tagline: { type: 'string', max: 255 },
-  about: { type: 'text', max: 5000 },
-  email: { type: 'string', max: 190 },
-  phone: { type: 'string', max: 40 },
-  location: { type: 'string', max: 120 },
-  githubUrl: { type: 'url' },
-  linkedinUrl: { type: 'url' },
-  avatarUrl: { type: 'url' },
+  firstName: { type: 'string', required: true, max: 100 },
+  lastName: { type: 'string', required: true, max: 100 },
+  email: { type: 'email', required: true, max: 255 },
+  about: { type: 'text', max: 5000, default: null },
+  githubUrl: { type: 'url', default: null },
+  linkedinUrl: { type: 'url', default: null },
+  avatarUrl: { type: 'url', default: null },
+  cvLink: { type: 'url', default: null },
 }
 const profileColumns = {
-  fullName: 'full_name', jobTitle: 'job_title', tagline: 'tagline', about: 'about', email: 'email',
-  phone: 'phone', location: 'location', githubUrl: 'github_url', linkedinUrl: 'linkedin_url',
-  avatarUrl: 'avatar_url',
+  firstName: 'prenom',
+  lastName: 'nom',
+  email: 'email',
+  about: 'description',
+  githubUrl: 'lien_github',
+  linkedinUrl: 'lien_linkedin',
+  avatarUrl: 'image_profil',
+  cvLink: 'lien_cv',
+}
+
+// L'administrateur connecté modifie son propre profil.
+async function getProfileOf(userId) {
+  const row = await queryOne(
+    `SELECT id_utilisateur AS id, prenom AS firstName, nom AS lastName, email, image_profil AS avatarUrl,
+            description AS about, lien_cv AS cvLink, lien_github AS githubUrl, lien_linkedin AS linkedinUrl
+       FROM utilisateur WHERE id_utilisateur = ?`,
+    [userId],
+  )
+  if (!row) throw notFound('Utilisateur')
+  return Object.fromEntries(Object.entries(row).map(([key, value]) => [key, value ?? '']))
+}
+
+async function updateProfile(userId, data) {
+  const keys = Object.keys(data)
+  if (keys.length === 0) return
+  await query(
+    `UPDATE utilisateur SET ${keys.map((key) => `${profileColumns[key]} = ?`).join(', ')} WHERE id_utilisateur = ?`,
+    [...keys.map((key) => data[key]), userId],
+  )
 }
 
 router.get('/admin/profile', async (request, response) => {
-  response.json(await getProfile())
+  response.json(await getProfileOf(request.user.id))
 })
 
 router.put('/admin/profile', async (request, response) => {
   const data = validate(request.body, profileSchema, { partial: true })
-  if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
-    throw new HttpError(422, 'Certains champs sont invalides.', { email: 'Adresse e-mail invalide.' })
-  }
-  const keys = Object.keys(data)
-  if (keys.length > 0) {
-    const columns = keys.map((key) => profileColumns[key])
-    await query(
-      `INSERT INTO profile (id, ${columns.join(', ')}) VALUES (1, ${keys.map(() => '?').join(', ')})
-       ON DUPLICATE KEY UPDATE ${columns.map((column) => `${column} = VALUES(${column})`).join(', ')}`,
-      keys.map((key) => data[key]),
-    )
-  }
-  response.json(await getProfile())
+  if (data.email) data.email = data.email.toLowerCase()
+  await updateProfile(request.user.id, data)
+  response.json(await getProfileOf(request.user.id))
+})
+
+router.post('/admin/profile/avatar', imageUpload.single('image'), async (request, response) => {
+  if (!request.file) throw new HttpError(400, 'Aucune image reçue (champ « image »).')
+  const { avatarUrl: previous } = await getProfileOf(request.user.id)
+  await updateProfile(request.user.id, { avatarUrl: uploadUrl(request.file.filename) })
+  await removeLocal(previous)
+  response.json(await getProfileOf(request.user.id))
 })
 
 router.post('/admin/profile/cv', pdfUpload.single('cv'), async (request, response) => {
   if (!request.file) throw new HttpError(400, 'Aucun PDF reçu (champ « cv »).')
-  const { cvFile: previous } = await getProfile()
-  await query(
-    'INSERT INTO profile (id, cv_file) VALUES (1, ?) ON DUPLICATE KEY UPDATE cv_file = VALUES(cv_file)',
-    [request.file.filename],
-  )
-  if (previous && previous !== request.file.filename) await removeUpload(previous)
-  response.json(await getProfile())
+  const { cvLink: previous } = await getProfileOf(request.user.id)
+  await updateProfile(request.user.id, { cvLink: uploadUrl(request.file.filename) })
+  await removeLocal(previous)
+  response.json(await getProfileOf(request.user.id))
 })
 
 router.delete('/admin/profile/cv', async (request, response) => {
-  const { cvFile } = await getProfile()
-  await query("UPDATE profile SET cv_file = '' WHERE id = 1")
-  await removeUpload(cvFile)
-  response.json(await getProfile())
+  const { cvLink } = await getProfileOf(request.user.id)
+  await updateProfile(request.user.id, { cvLink: null })
+  await removeLocal(cvLink)
+  response.json(await getProfileOf(request.user.id))
 })
 
-// Activités (la liste complète est remplacée à chaque enregistrement) ----
-const activitySchema = {
-  title: { type: 'string', required: true, max: 160 },
-  organization: { type: 'string', max: 160 },
-  period: { type: 'string', max: 80 },
-  description: { type: 'text', max: 5000 },
-  url: { type: 'url' },
-}
-
-router.get('/admin/activities', async (request, response) => {
-  response.json(await listActivities())
-})
-
-router.put('/admin/activities', async (request, response) => {
-  const items = request.body?.activities
-  if (!Array.isArray(items) || items.length > 100) {
-    throw new HttpError(422, 'Liste « activities » attendue (100 éléments maximum).')
-  }
-  const activities = items.map((item, index) => {
-    try {
-      return validate(item, activitySchema)
-    } catch (error) {
-      error.message = `Activité n°${index + 1} : ${error.message}`
-      throw error
-    }
-  })
-  await transaction(async (connection) => {
-    await connection.execute('DELETE FROM activities')
-    for (const [position, activity] of activities.entries()) {
-      await connection.execute(
-        `INSERT INTO activities (title, organization, period, description, url, position)
-         VALUES (?, ?, ?, ?, ?, ?)`,
-        [activity.title, activity.organization, activity.period, activity.description, activity.url, position + 1],
-      )
-    }
-  })
-  response.json(await listActivities())
-})
-
-// Messages de contact -----------------------------------------------------
+// Messages de contact (reçus par l'utilisateur connecté) ---------------------
 router.get('/admin/messages', async (request, response) => {
-  const rows = await query(
-    `SELECT id, name, email, subject, body, is_read AS isRead, created_at AS createdAt
-       FROM messages ORDER BY created_at DESC, id DESC`,
+  response.json(
+    await query(
+      `SELECT id_message AS id, nom AS name, email, contenu AS body, date_envoi AS createdAt
+         FROM message WHERE utilisateur_id = ? ORDER BY date_envoi DESC, id_message DESC`,
+      [request.user.id],
+    ),
   )
-  response.json(rows.map((row) => ({ ...row, isRead: Boolean(row.isRead) })))
-})
-
-router.put('/admin/messages/:id', async (request, response) => {
-  const id = parseId(request.params.id)
-  const { isRead } = validate(request.body, { isRead: { type: 'bool' } })
-  const result = await query('UPDATE messages SET is_read = ? WHERE id = ?', [isRead, id])
-  if (result.affectedRows === 0) throw notFound('Message')
-  response.json({ id, isRead: Boolean(isRead) })
 })
 
 router.delete('/admin/messages/:id', async (request, response) => {
-  const result = await query('DELETE FROM messages WHERE id = ?', [parseId(request.params.id)])
+  const result = await query('DELETE FROM message WHERE id_message = ? AND utilisateur_id = ?', [
+    parseId(request.params.id),
+    request.user.id,
+  ])
   if (result.affectedRows === 0) throw notFound('Message')
   response.status(204).end()
 })

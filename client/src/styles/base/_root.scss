@@ -11,6 +11,7 @@
   --accent: #{$violet};
   --accent-2: #{$rose};
   --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --border-strong: color-mix(in srgb, var(--text) 30%, var(--bg)); // filets de section, plus doux que l'encre
   --on-text: #{$paper}; // texte posé sur un fond couleur « encre »
   --on-accent: #ffffff;
   --success: #{$color-success};

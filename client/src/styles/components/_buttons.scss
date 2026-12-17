@@ -9,7 +9,7 @@
   min-height: 46px;
   padding: 10px 22px;
   border-radius: $radius-pill;
-  border: 1px solid var(--text);
+  border: 1px solid var(--border-strong);
   background: transparent;
   color: var(--text);
   font-weight: 500;
@@ -44,6 +44,7 @@
 
   &--primary {
     background: var(--text);
+    border-color: var(--text);
     color: var(--on-text);
 
     @include hover {
@@ -110,4 +111,10 @@
       transform: translate(2px, -2px);
     }
   }
+}
+
+// Bouton-étiquette (envoi de fichier) inactif
+.button.is-disabled {
+  opacity: 0.5;
+  pointer-events: none;
 }

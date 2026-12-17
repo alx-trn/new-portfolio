@@ -1,101 +1,90 @@
 import { query, queryOne } from '../db.js'
 
 const PROJECT_COLUMNS = `
-  p.id, p.title, p.summary, p.description, p.cover_url AS coverUrl,
-  p.repo_url AS repoUrl, p.demo_url AS demoUrl, p.year,
-  p.featured, p.published, p.position, p.category_id AS categoryId,
-  c.name AS categoryName, c.slug AS categorySlug,
-  p.created_at AS createdAt, p.updated_at AS updatedAt`
+  p.id_projet AS id, p.titre AS title, p.description, p.lien_github AS githubUrl,
+  p.date_realisation AS date, p.utilisateur_id AS userId,
+  c.id_categorie AS categoryId, c.nom AS categoryName`
 
-function toProject(row, labelsByProject, imagesByProject) {
+const FROM = 'FROM projet p JOIN categorie c ON c.id_categorie = p.categorie_id'
+const ORDER = 'ORDER BY p.date_realisation IS NULL, p.date_realisation DESC, p.id_projet DESC'
+
+/** Premières phrases de la description, pour les listes. */
+export function excerpt(text, max = 180) {
+  const firstParagraph = String(text ?? '').split(/\n\s*\n/)[0].trim()
+  if (firstParagraph.length <= max) return firstParagraph
+  return `${firstParagraph.slice(0, max).replace(/\s+\S*$/, '')}…`
+}
+
+function toProject(row, related) {
+  const images = related.images.get(row.id) ?? []
   return {
     id: row.id,
     title: row.title,
-    summary: row.summary,
     description: row.description ?? '',
-    coverUrl: row.coverUrl,
-    repoUrl: row.repoUrl,
-    demoUrl: row.demoUrl,
-    year: row.year,
-    featured: Boolean(row.featured),
-    published: Boolean(row.published),
-    position: row.position,
-    category: row.categoryId ? { id: row.categoryId, name: row.categoryName, slug: row.categorySlug } : null,
-    labels: labelsByProject.get(row.id) ?? [],
-    images: imagesByProject?.get(row.id) ?? [],
-    createdAt: row.createdAt,
-    updatedAt: row.updatedAt,
+    summary: excerpt(row.description),
+    githubUrl: row.githubUrl ?? '',
+    date: row.date,
+    year: row.date ? Number(row.date.slice(0, 4)) : null,
+    category: { id: row.categoryId, name: row.categoryName },
+    labels: related.labels.get(row.id) ?? [],
+    skills: related.skills.get(row.id) ?? [],
+    images,
+    coverUrl: images[0]?.url ?? '',
   }
 }
 
-async function labelsFor(projectIds) {
+async function groupBy(sql, ids, mapRow) {
   const map = new Map()
-  if (projectIds.length === 0) return map
-  const placeholders = projectIds.map(() => '?').join(',')
-  const rows = await query(
-    `SELECT pl.project_id AS projectId, l.id, l.name, l.color
-       FROM project_labels pl JOIN labels l ON l.id = pl.label_id
-      WHERE pl.project_id IN (${placeholders})
-      ORDER BY l.name`,
-    projectIds,
-  )
-  for (const { projectId, ...label } of rows) {
-    if (!map.has(projectId)) map.set(projectId, [])
-    map.get(projectId).push(label)
+  if (ids.length === 0) return map
+  const rows = await query(sql.replace('(?)', `(${ids.map(() => '?').join(',')})`), ids)
+  for (const row of rows) {
+    if (!map.has(row.projectId)) map.set(row.projectId, [])
+    map.get(row.projectId).push(mapRow(row))
   }
   return map
 }
 
-async function imagesFor(projectIds) {
-  const map = new Map()
-  if (projectIds.length === 0) return map
-  const placeholders = projectIds.map(() => '?').join(',')
-  const rows = await query(
-    `SELECT id, project_id AS projectId, filename, alt
-       FROM images WHERE project_id IN (${placeholders})
-      ORDER BY position, id`,
-    projectIds,
-  )
-  for (const { projectId, filename, ...image } of rows) {
-    if (!map.has(projectId)) map.set(projectId, [])
-    map.get(projectId).push({ ...image, url: `/uploads/${filename}` })
-  }
-  return map
+async function relatedFor(ids) {
+  const [labels, skills, images] = await Promise.all([
+    groupBy(
+      `SELECT pl.projet_id AS projectId, l.id_label AS id, l.nom AS name
+         FROM projet_label pl JOIN label l ON l.id_label = pl.label_id
+        WHERE pl.projet_id IN (?) ORDER BY l.nom`,
+      ids,
+      ({ id, name }) => ({ id, name }),
+    ),
+    groupBy(
+      `SELECT pc.projet_id AS projectId, c.id_competence AS id, c.nom AS name, c.niveau AS level
+         FROM projet_competence pc JOIN competence c ON c.id_competence = pc.competence_id
+        WHERE pc.projet_id IN (?) ORDER BY c.nom`,
+      ids,
+      ({ id, name, level }) => ({ id, name, level }),
+    ),
+    groupBy(
+      `SELECT projet_id AS projectId, id_image AS id, chemin AS url, alt
+         FROM image WHERE projet_id IN (?) ORDER BY id_image`,
+      ids,
+      ({ id, url, alt }) => ({ id, url, alt: alt ?? '' }),
+    ),
+  ])
+  return { labels, skills, images }
 }
 
-export async function listProjects({ includeUnpublished = false, featuredOnly = false } = {}) {
-  const conditions = []
-  if (!includeUnpublished) conditions.push('p.published = 1')
-  if (featuredOnly) conditions.push('p.featured = 1')
-  const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : ''
-
-  const rows = await query(
-    `SELECT ${PROJECT_COLUMNS}
-       FROM projects p LEFT JOIN categories c ON c.id = p.category_id
-       ${where}
-      ORDER BY p.position, p.year DESC, p.id DESC`,
-  )
-  const labels = await labelsFor(rows.map((row) => row.id))
-  return rows.map((row) => toProject(row, labels))
+export async function listProjects() {
+  const rows = await query(`SELECT ${PROJECT_COLUMNS} ${FROM} ${ORDER}`)
+  const related = await relatedFor(rows.map((row) => row.id))
+  return rows.map((row) => toProject(row, related))
 }
 
-export async function getProject(id, { includeUnpublished = false } = {}) {
-  const row = await queryOne(
-    `SELECT ${PROJECT_COLUMNS}
-       FROM projects p LEFT JOIN categories c ON c.id = p.category_id
-      WHERE p.id = ? ${includeUnpublished ? '' : 'AND p.published = 1'}`,
-    [id],
-  )
+export async function getProject(id) {
+  const row = await queryOne(`SELECT ${PROJECT_COLUMNS} ${FROM} WHERE p.id_projet = ?`, [id])
   if (!row) return null
-  const [labels, images] = await Promise.all([labelsFor([id]), imagesFor([id])])
-  return toProject(row, labels, images)
+  return toProject(row, await relatedFor([id]))
 }
 
 /** Projets précédent / suivant pour la navigation de la page détail. */
 export async function getSiblings(id) {
-  const projects = await query(
-    'SELECT id, title FROM projects WHERE published = 1 ORDER BY position, year DESC, id DESC',
-  )
+  const projects = await query(`SELECT p.id_projet AS id, p.titre AS title FROM projet p ${ORDER}`)
   const index = projects.findIndex((project) => project.id === id)
   if (index === -1 || projects.length < 2) return { previous: null, next: null }
   return {

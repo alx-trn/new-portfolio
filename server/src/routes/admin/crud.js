@@ -9,23 +9,23 @@ import { validate } from '../../utils/validate.js'
  * @param {object} options
  * @param {string} options.path     Chemin de base, ex. « /categories ».
  * @param {string} options.table    Nom de la table MySQL.
+ * @param {string} options.idColumn Clé primaire, ex. « id_categorie ».
  * @param {string} options.select   Colonnes renvoyées (avec alias éventuels).
  * @param {string} options.orderBy  Tri de la liste.
  * @param {object} options.schema   Schéma de validation (clés = champs JSON).
  * @param {object} options.columns  Correspondance champ JSON → colonne SQL.
  * @param {string} options.label    Nom affiché dans les erreurs.
- * @param {Function} [options.prepare] Transforme les données avant écriture.
  */
-export function crudRouter({ path, table, select, orderBy, schema, columns, label, prepare = (data) => data }) {
+export function crudRouter({ path, table, idColumn, select, orderBy, schema, columns, label }) {
   const router = Router()
-  const findOne = (id) => queryOne(`SELECT ${select} FROM ${table} WHERE id = ?`, [id])
+  const findOne = (id) => queryOne(`SELECT ${select} FROM ${table} WHERE ${idColumn} = ?`, [id])
 
   router.get(path, async (request, response) => {
     response.json(await query(`SELECT ${select} FROM ${table} ORDER BY ${orderBy}`))
   })
 
   router.post(path, async (request, response) => {
-    const data = prepare(validate(request.body, schema))
+    const data = validate(request.body, schema)
     const fields = Object.keys(data)
     const result = await query(
       `INSERT INTO ${table} (${fields.map((field) => columns[field]).join(', ')})
@@ -37,11 +37,11 @@ export function crudRouter({ path, table, select, orderBy, schema, columns, labe
 
   router.put(`${path}/:id`, async (request, response) => {
     const id = parseId(request.params.id)
-    const data = prepare(validate(request.body, schema, { partial: true }))
+    const data = validate(request.body, schema, { partial: true })
     const fields = Object.keys(data)
     if (fields.length > 0) {
       const result = await query(
-        `UPDATE ${table} SET ${fields.map((field) => `${columns[field]} = ?`).join(', ')} WHERE id = ?`,
+        `UPDATE ${table} SET ${fields.map((field) => `${columns[field]} = ?`).join(', ')} WHERE ${idColumn} = ?`,
         [...fields.map((field) => data[field]), id],
       )
       if (result.affectedRows === 0) throw notFound(label)
@@ -52,7 +52,7 @@ export function crudRouter({ path, table, select, orderBy, schema, columns, labe
   })
 
   router.delete(`${path}/:id`, async (request, response) => {
-    const result = await query(`DELETE FROM ${table} WHERE id = ?`, [parseId(request.params.id)])
+    const result = await query(`DELETE FROM ${table} WHERE ${idColumn} = ?`, [parseId(request.params.id)])
     if (result.affectedRows === 0) throw notFound(label)
     response.status(204).end()
   })

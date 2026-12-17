@@ -28,7 +28,7 @@
   align-items: baseline;
   gap: 16px;
   padding-top: 14px;
-  border-top: 1px solid var(--text);
+  border-top: 1px solid var(--border-strong);
   margin-bottom: clamp(32px, 5vw, 64px);
 
   &__index,
@@ -52,7 +52,7 @@
     @include flex-between;
     gap: 16px;
     padding-top: 14px;
-    border-top: 1px solid var(--text);
+    border-top: 1px solid var(--border-strong);
 
     span {
       @include label;

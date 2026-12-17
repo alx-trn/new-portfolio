@@ -14,11 +14,11 @@ export default function Projects() {
 
   const projects = useMemo(() => {
     if (!data) return []
-    return active === 'all' ? data.projects : data.projects.filter((project) => project.category?.slug === active)
+    return active === 'all' ? data.projects : data.projects.filter((project) => String(project.category?.id) === active)
   }, [data, active])
 
   const revealRef = useReveal(`${active}-${projects.length}`)
-  const select = (slug) => setParams(slug === 'all' ? {} : { categorie: slug }, { replace: true })
+  const select = (value) => setParams(value === 'all' ? {} : { categorie: value }, { replace: true })
 
   return (
     <div className="container" ref={revealRef}>
@@ -51,8 +51,8 @@ export default function Projects() {
                   key={category.id}
                   type="button"
                   className="filter-chip"
-                  aria-pressed={active === category.slug}
-                  onClick={() => select(category.slug)}
+                  aria-pressed={active === String(category.id)}
+                  onClick={() => select(String(category.id))}
                 >
                   {category.name} <span className="count">{category.count}</span>
                 </button>

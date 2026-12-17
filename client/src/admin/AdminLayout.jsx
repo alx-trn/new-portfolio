@@ -13,8 +13,7 @@ const LINKS = [
   { to: '/admin/labels', label: 'Labels' },
   { to: '/admin/competences', label: 'Compétences' },
   { to: '/admin/images', label: 'Images' },
-  { to: '/admin/activites', label: 'Parcours' },
-  { to: '/admin/messages', label: 'Messages', badge: 'unreadMessages' },
+  { to: '/admin/messages', label: 'Messages', badge: 'messages' },
   { to: '/admin/profil', label: 'Profil & CV' },
 ]
 
@@ -27,7 +26,7 @@ export default function AdminLayout() {
   const { reload } = dashboard
 
   useEffect(() => {
-    // Rafraîchit les compteurs (messages non lus…) à chaque changement de page.
+    // Rafraîchit les compteurs (messages…) à chaque changement de page.
     if (user) reload()
   }, [location.pathname, user, reload])
 
