@@ -28,7 +28,7 @@
     border: 1px solid var(--border);
     border-radius: $radius-xl;
     overflow: hidden;
-    background: var(--gradient-soft);
+    background: var(--surface-2);
     cursor: zoom-in;
     @include focus-ring;
 

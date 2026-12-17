@@ -54,7 +54,6 @@ export default function Contact() {
   return (
     <div className="container">
       <header className="page-head">
-        <p className="page-head__eyebrow">Contact</p>
         <h1>Écrivons-nous</h1>
         <p>Une offre de stage, un projet ou une simple question ? Laissez-moi un message, je réponds rapidement.</p>
       </header>

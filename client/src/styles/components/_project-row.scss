@@ -1,0 +1,115 @@
+@use '../abstracts' as *;
+
+// Liste de projets en lignes : au survol, la ligne se détache et les autres s'estompent
+.project-list {
+  display: grid;
+  gap: 4px;
+  list-style: none;
+  padding: 0;
+
+  @media (hover: hover) {
+    &:hover .project-row:not(:hover) {
+      opacity: 0.55;
+    }
+  }
+}
+
+.project-row {
+  transition: opacity $duration $ease-out;
+
+  &__link {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 20px;
+    padding: 18px;
+    margin-inline: -18px;
+    border-radius: $radius-md;
+    border: 1px solid transparent;
+    color: inherit;
+    text-decoration: none;
+    @include transition(background-color, border-color);
+    @include focus-ring;
+
+    @include hover {
+      background: color-mix(in srgb, var(--surface) 80%, transparent);
+      border-color: var(--border);
+
+      .project-row__title {
+        color: var(--accent);
+
+        svg {
+          transform: translate(2px, -2px);
+        }
+      }
+    }
+
+    @include down(sm) {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+  }
+
+  &__aside {
+    padding-top: 3px;
+  }
+
+  &__year {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+
+  &__thumb {
+    width: 88px;
+    aspect-ratio: 4 / 3;
+    border-radius: $radius-sm;
+    border: 1px solid var(--border);
+    object-fit: cover;
+
+    @include down(sm) {
+      display: none;
+    }
+  }
+
+  &__main {
+    display: grid;
+    gap: 6px;
+  }
+
+  &__title {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    @include transition(color);
+
+    svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      @include transition(transform);
+    }
+  }
+
+  &__meta {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  &__summary {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .tag-list {
+    margin-top: 6px;
+  }
+}
+
+.projects-page__list {
+  max-width: 760px;
+}

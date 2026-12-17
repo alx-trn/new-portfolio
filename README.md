@@ -16,6 +16,10 @@ niveau, contact), liste des projets filtrable par catégorie, page détail
 et téléchargement direct), formulaire de contact, thème clair/sombre, mise en
 page responsive, bouton « Admin » dans l’en-tête.
 
+Sur grand écran, l’accueil garde la présentation (nom, sommaire, CV, liens) dans
+une colonne fixe à gauche pendant que le contenu défile à droite ; un halo violet
+et rose très doux suit la souris.
+
 **Administration** (`/admin`) : tableau de bord, gestion des projets (catégorie,
 labels, compétences, images), catégories, labels, compétences, images,
 messages reçus, profil et CV.
@@ -34,7 +38,7 @@ Le schéma suit le MCD / MLD / MPD du projet (9 tables) :
 | `message` | Messages du formulaire de contact, reçus par un utilisateur (`utilisateur_id`) |
 
 Les textes fixes de l’accueil (titre, accroche, disponibilité, e-mail de
-contact affiché, repères « Formation / Spécialisation / Stage ») ne sont pas en
+contact affiché) ne sont pas en
 base : ils se modifient dans `client/src/site.js`.
 
 Le CV n’est pas dans le dépôt : il s’envoie depuis **Administration → Profil & CV**.
@@ -51,7 +55,7 @@ Quelques clins d’œil discrets à *The Legend of Zelda*, avec de petites anima
 | Taper `ocarina` | Notes de musique qui s’envolent |
 | ↑ ↑ ↓ ↓ ← → ← → B A | Une fée traverse l’écran |
 | Survoler les lettres du nom | Elles sautillent |
-| 5 clics rapides sur le monogramme | Des cœurs jaillissent |
+| 5 clics rapides sur le nom | Des cœurs jaillissent |
 | Survoler puis cliquer la Triforce du pied de page | Elle s’allume, puis pluie de Triforces |
 | Aucun clic pendant 45 s | « Hey ! Listen ! » (une fois par visite) |
 

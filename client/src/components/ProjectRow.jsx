@@ -1,0 +1,39 @@
+import { Link } from 'react-router'
+import Icon from './Icon.jsx'
+
+/** Une ligne de projet : année (ou vignette) à gauche, titre, résumé et labels à droite. */
+export default function ProjectRow({ project }) {
+  return (
+    <li className="project-row">
+      <Link to={`/projets/${project.id}`} className="project-row__link">
+        <div className="project-row__aside">
+          {project.coverUrl ? (
+            <img className="project-row__thumb" src={project.coverUrl} alt="" loading="lazy" />
+          ) : (
+            <span className="project-row__year">{project.year ?? '—'}</span>
+          )}
+        </div>
+        <div className="project-row__main">
+          <h3 className="project-row__title">
+            {project.title}
+            <Icon name="arrowUpRight" />
+          </h3>
+          <p className="project-row__meta">
+            {project.category.name}
+            {project.coverUrl && project.year ? ` · ${project.year}` : ''}
+          </p>
+          {project.summary && <p className="project-row__summary">{project.summary}</p>}
+          {project.skills.length > 0 && (
+            <ul className="tag-list">
+              {project.skills.map((skill) => (
+                <li key={skill.id} className="tag">
+                  {skill.name}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </Link>
+    </li>
+  )
+}

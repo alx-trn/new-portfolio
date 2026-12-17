@@ -43,9 +43,9 @@
   }
 
   &[aria-pressed='true'] {
-    background: var(--gradient);
-    border-color: transparent;
-    color: var(--on-gradient);
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--on-text);
   }
 
   .count {
