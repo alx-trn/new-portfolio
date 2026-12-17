@@ -90,9 +90,10 @@
 @mixin display($size) {
   font-family: $font-display;
   font-size: $size;
-  font-weight: 500;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+  font-weight: 400;
+  font-optical-sizing: auto;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
 }
 
 // Texte rempli par le dégradé violet → rose

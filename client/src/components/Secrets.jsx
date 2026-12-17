@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { revealSecret, SECRET_EVENT } from './secret.js'
+import { revealSecret, SECRET_EVENT, THEME_EVENT } from './secret.js'
 
 // Petits clins d'œil à The Legend of Zelda, volontairement discrets.
 // Ils ne se déclenchent que sous certaines conditions :
-//  - commandes tapées au clavier : ↑ ↑ ↓ ↓ ← → ← → B A, « zelda », « rubis », « ocarina » ;
-//  - survol : les lettres du nom sautillent, la Triforce du pied de page s'allume ;
-//  - clics : 5 clics rapides sur le nom, un clic sur la Triforce ;
+//  - commandes tapées : ↑ ↑ ↓ ↓ ← → ← → B A, « zelda », « rubis », « ocarina »,
+//    « tempete » (pluie), « soleil » (jour / nuit) ;
+//  - survol : les lettres du nom sautillent, la Triforce s'allume, le masque s'anime ;
+//  - clics : 5 clics rapides sur le nom, un clic sur la Triforce, 3 clics rapides
+//    sur le bouton de thème (la lune tombe), double-clic sur une compétence ;
+//  - défilement : arriver tout en bas de l'accueil réveille un Korok ;
 //  - absence de clic : après 45 s sans aucun clic, une fée passe dire bonjour.
 
 const KONAMI = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a']
@@ -13,6 +16,7 @@ const WORDS = {
   zelda: ['Un éclair d’épée traverse la page… Le héros est passé par ici.', 'sweep'],
   rubis: ['Une pluie de rubis ! Ta bourse déborde.', 'rupees'],
   ocarina: ['♪ Une mélodie d’ocarina résonne dans le portfolio…', 'notes'],
+  tempete: ['♪ Le Chant des tempêtes… Il se met à pleuvoir sur le portfolio.', 'rain'],
 }
 const IDLE_DELAY = 45_000
 const EFFECT_DURATION = 3200
@@ -22,13 +26,13 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
 
 /** Génère les particules d'un effet (positions et délais aléatoires). */
 function makeParticles(effect, origin) {
-  const count = { rupees: 26, notes: 16, triforce: 18, hearts: 12 }[effect] ?? 0
+  const count = { rupees: 26, notes: 16, triforce: 18, hearts: 12, sparkle: 10, rain: 70 }[effect] ?? 0
   return Array.from({ length: count }, (_, index) => ({
     id: index,
     x: origin ? origin.x : random(2, 98),
     y: origin ? origin.y : 0,
     dx: random(-120, 120),
-    delay: random(0, effect === 'hearts' ? 0.15 : 1.2),
+    delay: random(0, effect === 'hearts' || effect === 'sparkle' ? 0.1 : effect === 'rain' ? 2.2 : 1.2),
     rotate: random(-180, 180),
     scale: random(0.7, 1.25),
     variant: index % 3,
@@ -79,6 +83,12 @@ export default function Secrets() {
 
       if (key.length === 1) {
         typed = (typed + key).slice(-12)
+        if (typed.endsWith('soleil')) {
+          typed = ''
+          window.dispatchEvent(new CustomEvent(THEME_EVENT))
+          revealSecret('♪ Le Chant du soleil : le jour et la nuit s’échangent.', 'sweep')
+          return
+        }
         const word = Object.keys(WORDS).find((candidate) => typed.endsWith(candidate))
         if (word) {
           typed = ''
@@ -99,13 +109,36 @@ export default function Secrets() {
     }
     armIdle()
 
+    // Tout en bas de l'accueil, un Korok se cache (une fois par visite)
+    const onScroll = () => {
+      if (window.location.pathname !== '/' || sessionStorage.getItem('portfolio-korok')) return
+      const bottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
+      if (bottom) {
+        sessionStorage.setItem('portfolio-korok', '1')
+        revealSecret('Yahaha ! Tu m’as trouvé ! Voici une graine de Korok.', 'korok')
+      }
+    }
+
+    // Double-clic sur une compétence : « Tu as obtenu… »
+    const onDoubleClick = (event) => {
+      const skill = event.target.closest?.('.skills__group li')
+      if (!skill) return
+      const box = skill.getBoundingClientRect()
+      const origin = { x: ((box.left + 30) / window.innerWidth) * 100, y: box.top + box.height / 2 }
+      revealSecret(`Tu as obtenu : ${skill.textContent} ! Une compétence de plus dans ton inventaire.`, 'sparkle', origin)
+    }
+
     window.addEventListener(SECRET_EVENT, show)
     window.addEventListener('keydown', onKey)
     window.addEventListener('pointerdown', armIdle)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('dblclick', onDoubleClick)
     return () => {
       window.removeEventListener(SECRET_EVENT, show)
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('pointerdown', armIdle)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('dblclick', onDoubleClick)
       clearTimeout(toastTimer.current)
       clearTimeout(idleTimer)
     }
@@ -122,6 +155,24 @@ export default function Secrets() {
             </span>
           )}
           {effect === 'sweep' && <span className="fx__sweep" />}
+          {effect === 'moon' && (
+            <span className="fx__moon">
+              <span />
+              <span />
+              <span />
+            </span>
+          )}
+          {effect === 'korok' && (
+            <span className="fx__korok">
+              <svg viewBox="0 0 40 48">
+                <path d="M20 2C9 10 6 22 12 30c3 4 13 4 16 0 6-8 3-20-8-28Z" fill="#5fae5b" />
+                <path d="M20 6v24" stroke="#3a7d3a" strokeWidth="1.6" fill="none" />
+                <path d="M20 30v16" stroke="#8a5a2b" strokeWidth="2.4" strokeLinecap="round" />
+                <circle cx="16" cy="19" r="1.8" fill="#1f2a1a" />
+                <circle cx="24" cy="19" r="1.8" fill="#1f2a1a" />
+              </svg>
+            </span>
+          )}
           {particles.map((particle) => (
             <span
               key={particle.id}
@@ -168,6 +219,14 @@ function Particle({ effect, index }) {
       </svg>
     )
   }
+  if (effect === 'sparkle') {
+    return (
+      <svg viewBox="0 0 20 20">
+        <path d="M10 0 12.4 7.6 20 10 12.4 12.4 10 20 7.6 12.4 0 10 7.6 7.6Z" />
+      </svg>
+    )
+  }
+  if (effect === 'rain') return <span className="fx__drop" />
   if (effect === 'hearts') {
     return (
       <svg viewBox="0 0 20 18">

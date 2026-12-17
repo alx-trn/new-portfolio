@@ -3,8 +3,8 @@
 // Accueil — mise en page large : chaque section a son titre à gauche, son contenu à droite
 .home {
   display: grid;
-  gap: clamp(64px, 9vw, 112px);
-  padding-top: clamp(48px, 8vw, 104px);
+  gap: clamp(96px, 13vw, 176px);
+  padding-top: clamp(64px, 11vw, 150px);
 }
 
 // Présentation : nom à gauche, texte et liens à droite -----------------------
@@ -13,19 +13,50 @@
   gap: 28px;
 
   @include up(lg) {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    gap: 64px;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 80px;
     align-items: end;
   }
 
   &__head {
     display: grid;
     gap: 12px;
+    // Parallaxe pilotée par le défilement (voir Home.jsx)
+    transform: translateY(var(--parallax, 0));
+    opacity: var(--fade, 1);
+    will-change: transform;
+  }
+
+  &__stats {
+    display: flex;
+    gap: 36px;
+    margin-top: 4px;
+
+    div {
+      display: grid;
+      gap: 2px;
+    }
+
+    dt {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      order: 2;
+    }
+
+    dd {
+      font-family: $font-display;
+      font-size: 2.6rem;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
   }
 
   &__name {
-    @include display(clamp(3rem, 7.4vw, 6rem));
-    line-height: 0.95;
+    @include display(clamp(3.4rem, 9vw, 7.6rem));
+    line-height: 0.92;
     cursor: default;
     user-select: none;
   }
@@ -40,7 +71,7 @@
 
   &__side {
     display: grid;
-    gap: 16px;
+    gap: 20px;
     justify-items: start;
     animation: fade-up 0.8s $ease-out 0.6s both;
   }
@@ -104,18 +135,18 @@
   scroll-margin-top: calc(#{$header-height} + 24px);
 
   @include up(lg) {
-    grid-template-columns: 260px minmax(0, 1fr);
-    gap: 48px;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 64px;
   }
 
   &__title {
     position: relative;
     display: flex;
     align-items: baseline;
-    gap: 12px;
+    gap: 14px;
     align-self: start;
-    padding-top: 14px;
-    font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+    padding-top: 18px;
+    font-size: clamp(2rem, 3.6vw, 2.9rem);
 
     // Filet qui se trace de gauche à droite quand le titre apparaît
     &::before {
@@ -135,9 +166,32 @@
       transform: scaleX(1);
     }
 
+    isolation: isolate;
+
     @include up(lg) {
       position: sticky;
       top: calc(#{$header-height} + 24px);
+    }
+  }
+
+  // Grand numéro fantôme derrière le titre, qui glisse au défilement
+  &__ghost {
+    position: absolute;
+    top: -0.32em;
+    left: -0.06em;
+    z-index: -1;
+    font-size: clamp(5rem, 10vw, 8.5rem);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: transparent;
+    -webkit-text-stroke: 1px color-mix(in srgb, var(--accent) 22%, transparent);
+    pointer-events: none;
+    user-select: none;
+
+    @supports (animation-timeline: view()) {
+      animation: ghost-drift linear both;
+      animation-timeline: view();
     }
   }
 
@@ -153,24 +207,29 @@
     min-width: 0;
 
     @include up(lg) {
-      padding-top: 14px;
+      padding-top: 26px;
     }
   }
 
   &__about {
     display: grid;
-    gap: 16px;
-    max-width: 70ch;
+    gap: 22px;
+    max-width: 68ch;
     color: var(--text-muted);
-    font-size: 1.05rem;
-    line-height: 1.75;
+    font-size: 1.08rem;
+    line-height: 1.8;
 
-    p:first-child {
+    > .words {
       color: var(--text);
       font-family: $font-display;
-      font-size: clamp(1.3rem, 2.2vw, 1.6rem);
-      line-height: 1.45;
+      font-size: clamp(1.45rem, 2.4vw, 1.85rem);
+      line-height: 1.42;
     }
+  }
+
+  &__about-rest {
+    display: grid;
+    gap: 16px;
   }
 
   &__more {
@@ -204,10 +263,11 @@
 // Compétences : trois colonnes, une par niveau ---------------------------------
 .skills {
   display: grid;
-  gap: 32px;
+  gap: 40px;
 
   @include up(md) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 48px;
   }
 
   &__group {
@@ -274,5 +334,41 @@
       opacity 0.5s $ease-out calc(var(--i) * 60ms + 150ms),
       transform 0.5s $ease-out calc(var(--i) * 60ms + 150ms),
       color $duration-fast;
+  }
+}
+
+@keyframes ghost-drift {
+  from {
+    transform: translateY(40%);
+  }
+
+  to {
+    transform: translateY(-40%);
+  }
+}
+
+// Première phrase de l'À propos : les mots se dévoilent un à un
+.words {
+  span {
+    display: inline-block;
+    opacity: 0.12;
+    filter: blur(3px);
+    transform: translateY(6px);
+    transition:
+      opacity 0.6s $ease-out,
+      filter 0.6s $ease-out,
+      transform 0.6s $ease-out;
+    transition-delay: calc(var(--w) * 35ms);
+  }
+
+  &.reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  &.is-visible span {
+    opacity: 1;
+    filter: none;
+    transform: none;
   }
 }

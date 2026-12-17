@@ -1,94 +1,130 @@
 @use '../abstracts' as *;
 
-// Masque d'accès à l'administration : discret au repos, coloré au survol
+// Masque d'accès à l'administration : en gris au repos, en couleurs au survol
 .mask-link {
   display: inline-grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   border-radius: $radius-sm;
-  color: var(--text-muted);
-  opacity: 0.55;
-  @include transition(opacity);
   @include focus-ring;
 
-  &:hover,
-  &:focus-visible {
+  .mask {
+    filter: grayscale(1) contrast(0.9);
+    opacity: 0.5;
+    transition:
+      filter 0.4s $ease-out,
+      opacity 0.4s $ease-out,
+      transform 0.5s $ease-out;
+  }
+
+  &:hover .mask,
+  &:focus-visible .mask {
+    filter: none;
     opacity: 1;
+    transform: scale(1.18);
+    animation: mask-wobble 0.8s $ease-out;
+  }
 
-    .mask {
-      animation: mask-wobble 0.7s $ease-out;
-    }
-
-    .mask__face {
-      fill: #8a3fc0;
-    }
-
-    .mask__spikes {
-      fill: #f2c94c;
-    }
-
-    .mask__pattern {
-      stroke: #f6a6c9;
-    }
-
-    .mask__eye {
-      fill: #f6d84a;
-    }
-
-    .mask__pupil {
-      fill: #d1471f;
-    }
+  // Au clic : le masque tournoie et grandit avant d'ouvrir l'administration
+  &.is-opening .mask {
+    filter: none;
+    opacity: 1;
+    animation: mask-open 0.7s $ease-out forwards;
   }
 }
 
 .mask {
-  width: 22px;
-  height: 22px;
+  width: 30px;
+  height: 30px;
   overflow: visible;
 
+  &__spikes path {
+    fill: url(#mask-spike);
+    stroke: #8a4b1a;
+    stroke-width: 0.6;
+    stroke-linejoin: round;
+  }
+
   &__face {
-    fill: currentColor;
-    transition: fill $duration $ease-out;
+    fill: url(#mask-face);
+    stroke: #2c0a3e;
+    stroke-width: 0.8;
   }
 
-  &__spikes {
-    fill: currentColor;
-    transition: fill $duration $ease-out;
+  &__shine {
+    fill: #fff;
+    opacity: 0.25;
   }
 
-  &__pattern {
-    fill: none;
-    stroke: var(--bg);
-    stroke-width: 1;
-    stroke-linecap: round;
-    transition: stroke $duration $ease-out;
+  &__mark {
+    stroke: none;
 
-    &:first-of-type {
-      fill: var(--bg);
-      stroke: none;
+    &--red {
+      fill: #e0412f;
+    }
+
+    &--gold {
+      fill: #f4c542;
+    }
+
+    &--green {
+      fill: #3fb56a;
     }
   }
 
-  &__eye {
-    fill: var(--bg);
-    transition: fill $duration $ease-out;
+  &__eye-ring {
+    fill: #2f9c5a;
+    stroke: #14381f;
+    stroke-width: 0.8;
   }
 
-  &__pupil {
-    fill: currentColor;
+  &__pupils {
+    fill: #d8401c;
     transform: translate(var(--px, 0), var(--py, 0));
-    transition: fill $duration $ease-out, transform 0.12s linear;
+    transition: transform 0.12s linear;
+  }
+
+  &__glint {
+    fill: #fff;
+    opacity: 0.85;
   }
 }
 
 @keyframes mask-wobble {
   30% {
-    transform: rotate(-12deg) scale(1.12);
+    transform: scale(1.22) rotate(-10deg);
   }
 
   60% {
-    transform: rotate(8deg) scale(1.08);
+    transform: scale(1.18) rotate(7deg);
+  }
+}
+
+@keyframes mask-open {
+  40% {
+    transform: scale(1.6) rotate(200deg);
+  }
+
+  100% {
+    transform: scale(3.2) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+// Voile violet qui envahit l'écran pendant l'ouverture
+.mask-curse {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  pointer-events: none;
+  background: radial-gradient(circle at calc(100% - 60px) 32px, rgb(122 42 166 / 0%) 0%, rgb(74 20 102 / 85%) 60%);
+  animation: curse-in 0.7s ease-in forwards;
+}
+
+@keyframes curse-in {
+  from {
+    opacity: 0;
   }
 }
 

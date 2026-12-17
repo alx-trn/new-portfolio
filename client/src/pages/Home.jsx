@@ -1,4 +1,6 @@
 import { Link, useOutletContext } from 'react-router'
+import { Fragment, useEffect, useRef } from 'react'
+import Counter from '../components/Counter.jsx'
 import Icon from '../components/Icon.jsx'
 import Paragraphs from '../components/Paragraphs.jsx'
 import ProjectRow from '../components/ProjectRow.jsx'
@@ -27,6 +29,28 @@ export default function Home() {
   const { data, error, loading, reload } = useOutletContext()
   const onNameClick = useHeartClicks()
   const revealRef = useReveal(data)
+  const introRef = useRef(null)
+
+  // Parallaxe : le haut de page glisse plus lentement et s'estompe au défilement
+  useEffect(() => {
+    const intro = introRef.current
+    if (!intro || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
+    let frame = 0
+    const onScroll = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const offset = Math.min(window.scrollY, 700)
+        intro.style.setProperty('--parallax', `${offset * 0.28}px`)
+        intro.style.setProperty('--fade', `${Math.max(0, 1 - offset / 650)}`)
+      })
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(frame)
+    }
+  }, [data])
   useDocumentTitle('')
 
   if (loading && !data) return <Loading />
@@ -37,7 +61,7 @@ export default function Home() {
 
   return (
     <div className="home container" ref={revealRef}>
-      <section className="intro" aria-labelledby="intro-name">
+      <section className="intro" aria-labelledby="intro-name" ref={introRef}>
         <div className="intro__head">
           <h1 className="intro__name" id="intro-name" onClick={onNameClick}>
             <WaveText text={name} />
@@ -47,6 +71,20 @@ export default function Home() {
         <div className="intro__side">
           <p className="intro__text">{TAGLINE}</p>
           <p className="intro__status">{AVAILABILITY}</p>
+          <dl className="intro__stats">
+            <div>
+              <dt>Projets</dt>
+              <dd>
+                <Counter value={projectCount} />
+              </dd>
+            </div>
+            <div>
+              <dt>Compétences</dt>
+              <dd>
+                <Counter value={skills.length} />
+              </dd>
+            </div>
+          </dl>
           <ul className="intro__links">
             {profile.hasCv && (
               <li>
@@ -82,7 +120,7 @@ export default function Home() {
         <BlockTitle index="01" title="À propos" />
         <div className="block__body">
           {profile.about ? (
-            <Paragraphs text={profile.about} className="block__about reveal" />
+            <About text={profile.about} />
           ) : (
             <p className="muted">Présentation à venir.</p>
           )}
@@ -141,10 +179,30 @@ export default function Home() {
   )
 }
 
+/** À propos : la première phrase se dévoile mot à mot, le reste apparaît ensuite. */
+function About({ text }) {
+  const [first, ...rest] = String(text).split(/\n\s*\n/)
+  return (
+    <div className="block__about">
+      <p className="words reveal">
+        {first.split(/\s+/).map((word, index) => (
+          <Fragment key={index}>
+            <span style={{ '--w': index }}>{word}</span>{' '}
+          </Fragment>
+        ))}
+      </p>
+      {rest.length > 0 && <Paragraphs text={rest.join('\n\n')} className="block__about-rest reveal" />}
+    </div>
+  )
+}
+
 /** Titre de section : numéro + intitulé ; le filet se trace à l'apparition. */
 function BlockTitle({ index, title }) {
   return (
     <h2 className="block__title reveal">
+      <span className="block__ghost" aria-hidden="true">
+        {index}
+      </span>
       <span className="block__index">{index}</span>
       {title}
     </h2>
