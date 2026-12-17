@@ -5,11 +5,13 @@ export default function NotFound() {
   useDocumentTitle('Page introuvable')
   return (
     <div className="container not-found">
-      <p className="not-found__code">404</p>
-      <h1>page introuvable</h1>
-      <p>La page demandée n’existe pas ou a été déplacée.</p>
+      <div className="not-found__code" aria-hidden="true">
+        404
+      </div>
+      <h1>Perdu dans les bois</h1>
+      <p>Ce chemin tourne en rond… La page demandée n’existe pas ou a été déplacée. Revenez sur vos pas.</p>
       <Link to="/" className="button button--primary">
-        Retour à l’accueil
+        Retour au village
       </Link>
     </div>
   )

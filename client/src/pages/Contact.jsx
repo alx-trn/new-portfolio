@@ -54,11 +54,10 @@ export default function Contact() {
     <div className="container">
       <header className="page-head">
         <div className="page-head__top">
-          <span>Contact</span>
-          <span className="dot">Réponse sous 48 h</span>
+          <span>✦ La taverne ✦</span>
         </div>
-        <h1>écrivons-nous.</h1>
-        <p>Une question, une opportunité ou simplement envie d’échanger ? Laissez-moi un message.</p>
+        <h1>contact</h1>
+        <p>Une question, une opportunité ou une nouvelle quête à proposer ? Laissez-moi un message.</p>
       </header>
 
       <div className="contact">

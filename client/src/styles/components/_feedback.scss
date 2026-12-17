@@ -26,13 +26,20 @@
   color: var(--text-muted);
 }
 
+// Chargement : un rubis qui tourne sur lui-même
 .spinner {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 2px solid var(--border);
-  border-top-color: var(--accent);
-  animation: spin 0.8s linear infinite;
+  width: 22px;
+  height: 34px;
+  background: linear-gradient(135deg, #8ff7c4, var(--success) 45%, #12915a);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  filter: drop-shadow(0 0 10px var(--success));
+  animation: rupee-spin 1s linear infinite;
+}
+
+@keyframes rupee-spin {
+  to {
+    transform: rotateY(360deg);
+  }
 }
 
 @keyframes spin {

@@ -1,10 +1,10 @@
-/** En-tête de section éditorial : (01) — libellé ………… action facultative */
-export default function SectionHead({ index, label, children }) {
+/** En-tête de section : « ✦ zone ✦ » puis le titre, et une action facultative. */
+export default function SectionHead({ zone, title, children }) {
   return (
     <div className="section-head reveal">
-      <span className="section-head__index">({String(index).padStart(2, '0')})</span>
-      <h2 className="section-head__label">{label}</h2>
-      {children ?? <span />}
+      {zone && <p className="section-head__zone">{zone}</p>}
+      <h2>{title}</h2>
+      {children && <div className="section-head__action">{children}</div>}
     </div>
   )
 }

@@ -2,77 +2,102 @@
 
 .contact {
   display: grid;
-  gap: 56px;
+  gap: 32px;
 
   @include up(lg) {
     grid-template-columns: 1fr 2fr;
-    gap: 80px;
+    gap: 40px;
   }
 
   &__aside {
     display: grid;
+    gap: 14px;
     align-content: start;
-    border-top: 1px solid var(--text);
   }
 
   &__method {
     display: grid;
-    gap: 4px;
-    padding: 16px 0;
-    border-bottom: 1px solid var(--border);
+    gap: 6px;
+    padding: 18px 20px;
+    border-radius: $radius-lg;
+    border: 1px solid var(--border);
+    background: var(--surface);
     text-decoration: none;
+    @include transition(border-color, transform);
 
     span {
       @include label;
+      color: var(--gold);
     }
 
     strong {
-      font-weight: 500;
-      font-size: 1.1rem;
-      letter-spacing: -0.02em;
+      font-weight: 600;
       word-break: break-word;
-      @include transition(color);
     }
 
     &[href] {
       @include hover {
-        strong {
-          color: var(--accent);
-        }
+        border-color: var(--pink);
+        transform: translateY(-2px);
       }
     }
   }
 
   &__panel {
-    padding-top: 14px;
-    border-top: 1px solid var(--text);
+    padding: clamp(24px, 4vw, 40px);
+    @include dialog-frame;
   }
 }
 
+// 404 : perdu dans les bois
 .not-found {
+  position: relative;
   display: grid;
-  gap: 24px;
-  padding-block: clamp(64px, 10vw, 140px) 0;
+  justify-items: center;
+  gap: 20px;
+  padding-block: clamp(64px, 10vw, 120px) 0;
+  text-align: center;
 
   &__code {
-    @include display(clamp(8rem, 34vw, 30rem));
-    line-height: 0.8;
-    letter-spacing: -0.08em;
+    @include display(clamp(7rem, 24vw, 16rem));
+    @include gradient-text;
+    line-height: 0.9;
   }
 
   h1 {
-    font-family: $font-serif;
-    font-style: italic;
-    font-weight: 400;
-    font-size: clamp(2rem, 4vw, 3.5rem);
-    letter-spacing: -0.01em;
+    font-family: $font-fantasy;
+    font-weight: 600;
+    font-size: clamp(1.4rem, 3vw, 2.2rem);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
   }
 
   p {
     color: var(--text-muted);
+    max-width: 46ch;
   }
 
-  .button {
-    justify-self: start;
+  // Brume qui dérive
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 10% -20%;
+    z-index: -1;
+    background:
+      radial-gradient(ellipse 40% 20% at 30% 50%, rgb(200 180 255 / 12%), transparent 70%),
+      radial-gradient(ellipse 35% 18% at 70% 60%, rgb(255 180 220 / 10%), transparent 70%);
+    animation: fog 18s ease-in-out infinite alternate;
+  }
+
+  &::after {
+    animation-duration: 26s;
+    animation-direction: alternate-reverse;
+  }
+}
+
+@keyframes fog {
+  to {
+    transform: translateX(12%);
   }
 }

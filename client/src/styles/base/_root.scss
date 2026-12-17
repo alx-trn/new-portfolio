@@ -1,38 +1,31 @@
 @use '../abstracts' as *;
 
 :root {
-  color-scheme: light;
-  --bg: #{$paper};
-  --surface: #{$paper-raised};
-  --surface-2: #{$paper-sunken};
-  --text: #{$ink};
-  --text-muted: #{$ink-muted};
+  color-scheme: dark;
+  --bg: #{$night};
+  --bg-2: #{$night-2};
+  --surface: #{$surface};
+  --surface-2: #{$surface-2};
+  --text: #{$text};
+  --text-muted: #{$text-muted};
   --border: #{$line};
-  --accent: #{$accent};
-  --accent-2: #{$accent};
-  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
-  --on-text: #{$paper}; // texte posé sur un fond couleur « encre »
+  --violet: #{$violet};
+  --pink: #{$pink};
+  --orange: #{$orange};
+  --gold: #{$gold};
+  --accent: #{$pink};
+  --accent-2: #{$orange};
+  --accent-soft: color-mix(in srgb, #{$pink} 16%, transparent);
+  --gradient: #{$gradient};
+  --on-text: #{$night};
   --success: #{$color-success};
   --warning: #{$color-warning};
   --danger: #{$color-danger};
-  --shadow: 0 24px 60px rgb(18 18 17 / 14%);
+  --shadow: 0 24px 60px rgb(8 2 20 / 60%);
+  --glow: 0 0 24px color-mix(in srgb, #{$pink} 45%, transparent);
   --gutter: 20px;
 
   @include up(md) {
     --gutter: 40px;
   }
-}
-
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --bg: #{$night};
-  --surface: #{$night-raised};
-  --surface-2: #{$night-sunken};
-  --text: #{$night-ink};
-  --text-muted: #{$night-muted};
-  --border: #{$night-line};
-  --accent: #{$night-accent};
-  --accent-2: #{$night-accent};
-  --on-text: #{$night};
-  --shadow: 0 24px 60px rgb(0 0 0 / 50%);
 }
