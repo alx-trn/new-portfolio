@@ -1,19 +1,19 @@
 @use '../abstracts' as *;
 
 .cv {
-  padding-bottom: 96px;
-
   &__toolbar {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 10px;
     margin-bottom: 24px;
   }
 
   &__viewer {
-    @include card;
     overflow: hidden;
-    height: min(85vh, 1100px);
+    height: min(88vh, 1150px);
+    border-radius: $radius-lg;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
 
     iframe {
       width: 100%;

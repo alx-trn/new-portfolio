@@ -3,7 +3,7 @@
 .tag-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
   list-style: none;
   padding: 0;
 }
@@ -13,12 +13,11 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  padding: 3px 10px;
   border-radius: $radius-pill;
-  border: 1px solid color-mix(in srgb, var(--tag-color) 35%, var(--border));
-  background: color-mix(in srgb, var(--tag-color) 10%, transparent);
+  border: 1px solid var(--border);
   font-family: $font-mono;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   white-space: nowrap;
 
   &::before {
@@ -37,30 +36,32 @@
 }
 
 .filter-chip {
-  padding: 8px 16px;
+  padding: 7px 16px;
   border-radius: $radius-pill;
   border: 1px solid var(--border);
   background: transparent;
   color: var(--text-muted);
   font-weight: 500;
+  text-transform: lowercase;
   @include transition(color, background-color, border-color);
   @include focus-ring;
 
-  &:hover {
+  @include hover {
     color: var(--text);
-    border-color: var(--text-muted);
+    border-color: var(--text);
   }
 
   &[aria-pressed='true'] {
     background: var(--text);
     border-color: var(--text);
-    color: var(--bg);
+    color: var(--on-text);
   }
 
   .count {
     margin-left: 6px;
     font-family: $font-mono;
-    font-size: 0.75rem;
+    font-size: 0.7rem;
     opacity: 0.6;
+    vertical-align: 0.15em;
   }
 }

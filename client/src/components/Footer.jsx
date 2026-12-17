@@ -6,8 +6,8 @@ export default function Footer({ profile }) {
   return (
     <footer className="site-footer">
       <div className="container site-footer__inner">
-        <p>
-          © {YEAR} {profile?.fullName || 'Portfolio'}
+        <p className="site-footer__copy">
+          © {YEAR} — {profile?.fullName?.toLowerCase() || 'portfolio'}
         </p>
         <ul className="site-footer__links">
           {profile?.githubUrl && (
@@ -31,6 +31,9 @@ export default function Footer({ profile }) {
             <Link to="/admin">Administration</Link>
           </li>
         </ul>
+        <button type="button" className="site-footer__top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+          Haut de page ↑
+        </button>
       </div>
     </footer>
   )

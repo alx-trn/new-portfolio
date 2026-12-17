@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useOutletContext } from 'react-router'
 import { api } from '../api/client.js'
+import Icon from '../components/Icon.jsx'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 
 const EMPTY = { name: '', email: '', subject: '', message: '', website: '' }
@@ -52,8 +53,11 @@ export default function Contact() {
   return (
     <div className="container">
       <header className="page-head">
-        <p className="eyebrow">Contact</p>
-        <h1>Travaillons ensemble</h1>
+        <div className="page-head__top">
+          <span>Contact</span>
+          <span className="dot">Réponse sous 48 h</span>
+        </div>
+        <h1>écrivons-nous.</h1>
         <p>Une question, une opportunité ou simplement envie d’échanger ? Laissez-moi un message.</p>
       </header>
 
@@ -86,7 +90,7 @@ export default function Contact() {
         </aside>
 
         <div className="contact__panel">
-          <form className="form" onSubmit={submit} noValidate>
+          <form className="form form--line" onSubmit={submit} noValidate>
             <div className="form__row">
               <div className="field">
                 <label className="field__label" htmlFor="contact-name">
@@ -132,6 +136,7 @@ export default function Contact() {
             <div className="form__actions">
               <button type="submit" className="button button--primary" disabled={status.state === 'sending'}>
                 {status.state === 'sending' ? 'Envoi…' : 'Envoyer le message'}
+                {status.state !== 'sending' && <Icon name="arrowUpRight" />}
               </button>
             </div>
           </form>

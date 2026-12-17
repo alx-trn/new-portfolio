@@ -9,9 +9,10 @@ const LINKS = [
   { to: '/contact', label: 'Contact' },
 ]
 
-export default function Header({ theme, onToggleTheme, brand }) {
+export default function Header({ theme, onToggleTheme, name }) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
     onScroll()
@@ -19,46 +20,43 @@ export default function Header({ theme, onToggleTheme, brand }) {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const [first, ...rest] = (brand || 'Portfolio').split(' ')
-
   return (
     <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
       <div className="container site-header__inner">
         <Link to="/" className="site-header__brand">
-          {first}
-          {rest.length > 0 && <span> {rest.join(' ')}</span>}
-          <span>.</span>
+          {name || 'portfolio'}
+          <small>développeur web</small>
         </Link>
 
+        <nav className={`nav${open ? ' is-open' : ''}`} aria-label="Navigation principale">
+          <button
+            type="button"
+            className="nav__toggle"
+            aria-expanded={open}
+            aria-controls="main-nav"
+            onClick={() => setOpen((value) => !value)}
+          >
+            {open ? 'fermer' : 'menu'}
+          </button>
+          <ul className="nav__list" id="main-nav">
+            {LINKS.map((link) => (
+              <li key={link.to}>
+                <NavLink to={link.to} end={link.end} className="nav__link" onClick={() => setOpen(false)}>
+                  {link.label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
         <div className="site-header__actions">
-          <nav className={`nav${open ? ' is-open' : ''}`} aria-label="Navigation principale">
-            <button
-              type="button"
-              className="nav__toggle"
-              aria-expanded={open}
-              aria-controls="main-nav"
-              onClick={() => setOpen((value) => !value)}
-            >
-              <Icon name={open ? 'close' : 'menu'} width="20" height="20" />
-              <span className="visually-hidden">Menu</span>
-            </button>
-            <ul className="nav__list" id="main-nav">
-              {LINKS.map((link) => (
-                <li key={link.to}>
-                  <NavLink to={link.to} end={link.end} className="nav__link" onClick={() => setOpen(false)}>
-                    {link.label}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
           <button
             type="button"
             className="icon-button"
             onClick={onToggleTheme}
-            aria-label={theme === 'light' ? 'Activer le thème sombre' : 'Activer le thème clair'}
+            aria-label={theme === 'dark' ? 'Activer le thème clair' : 'Activer le thème sombre'}
           >
-            <Icon name={theme === 'light' ? 'moon' : 'sun'} />
+            <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
           </button>
         </div>
       </div>

@@ -1,36 +1,38 @@
 @use '../abstracts' as *;
 
 :root {
-  color-scheme: dark;
-  --bg: #{$color-bg};
-  --surface: #{$color-surface};
-  --surface-2: #{$color-surface-2};
-  --text: #{$color-text};
-  --text-muted: #{$color-text-muted};
-  --border: #{$color-border};
-  --accent: #{$color-accent};
-  --accent-2: #{$color-accent-2};
-  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  color-scheme: light;
+  --bg: #{$paper};
+  --surface: #{$paper-raised};
+  --surface-2: #{$paper-sunken};
+  --text: #{$ink};
+  --text-muted: #{$ink-muted};
+  --border: #{$line};
+  --accent: #{$accent};
+  --accent-2: #{$accent};
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --on-text: #{$paper}; // texte posé sur un fond couleur « encre »
   --success: #{$color-success};
   --warning: #{$color-warning};
   --danger: #{$color-danger};
-  --shadow: 0 18px 50px rgb(0 0 0 / 35%);
+  --shadow: 0 24px 60px rgb(18 18 17 / 14%);
   --gutter: 20px;
 
   @include up(md) {
-    --gutter: 32px;
+    --gutter: 40px;
   }
 }
 
-:root[data-theme='light'] {
-  color-scheme: light;
-  --bg: #{$light-bg};
-  --surface: #{$light-surface};
-  --surface-2: #{$light-surface-2};
-  --text: #{$light-text};
-  --text-muted: #{$light-text-muted};
-  --border: #{$light-border};
-  --accent: #{$light-accent};
-  --accent-2: #0f9f7a;
-  --shadow: 0 18px 50px rgb(20 20 40 / 10%);
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #{$night};
+  --surface: #{$night-raised};
+  --surface-2: #{$night-sunken};
+  --text: #{$night-ink};
+  --text-muted: #{$night-muted};
+  --border: #{$night-line};
+  --accent: #{$night-accent};
+  --accent-2: #{$night-accent};
+  --on-text: #{$night};
+  --shadow: 0 24px 60px rgb(0 0 0 / 50%);
 }

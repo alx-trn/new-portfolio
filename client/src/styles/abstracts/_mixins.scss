@@ -13,6 +13,14 @@
   }
 }
 
+@mixin hover {
+  @media (hover: hover) {
+    &:hover {
+      @content;
+    }
+  }
+}
+
 @mixin flex-center {
   display: flex;
   align-items: center;
@@ -63,10 +71,27 @@
   overflow: hidden;
 }
 
-@mixin eyebrow {
+// Petit texte technique en capitales (étiquettes, index, métadonnées)
+@mixin label {
   font-family: $font-mono;
-  font-size: 0.78rem;
-  letter-spacing: 0.14em;
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--text-muted);
+}
+
+// Compatibilité avec les écrans d'administration
+@mixin eyebrow {
+  @include label;
+}
+
+// Grand titre en minuscules, très serré
+@mixin display($size) {
+  font-family: $font-display;
+  font-size: $size;
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+  text-transform: lowercase;
 }

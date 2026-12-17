@@ -1,44 +1,12 @@
 @use '../abstracts' as *;
 
-.gallery {
-  display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  list-style: none;
-  padding: 0;
-
-  &__item {
-    display: block;
-    width: 100%;
-    padding: 0;
-    border: 1px solid var(--border);
-    border-radius: $radius-md;
-    overflow: hidden;
-    background: var(--surface-2);
-    aspect-ratio: 4 / 3;
-    @include transition(border-color, transform);
-    @include focus-ring;
-
-    &:hover {
-      border-color: var(--accent);
-      transform: translateY(-2px);
-    }
-
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-  }
-}
-
 .lightbox {
   position: fixed;
   inset: 0;
   z-index: 200;
   @include flex-center;
   padding: 64px 16px;
-  background: rgb(5 5 8 / 92%);
+  background: rgb(10 10 9 / 94%);
   animation: fade-in $duration $ease-out;
 
   &__image {
