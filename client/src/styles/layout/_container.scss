@@ -34,8 +34,6 @@
 
   &__eyebrow {
     @include label;
-    @include gradient-text;
-    display: inline-block;
     margin-bottom: 6px;
   }
 
@@ -53,8 +51,7 @@
 
   &__eyebrow {
     @include label;
-    @include gradient-text;
-    justify-self: start;
+    color: var(--accent);
   }
 
   h1 {

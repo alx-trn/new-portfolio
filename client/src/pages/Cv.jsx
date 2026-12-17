@@ -10,7 +10,6 @@ export default function Cv() {
   return (
     <div className="container">
       <header className="page-head">
-        <p className="page-head__eyebrow">Curriculum vitæ</p>
         <h1>Mon CV</h1>
         <p>Formation, expériences et compétences en un coup d’œil.</p>
       </header>

@@ -5,12 +5,8 @@ body {
   font-size: 1rem;
   line-height: 1.6;
   color: var(--text);
-  // Deux halos très doux (violet en haut à gauche, rose en haut à droite)
-  background:
-    radial-gradient(60rem 36rem at -10% -10%, var(--halo-1), transparent 60%),
-    radial-gradient(50rem 32rem at 110% 0%, var(--halo-2), transparent 60%),
-    var(--bg);
-  background-repeat: no-repeat;
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
   transition: background-color $duration $ease-out, color $duration $ease-out;
 }
 

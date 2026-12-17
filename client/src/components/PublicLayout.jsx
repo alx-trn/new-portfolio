@@ -4,7 +4,7 @@ import { useApi } from '../hooks/useApi.js'
 import { useTheme } from '../hooks/useTheme.js'
 import Footer from './Footer.jsx'
 import Header from './Header.jsx'
-import Secrets from './Secrets.jsx'
+import Secrets, { Spotlight } from './Secrets.jsx'
 
 export default function PublicLayout() {
   const { theme, toggle } = useTheme()
@@ -17,6 +17,7 @@ export default function PublicLayout() {
 
   return (
     <div className="app">
+      <Spotlight />
       <a className="skip-link" href="#contenu">
         Aller au contenu
       </a>

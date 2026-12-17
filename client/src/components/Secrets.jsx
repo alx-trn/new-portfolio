@@ -5,7 +5,7 @@ import { revealSecret, SECRET_EVENT } from './secret.js'
 // Ils ne se déclenchent que sous certaines conditions :
 //  - commandes tapées au clavier : ↑ ↑ ↓ ↓ ← → ← → B A, « zelda », « rubis », « ocarina » ;
 //  - survol : les lettres du nom sautillent, la Triforce du pied de page s'allume ;
-//  - clics : 5 clics rapides sur le monogramme, un clic sur la Triforce ;
+//  - clics : 5 clics rapides sur le nom, un clic sur la Triforce ;
 //  - absence de clic : après 45 s sans aucun clic, une fée passe dire bonjour.
 
 const KONAMI = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a']
@@ -198,26 +198,26 @@ export function WaveText({ text }) {
   )
 }
 
-/** Monogramme (ou photo) : 5 clics rapides libèrent des cœurs. */
-export function Monogram({ avatarUrl }) {
-  const clicks = useRef([])
-
-  const onClick = (event) => {
-    const now = Date.now()
-    clicks.current = [...clicks.current.filter((time) => now - time < 2000), now]
-    if (clicks.current.length >= 5) {
-      clicks.current = []
-      const box = event.currentTarget.getBoundingClientRect()
-      const origin = { x: ((box.left + box.width / 2) / window.innerWidth) * 100, y: box.top + box.height / 2 }
-      revealSecret('Tu as trouvé un réceptacle de cœur ! Ta vie maximale augmente.', 'hearts', origin)
+/** Halo violet et rose très doux qui suit la souris (statique sur écran tactile). */
+export function Spotlight() {
+  const ref = useRef(null)
+  useEffect(() => {
+    if (!window.matchMedia('(hover: hover)').matches) return undefined
+    let frame = 0
+    const move = (event) => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        ref.current?.style.setProperty('--mx', `${event.clientX}px`)
+        ref.current?.style.setProperty('--my', `${event.clientY}px`)
+      })
     }
-  }
-
-  return (
-    <button type="button" className="monogram" onClick={onClick} aria-label="Monogramme">
-      <img src={avatarUrl || '/icon-192.png'} alt="" />
-    </button>
-  )
+    window.addEventListener('pointermove', move, { passive: true })
+    return () => {
+      window.removeEventListener('pointermove', move)
+      cancelAnimationFrame(frame)
+    }
+  }, [])
+  return <div className="spotlight" ref={ref} aria-hidden="true" />
 }
 
 /** Triforce minuscule : s'allume au survol, un clic déclenche une pluie de triangles. */

@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
-import ProjectCard from '../components/ProjectCard.jsx'
+import ProjectRow from '../components/ProjectRow.jsx'
 import { ErrorState, Loading } from '../components/States.jsx'
 import { useApi } from '../hooks/useApi.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
@@ -23,8 +23,7 @@ export default function Projects() {
   return (
     <div className="container" ref={revealRef}>
       <header className="page-head">
-        <p className="page-head__eyebrow">Projets</p>
-        <h1>Mes réalisations</h1>
+        <h1>Projets</h1>
         <p>Projets de stage, de formation et personnels — du site vitrine à l’application complète.</p>
       </header>
 
@@ -63,9 +62,9 @@ export default function Projects() {
           {projects.length === 0 ? (
             <p className="state">Aucun projet dans cette catégorie pour le moment.</p>
           ) : (
-            <ul className="project-grid">
-              {projects.map((project, index) => (
-                <ProjectCard key={project.id} project={project} style={{ '--reveal-delay': `${(index % 3) * 80}ms` }} />
+            <ul className="project-list projects-page__list">
+              {projects.map((project) => (
+                <ProjectRow key={project.id} project={project} />
               ))}
             </ul>
           )}

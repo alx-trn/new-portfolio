@@ -14,8 +14,8 @@
   --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
   --gradient: linear-gradient(120deg, #{$violet} 0%, #b56bd8 50%, #{$pink} 100%);
   --gradient-soft: linear-gradient(135deg, #f4edff 0%, #fbeef6 100%);
-  --halo-1: rgb(127 90 224 / 14%);
-  --halo-2: rgb(226 112 159 / 12%);
+  --halo-1: rgb(127 90 224 / 9%);
+  --halo-2: rgb(226 112 159 / 7%);
   --on-text: #{$paper};
   --on-accent: #ffffff;
   --on-gradient: #ffffff;
@@ -43,8 +43,8 @@
   --accent-2: #{$night-pink};
   --gradient: linear-gradient(120deg, #{$night-violet} 0%, #d796ea 50%, #{$night-pink} 100%);
   --gradient-soft: linear-gradient(135deg, #221a33 0%, #2b1c2d 100%);
-  --halo-1: rgb(181 156 255 / 12%);
-  --halo-2: rgb(245 163 200 / 9%);
+  --halo-1: rgb(181 156 255 / 8%);
+  --halo-2: rgb(245 163 200 / 6%);
   --on-text: #{$night};
   --on-accent: #{$night};
   --on-gradient: #{$night};

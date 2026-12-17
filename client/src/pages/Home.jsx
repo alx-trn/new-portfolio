@@ -1,13 +1,20 @@
+import { useEffect, useState } from 'react'
 import { Link, useOutletContext } from 'react-router'
 import Icon from '../components/Icon.jsx'
 import Paragraphs from '../components/Paragraphs.jsx'
-import ProjectCard from '../components/ProjectCard.jsx'
-import { Monogram, WaveText } from '../components/Secrets.jsx'
-import SectionHead from '../components/SectionHead.jsx'
+import ProjectRow from '../components/ProjectRow.jsx'
+import { WaveText } from '../components/Secrets.jsx'
 import { ErrorState, Loading } from '../components/States.jsx'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
-import { useReveal } from '../hooks/useReveal.js'
-import { AVAILABILITY, CONTACT_EMAIL, FACTS, JOB_TITLE, SITE_NAME, TAGLINE } from '../site.js'
+import { useHeartClicks } from '../hooks/useHeartClicks.js'
+import { AVAILABILITY, CONTACT_EMAIL, JOB_TITLE, SITE_NAME, TAGLINE } from '../site.js'
+
+const SECTIONS = [
+  { id: 'a-propos', label: 'À propos' },
+  { id: 'projets', label: 'Projets' },
+  { id: 'competences', label: 'Compétences' },
+  { id: 'contact', label: 'Contact' },
+]
 
 // Ordre d'affichage des niveaux de compétence (les autres viennent après).
 const LEVELS = ['Avancé', 'Intermédiaire', 'Notions']
@@ -23,140 +30,152 @@ function groupByLevel(skills) {
   return [...groups.entries()].sort(([a], [b]) => rank(a) - rank(b))
 }
 
+/** Section actuellement à l'écran, pour surligner le sommaire. */
+function useActiveSection(ready) {
+  const [active, setActive] = useState(SECTIONS[0].id)
+  useEffect(() => {
+    if (!ready || !('IntersectionObserver' in window)) return undefined
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((entry) => entry.isIntersecting)
+        if (visible.length > 0) setActive(visible[0].target.id)
+      },
+      { rootMargin: '-35% 0px -55% 0px' },
+    )
+    SECTIONS.forEach(({ id }) => {
+      const element = document.getElementById(id)
+      if (element) observer.observe(element)
+    })
+    return () => observer.disconnect()
+  }, [ready])
+  return active
+}
+
 export default function Home() {
   const { data, error, loading, reload } = useOutletContext()
-  const revealRef = useReveal(data)
-  const name = data?.profile.fullName?.toLowerCase() || SITE_NAME
-  useDocumentTitle(data ? `${name} — portfolio` : '')
+  const onNameClick = useHeartClicks()
+  const active = useActiveSection(Boolean(data))
+  useDocumentTitle('')
 
   if (loading && !data) return <Loading />
   if (error) return <ErrorState error={error} onRetry={reload} />
 
-  const { profile, skills, latestProjects } = data
+  const { profile, skills, latestProjects, projectCount } = data
+  const name = profile.fullName?.toLowerCase() || SITE_NAME
 
   return (
-    <div ref={revealRef}>
-      <section className="hero container" aria-labelledby="hero-name">
-        <div className="hero__main">
-          <p className="hero__badge">
-            <span className="hero__pulse" aria-hidden="true" />
-            {AVAILABILITY}
-          </p>
-          <h1 className="hero__name" id="hero-name">
-            <WaveText text={name} />
-          </h1>
-          <p className="hero__role">{JOB_TITLE}</p>
-          <p className="hero__tagline">{TAGLINE}</p>
-          <div className="hero__actions">
-            <Link to="/projets" className="button button--primary">
-              Voir mes projets <Icon name="arrowRight" />
-            </Link>
-            {profile.hasCv && (
-              <a className="button" href="/api/cv?download=1" download>
-                <Icon name="download" /> Télécharger le CV
-              </a>
-            )}
-          </div>
-          <ul className="hero__links">
-            {profile.githubUrl && (
-              <li>
-                <a href={profile.githubUrl} target="_blank" rel="noreferrer">
-                  <Icon name="github" /> GitHub
+    <div className="home container">
+      <header className="home__intro">
+        <h1 className="home__name" onClick={onNameClick}>
+          <WaveText text={name} />
+        </h1>
+        <p className="home__role">{JOB_TITLE}</p>
+        <p className="home__tagline">{TAGLINE}</p>
+        <p className="home__status">{AVAILABILITY}</p>
+
+        <nav className="home__toc" aria-label="Sur cette page">
+          <ul>
+            {SECTIONS.map((section) => (
+              <li key={section.id}>
+                <a href={`#${section.id}`} className={active === section.id ? 'is-active' : undefined}>
+                  {section.label}
                 </a>
               </li>
-            )}
-            {profile.linkedinUrl && (
-              <li>
-                <a href={profile.linkedinUrl} target="_blank" rel="noreferrer">
-                  <Icon name="linkedin" /> LinkedIn
-                </a>
-              </li>
-            )}
-            <li>
-              <a href={`mailto:${CONTACT_EMAIL}`}>
-                <Icon name="mail" /> {CONTACT_EMAIL}
-              </a>
-            </li>
-          </ul>
-        </div>
-
-        <aside className="profile-card" aria-label="En bref">
-          <div className="profile-card__identity">
-            <Monogram avatarUrl={profile.avatarUrl} />
-            <div>
-              <p className="profile-card__name">{name}</p>
-              <p className="profile-card__role">{JOB_TITLE}</p>
-            </div>
-          </div>
-          <dl className="profile-card__facts">
-            {FACTS.map((fact) => (
-              <div key={fact.label}>
-                <dt>{fact.label}</dt>
-                <dd>{fact.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </aside>
-      </section>
-
-      {profile.about && (
-        <section className="section container" id="a-propos">
-          <SectionHead eyebrow="À propos" title="Qui suis-je ?" />
-          <div className="about reveal">
-            <Paragraphs text={profile.about} className="about__text" />
-          </div>
-        </section>
-      )}
-
-      {latestProjects.length > 0 && (
-        <section className="section container" id="projets">
-          <SectionHead eyebrow="Projets" title="Réalisations récentes">
-            <Link to="/projets" className="text-link">
-              Tous les projets <Icon name="arrowUpRight" />
-            </Link>
-          </SectionHead>
-          <ul className="project-grid">
-            {latestProjects.map((project, index) => (
-              <ProjectCard key={project.id} project={project} style={{ '--reveal-delay': `${index * 80}ms` }} />
             ))}
           </ul>
-        </section>
-      )}
+        </nav>
 
-      {skills.length > 0 && (
-        <section className="section container" id="competences">
-          <SectionHead eyebrow="Compétences" title="Ce que je sais faire" />
-          <div className="skills">
-            {groupByLevel(skills).map(([level, items], index) => (
-              <div key={level} className="skills__group reveal" style={{ '--reveal-delay': `${index * 80}ms` }}>
-                <h3 className="skills__level">{level}</h3>
-                <ul className="tag-list">
-                  {items.map((skill) => (
-                    <li key={skill.id} className="skill-chip">
-                      {skill.name}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section className="section container">
-        <div className="cta reveal">
-          <div>
-            <p className="section-head__eyebrow">Contact</p>
-            <h2 className="cta__title">Un stage, un projet, une question ?</h2>
-            <p className="cta__text">
-              Écrivez-moi à <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> ou via le formulaire : je réponds rapidement.
-            </p>
-          </div>
-          <Link to="/contact" className="button button--primary">
-            Écrire un message <Icon name="arrowRight" />
+        <div className="home__actions">
+          {profile.hasCv && (
+            <a className="button button--primary" href="/api/cv?download=1" download>
+              <Icon name="download" /> Télécharger le CV
+            </a>
+          )}
+          <Link to="/contact" className="button">
+            Me contacter
           </Link>
         </div>
-      </section>
+
+        <ul className="home__socials">
+          {profile.githubUrl && (
+            <li>
+              <a href={profile.githubUrl} target="_blank" rel="noreferrer" aria-label="GitHub">
+                <Icon name="github" />
+              </a>
+            </li>
+          )}
+          {profile.linkedinUrl && (
+            <li>
+              <a href={profile.linkedinUrl} target="_blank" rel="noreferrer" aria-label="LinkedIn">
+                <Icon name="linkedin" />
+              </a>
+            </li>
+          )}
+          <li>
+            <a href={`mailto:${CONTACT_EMAIL}`} aria-label={`E-mail : ${CONTACT_EMAIL}`}>
+              <Icon name="mail" />
+            </a>
+          </li>
+        </ul>
+      </header>
+
+      <div className="home__content">
+        <section id="a-propos" className="home__section" aria-label="À propos">
+          <h2 className="home__heading">À propos</h2>
+          {profile.about ? (
+            <Paragraphs text={profile.about} className="home__about" />
+          ) : (
+            <p className="muted">Présentation à venir.</p>
+          )}
+        </section>
+
+        {latestProjects.length > 0 && (
+          <section id="projets" className="home__section" aria-label="Projets">
+            <h2 className="home__heading">Projets</h2>
+            <ul className="project-list">
+              {latestProjects.map((project) => (
+                <ProjectRow key={project.id} project={project} />
+              ))}
+            </ul>
+            {projectCount > latestProjects.length && (
+              <Link to="/projets" className="text-link home__more">
+                Voir les {projectCount} projets <Icon name="arrowRight" />
+              </Link>
+            )}
+          </section>
+        )}
+
+        {skills.length > 0 && (
+          <section id="competences" className="home__section" aria-label="Compétences">
+            <h2 className="home__heading">Compétences</h2>
+            <dl className="skills">
+              {groupByLevel(skills).map(([level, items]) => (
+                <div key={level} className="skills__row">
+                  <dt>{level}</dt>
+                  <dd>
+                    <ul className="tag-list">
+                      {items.map((skill) => (
+                        <li key={skill.id} className="tag">
+                          {skill.name}
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+
+        <section id="contact" className="home__section" aria-label="Contact">
+          <h2 className="home__heading">Contact</h2>
+          <p className="home__contact">
+            Une offre de stage, un projet ou une simple question ? Écrivez-moi à{' '}
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> ou passez par le{' '}
+            <Link to="/contact">formulaire de contact</Link>. Je réponds rapidement.
+          </p>
+        </section>
+      </div>
     </div>
   )
 }
