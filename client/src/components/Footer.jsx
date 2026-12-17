@@ -1,4 +1,3 @@
-import { Link } from 'react-router'
 import { CONTACT_EMAIL, SITE_NAME } from '../site.js'
 import { Triforce } from './Secrets.jsx'
 
@@ -29,9 +28,6 @@ export default function Footer({ profile }) {
           )}
           <li>
             <a href={`mailto:${CONTACT_EMAIL}`}>E-mail</a>
-          </li>
-          <li>
-            <Link to="/admin">Admin</Link>
           </li>
         </ul>
       </div>

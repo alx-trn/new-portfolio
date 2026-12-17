@@ -79,3 +79,55 @@
     top: 16px;
   }
 }
+
+// Entrée douce de chaque page
+.page-enter {
+  animation: page-in 0.5s $ease-out both;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+// Barre de lecture : un fil violet → rose qui suit le défilement (navigateurs récents)
+.read-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+
+  @supports (animation-timeline: scroll()) {
+    animation: read-progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes read-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .intro__name .wave__letter,
+  .intro__role,
+  .intro__side {
+    animation: none !important;
+  }
+
+  .reveal,
+  .skills__group li {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

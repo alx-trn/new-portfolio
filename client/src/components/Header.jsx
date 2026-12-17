@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router'
 import Icon from './Icon.jsx'
+import MajoraMask from './MajoraMask.jsx'
 
 const LINKS = [
   { to: '/', label: 'Accueil', end: true },
@@ -58,10 +59,7 @@ export default function Header({ theme, onToggleTheme }) {
           >
             <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
           </button>
-          <Link to="/admin" className="admin-link" title="Modifier le contenu du portfolio">
-            <Icon name="lock" />
-            <span>Admin</span>
-          </Link>
+          <MajoraMask />
         </div>
       </div>
     </header>

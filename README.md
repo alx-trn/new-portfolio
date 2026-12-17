@@ -14,12 +14,15 @@ Portfolio full-stack avec un site public et un espace d’administration.
 niveau, contact), liste des projets filtrable par catégorie, page détail
 (labels, compétences utilisées, galerie et visionneuse), CV en PDF (affichage
 et téléchargement direct), formulaire de contact, thème clair/sombre, mise en
-page responsive, bouton « Admin » dans l’en-tête.
+page responsive. L’administration s’ouvre par le petit masque (clin d’œil à
+*Majora’s Mask*) en haut à droite.
 
-L’accueil se lit comme une page : présentation (nom, rôle, liens, CV), puis
-À propos, Projets, Compétences et Contact, les uns sous les autres. Pas de bouton
-coloré : les actions sont des liens soulignés ; un halo violet et rose très doux
-suit la souris.
+L’accueil se lit de haut en bas : présentation (nom à gauche, texte et liens à
+droite), puis À propos, Projets, Compétences et Contact, chaque section avec son
+titre à gauche et son contenu à droite. Pas de bouton coloré : les actions sont
+des liens soulignés. Animations : lettres du nom au chargement, contenus qui
+apparaissent au défilement, filets qui se tracent, lignes de projet surlignées
+au survol, fil de lecture en haut de page et transition entre les pages.
 
 **Administration** (`/admin`) : tableau de bord, gestion des projets (catégorie,
 labels, compétences, images), catégories, labels, compétences, images,
@@ -59,6 +62,7 @@ Quelques clins d’œil discrets à *The Legend of Zelda*, avec de petites anima
 | 5 clics rapides sur le nom | Des cœurs jaillissent |
 | Survoler puis cliquer la Triforce du pied de page | Elle s’allume, puis pluie de Triforces |
 | Aucun clic pendant 45 s | « Hey ! Listen ! » (une fois par visite) |
+| Survoler le masque en haut à droite | Il prend ses couleurs, ses yeux suivent la souris ; un clic ouvre l’administration |
 
 Les commandes sont ignorées pendant la saisie dans un formulaire, et les
 animations sont désactivées si le système demande de réduire les animations.

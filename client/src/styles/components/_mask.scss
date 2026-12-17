@@ -1,0 +1,99 @@
+@use '../abstracts' as *;
+
+// Masque d'accès à l'administration : discret au repos, coloré au survol
+.mask-link {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: $radius-sm;
+  color: var(--text-muted);
+  opacity: 0.55;
+  @include transition(opacity);
+  @include focus-ring;
+
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
+
+    .mask {
+      animation: mask-wobble 0.7s $ease-out;
+    }
+
+    .mask__face {
+      fill: #8a3fc0;
+    }
+
+    .mask__spikes {
+      fill: #f2c94c;
+    }
+
+    .mask__pattern {
+      stroke: #f6a6c9;
+    }
+
+    .mask__eye {
+      fill: #f6d84a;
+    }
+
+    .mask__pupil {
+      fill: #d1471f;
+    }
+  }
+}
+
+.mask {
+  width: 22px;
+  height: 22px;
+  overflow: visible;
+
+  &__face {
+    fill: currentColor;
+    transition: fill $duration $ease-out;
+  }
+
+  &__spikes {
+    fill: currentColor;
+    transition: fill $duration $ease-out;
+  }
+
+  &__pattern {
+    fill: none;
+    stroke: var(--bg);
+    stroke-width: 1;
+    stroke-linecap: round;
+    transition: stroke $duration $ease-out;
+
+    &:first-of-type {
+      fill: var(--bg);
+      stroke: none;
+    }
+  }
+
+  &__eye {
+    fill: var(--bg);
+    transition: fill $duration $ease-out;
+  }
+
+  &__pupil {
+    fill: currentColor;
+    transform: translate(var(--px, 0), var(--py, 0));
+    transition: fill $duration $ease-out, transform 0.12s linear;
+  }
+}
+
+@keyframes mask-wobble {
+  30% {
+    transform: rotate(-12deg) scale(1.12);
+  }
+
+  60% {
+    transform: rotate(8deg) scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mask-link .mask {
+    animation: none !important;
+  }
+}
