@@ -54,6 +54,18 @@
     list-style: none;
     padding: 0;
 
+    a,
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    svg {
+      width: 15px;
+      height: 15px;
+    }
+
     a {
       color: var(--text-muted);
       text-decoration: none;

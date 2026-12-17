@@ -89,28 +89,28 @@ export default function Home() {
             <ul className="intro__links">
               {profile.hasCv && (
                 <li>
-                  <a className="text-link" href="/api/cv?download=1" download>
-                    Télécharger le CV <Icon name="download" />
+                  <a className="text-link text-link--icon" href="/api/cv?download=1" download>
+                    <Icon name="download" /> Télécharger le CV
                   </a>
                 </li>
               )}
               {profile.githubUrl && (
                 <li>
-                  <a className="text-link" href={profile.githubUrl} target="_blank" rel="noreferrer">
-                    GitHub <Icon name="arrowUpRight" />
+                  <a className="text-link text-link--icon" href={profile.githubUrl} target="_blank" rel="noreferrer">
+                    <Icon name="github" /> GitHub
                   </a>
                 </li>
               )}
               {profile.linkedinUrl && (
                 <li>
-                  <a className="text-link" href={profile.linkedinUrl} target="_blank" rel="noreferrer">
-                    LinkedIn <Icon name="arrowUpRight" />
+                  <a className="text-link text-link--icon" href={profile.linkedinUrl} target="_blank" rel="noreferrer">
+                    <Icon name="linkedin" /> LinkedIn
                   </a>
                 </li>
               )}
               <li>
-                <a className="text-link" href={`mailto:${CONTACT_EMAIL}`}>
-                  {CONTACT_EMAIL}
+                <a className="text-link text-link--icon" href={`mailto:${CONTACT_EMAIL}`}>
+                  <Icon name="mail" /> {CONTACT_EMAIL}
                 </a>
               </li>
             </ul>
@@ -179,28 +179,28 @@ export default function Home() {
           </a>
           <ul className="block__contact-links">
             <li>
-              <Link to="/contact" className="text-link">
-                Formulaire de contact <Icon name="arrowRight" />
+              <Link to="/contact" className="text-link text-link--icon">
+                <Icon name="message" /> Formulaire de contact
               </Link>
             </li>
             {profile.linkedinUrl && (
               <li>
-                <a className="text-link" href={profile.linkedinUrl} target="_blank" rel="noreferrer">
-                  LinkedIn <Icon name="arrowUpRight" />
+                <a className="text-link text-link--icon" href={profile.linkedinUrl} target="_blank" rel="noreferrer">
+                  <Icon name="linkedin" /> LinkedIn
                 </a>
               </li>
             )}
             {profile.githubUrl && (
               <li>
-                <a className="text-link" href={profile.githubUrl} target="_blank" rel="noreferrer">
-                  GitHub <Icon name="arrowUpRight" />
+                <a className="text-link text-link--icon" href={profile.githubUrl} target="_blank" rel="noreferrer">
+                  <Icon name="github" /> GitHub
                 </a>
               </li>
             )}
             {profile.hasCv && (
               <li>
-                <a className="text-link" href="/api/cv?download=1" download>
-                  CV <Icon name="download" />
+                <a className="text-link text-link--icon" href="/api/cv?download=1" download>
+                  <Icon name="download" /> CV
                 </a>
               </li>
             )}

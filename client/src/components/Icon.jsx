@@ -22,6 +22,15 @@ const PATHS = {
     </>
   ),
   download: <path d="M12 4v12M6 10l6 6 6-6M4 20h16" />,
+  folder: <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />,
+  calendar: (
+    <>
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M3 10h18M8 3v4M16 3v4" />
+    </>
+  ),
+  code: <path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14" />,
+  message: <path d="M4 5h16v11H9l-5 4Z" />,
   lock: (
     <>
       <rect x="5" y="11" width="14" height="10" rx="2" />

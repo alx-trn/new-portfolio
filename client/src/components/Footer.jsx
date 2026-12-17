@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import Icon from './Icon.jsx'
 import { CONTACT_EMAIL, SITE_NAME } from '../site.js'
 import MajoraMask from './MajoraMask.jsx'
 import { Triforce } from './Secrets.jsx'
@@ -36,23 +37,25 @@ export default function Footer({ profile }) {
           {profile?.githubUrl && (
             <li>
               <a href={profile.githubUrl} target="_blank" rel="noreferrer">
-                GitHub
+                <Icon name="github" /> GitHub
               </a>
             </li>
           )}
           {profile?.linkedinUrl && (
             <li>
               <a href={profile.linkedinUrl} target="_blank" rel="noreferrer">
-                LinkedIn
+                <Icon name="linkedin" /> LinkedIn
               </a>
             </li>
           )}
           <li>
-            <a href={`mailto:${CONTACT_EMAIL}`}>E-mail</a>
+            <a href={`mailto:${CONTACT_EMAIL}`}>
+              <Icon name="mail" /> E-mail
+            </a>
           </li>
           <li>
             <button type="button" className="site-footer__top" onClick={() => window.scrollTo({ top: 0 })}>
-              Haut de page ↑
+              <Icon name="arrowUp" /> Haut de page
             </button>
           </li>
         </ul>
