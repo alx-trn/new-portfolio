@@ -11,8 +11,8 @@
 .tag {
   display: inline-flex;
   align-items: center;
-  padding: 3px 10px;
-  border-radius: $radius-pill;
+  padding: 2px 8px;
+  border-radius: $radius-sm;
   background: var(--surface-2);
   color: var(--text-muted);
   font-size: 0.78rem;
@@ -23,34 +23,32 @@
 .filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px 20px;
 }
 
 .filter-chip {
-  padding: 7px 16px;
-  border-radius: $radius-pill;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
   color: var(--text-muted);
-  font-weight: 600;
-  font-size: 0.9rem;
-  @include transition(color, background-color, border-color);
+  font-weight: 500;
+  font-size: 0.95rem;
+  @include transition(color, border-color);
   @include focus-ring;
 
   @include hover {
-    color: var(--accent);
-    border-color: var(--accent);
+    color: var(--text);
   }
 
   &[aria-pressed='true'] {
-    background: var(--text);
-    border-color: var(--text);
-    color: var(--on-text);
+    color: var(--text);
+    border-bottom-color: var(--accent-2);
   }
 
   .count {
-    margin-left: 6px;
+    margin-left: 4px;
     font-size: 0.75rem;
-    opacity: 0.7;
+    color: var(--text-muted);
   }
 }

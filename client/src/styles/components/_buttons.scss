@@ -6,26 +6,22 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 10px 20px;
-  border-radius: $radius-pill;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: $radius-sm;
   border: 1px solid var(--border-strong);
-  background: var(--surface);
+  background: transparent;
   color: var(--text);
-  font-weight: 600;
-  font-size: 0.95rem;
+  font-weight: 500;
+  font-size: 0.93rem;
   text-decoration: none;
   white-space: nowrap;
-  @include transition(background-color, border-color, color, box-shadow, transform);
+  @include transition(background-color, border-color, color);
   @include focus-ring;
 
   @include hover {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-
-  &:active {
-    transform: translateY(1px);
+    background: var(--surface-2);
+    border-color: var(--text-muted);
   }
 
   &:disabled {
@@ -34,20 +30,20 @@
   }
 
   svg {
-    width: 17px;
-    height: 17px;
-    @include transition(transform);
+    width: 16px;
+    height: 16px;
   }
 
+  // Action principale : encre pleine, sans couleur ni halo
   &--primary {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--on-accent);
+    border-color: var(--text);
+    background: var(--text);
+    color: var(--bg);
 
     @include hover {
-      border-color: color-mix(in srgb, var(--accent) 70%, var(--accent-2));
-      background: color-mix(in srgb, var(--accent) 70%, var(--accent-2));
-      color: var(--on-accent);
+      border-color: var(--text);
+      background: color-mix(in srgb, var(--text) 85%, var(--bg));
+      color: var(--bg);
     }
   }
 
@@ -68,8 +64,8 @@
   }
 
   &--small {
-    min-height: 34px;
-    padding: 4px 14px;
+    min-height: 32px;
+    padding: 4px 12px;
     font-size: 0.85rem;
   }
 }
@@ -95,6 +91,7 @@
 
   @include hover {
     color: var(--accent);
+    background-image: linear-gradient(var(--accent-2), var(--accent-2));
 
     svg {
       transform: translate(2px, -2px);
@@ -112,17 +109,17 @@
 .icon-button {
   display: inline-grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  width: 36px;
+  height: 36px;
+  border-radius: $radius-sm;
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--text);
   @include transition(border-color, color);
   @include focus-ring;
 
   @include hover {
-    border-color: var(--accent);
+    background: var(--surface-2);
     color: var(--accent);
   }
 

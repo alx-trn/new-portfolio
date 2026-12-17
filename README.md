@@ -16,9 +16,10 @@ niveau, contact), liste des projets filtrable par catégorie, page détail
 et téléchargement direct), formulaire de contact, thème clair/sombre, mise en
 page responsive, bouton « Admin » dans l’en-tête.
 
-Sur grand écran, l’accueil garde la présentation (nom, sommaire, CV, liens) dans
-une colonne fixe à gauche pendant que le contenu défile à droite ; un halo violet
-et rose très doux suit la souris.
+L’accueil se lit comme une page : présentation (nom, rôle, liens, CV), puis
+À propos, Projets, Compétences et Contact, les uns sous les autres. Pas de bouton
+coloré : les actions sont des liens soulignés ; un halo violet et rose très doux
+suit la souris.
 
 **Administration** (`/admin`) : tableau de bord, gestion des projets (catégorie,
 labels, compétences, images), catégories, labels, compétences, images,
