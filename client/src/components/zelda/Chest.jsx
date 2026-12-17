@@ -45,7 +45,7 @@ export default function Chest({ reward, children }) {
             </div>
           </>
         ) : (
-          <p className="muted">Cliquez sur le coffre pour l’ouvrir.</p>
+          <p className="chest__hint">Cliquez sur le coffre pour l’ouvrir.</p>
         )}
       </div>
     </div>

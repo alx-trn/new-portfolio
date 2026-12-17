@@ -4,7 +4,8 @@
   margin-top: clamp(96px, 12vw, 160px);
   padding-block: 28px;
   border-top: 1px solid var(--border);
-  background: linear-gradient(to top, color-mix(in srgb, #{$violet-deep} 22%, transparent), transparent);
+  background: rgb(60 12 40 / 35%);
+  backdrop-filter: blur(6px);
 
   &__inner {
     display: flex;

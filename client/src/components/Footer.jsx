@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import HeartPiece from './zelda/HeartPiece.jsx'
 
 const YEAR = new Date().getFullYear()
 
@@ -7,7 +8,7 @@ export default function Footer({ profile, name, fairyOn, onToggleFairy }) {
     <footer className="site-footer">
       <div className="container site-footer__inner">
         <p className="site-footer__copy">
-          © {YEAR} {name}
+          © {YEAR} {name} <HeartPiece id="footer" />
         </p>
         <ul className="site-footer__links">
           {profile?.githubUrl && (

@@ -6,8 +6,12 @@ import SectionHead from '../components/SectionHead.jsx'
 import { ErrorState, Loading } from '../components/States.jsx'
 import Chest from '../components/zelda/Chest.jsx'
 import DialogBox from '../components/zelda/DialogBox.jsx'
+import Grass from '../components/zelda/Grass.jsx'
+import HeartPiece from '../components/zelda/HeartPiece.jsx'
 import Hearts from '../components/zelda/Hearts.jsx'
+import Ocarina from '../components/zelda/Ocarina.jsx'
 import RupeeCounter from '../components/zelda/RupeeCounter.jsx'
+import SwordDivider from '../components/zelda/SwordDivider.jsx'
 import TriMark from '../components/zelda/TriMark.jsx'
 import { SITE_NAME } from '../components/PublicLayout.jsx'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
@@ -51,9 +55,14 @@ export default function Home() {
           <Link to="/contact" className="button">
             Me contacter
           </Link>
+          <Ocarina />
         </div>
         {projectCount > 0 && <RupeeCounter value={projectCount} label={projectCount > 1 ? 'projets' : 'projet'} />}
+        <Grass />
+        <p className="hero__hint">Coupez l’herbe… et cherchez les 4 fragments de cœur cachés sur la page.</p>
       </section>
+
+      <SwordDivider />
 
       {profile.about && (
         <section className="section container" id="a-propos">
@@ -76,6 +85,7 @@ export default function Home() {
                   <Icon name="download" /> CV
                 </Link>
               )}
+              <HeartPiece id="about" />
             </div>
           </div>
         </section>
@@ -114,6 +124,9 @@ export default function Home() {
               </div>
             ))}
           </div>
+          <p className="secret-spot">
+            <HeartPiece id="skills" />
+          </p>
         </section>
       )}
 
@@ -140,13 +153,18 @@ export default function Home() {
               </li>
             ))}
           </ol>
+          <p className="secret-spot secret-spot--end">
+            <HeartPiece id="map" />
+          </p>
         </section>
       )}
+
+      <SwordDivider />
 
       <section className="section container" id="coffre">
         <SectionHead zone="Le trésor" title="C’est dangereux d’y aller seul !" />
         <div className="reveal">
-          <Chest reward="Vous avez obtenu : un moyen de me contacter ! Utilisez-le pour démarrer une nouvelle aventure ensemble.">
+          <Chest reward="Vous avez obtenu la Clé du contact ! Elle ouvre la porte d’une nouvelle aventure… ensemble.">
             <Link to="/contact" className="button button--primary">
               Envoyer un message <Icon name="arrowRight" />
             </Link>

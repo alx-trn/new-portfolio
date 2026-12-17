@@ -27,7 +27,7 @@ export default function Contact() {
       await api('/contact', { method: 'POST', body: values })
       setValues(EMPTY)
       setErrors({})
-      setStatus({ state: 'success', message: 'Merci ! Votre message a bien été envoyé.' })
+      setStatus({ state: 'success', message: 'Message envoyé ! Votre missive voyage déjà vers mon village. Merci, voyageur !' })
     } catch (error) {
       setErrors(error.details ?? {})
       setStatus({ state: 'error', message: error.message })

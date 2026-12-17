@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router'
+import Hud from './zelda/Hud.jsx'
 import TriMark from './zelda/TriMark.jsx'
 
 const LINKS = [
@@ -27,6 +28,8 @@ export default function Header({ name }) {
           <TriMark />
           {name}
         </Link>
+
+        <Hud />
 
         <nav className={`nav${open ? ' is-open' : ''}`} aria-label="Navigation principale">
           <button

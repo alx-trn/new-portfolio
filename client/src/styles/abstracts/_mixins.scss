@@ -97,12 +97,13 @@
   text-transform: lowercase;
 }
 
-// Texte rempli du dégradé violet → rose → orange
+// Texte rempli d'un dégradé clair (doré → rose → lilas), avec une ombre portée
 @mixin gradient-text {
-  background: $gradient;
+  background: $gradient-light;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  filter: drop-shadow(0 3px 0 rgb(18 8 34 / 55%));
 }
 
 // Cadre façon « boîte de dialogue » de jeu : double liseré doré arrondi

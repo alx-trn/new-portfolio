@@ -82,13 +82,13 @@ export default function ProjectDetail() {
       )}
 
       <section className="project-detail__block">
-        <h2>Le projet</h2>
+        <h2>Récit de la quête</h2>
         {project.description ? <Paragraphs text={project.description} /> : <p className="muted">Description à venir.</p>}
       </section>
 
       {images.length > 0 && (
         <section className="project-detail__block">
-          <h2>Galerie</h2>
+          <h2>Souvenirs</h2>
           <ul className="gallery">
             {images.map((image, index) => (
               <li key={image.id}>

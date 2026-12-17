@@ -1,16 +1,16 @@
 @use '../abstracts' as *;
 
+html {
+  background: #f07a36; // couleur du bas de page lors du « rebond » de défilement
+}
+
 body {
   font-family: $font-body;
   font-size: 1.05rem;
   color: var(--text);
-  background-color: var(--bg);
-  // Ciel de crépuscule : halos violet, rose et orange fixes
-  background-image:
-    radial-gradient(ellipse 80% 50% at 15% -10%, color-mix(in srgb, #{$violet} 35%, transparent), transparent 60%),
-    radial-gradient(ellipse 60% 40% at 95% 0%, color-mix(in srgb, #{$pink} 22%, transparent), transparent 60%),
-    radial-gradient(ellipse 70% 40% at 50% 110%, color-mix(in srgb, #{$orange} 18%, transparent), transparent 70%);
-  background-attachment: fixed;
+  // Le ciel s'étend sur toute la hauteur de la page : on « descend » vers le soleil couchant
+  background: $sunset;
+  min-height: 100vh;
 }
 
 h1,
