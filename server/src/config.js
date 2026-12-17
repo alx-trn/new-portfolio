@@ -24,10 +24,20 @@ export const config = {
     database: process.env.DB_NAME ?? 'portfolio',
   },
   mail: {
-    apiUrl: process.env.RESEND_API_URL || 'https://api.resend.com/emails',
-    apiKey: process.env.RESEND_API_KEY ?? '',
     to: process.env.CONTACT_TO ?? '',
-    from: process.env.CONTACT_FROM || 'Portfolio <onboarding@resend.dev>',
+    from: process.env.CONTACT_FROM ?? '',
+    // Option 1 (recommandée pour une adresse Gmail) : envoi SMTP avec un mot de passe d'application
+    smtp: {
+      host: process.env.SMTP_HOST || 'smtp.gmail.com',
+      port: Number(process.env.SMTP_PORT || 465),
+      user: process.env.SMTP_USER ?? '',
+      pass: (process.env.SMTP_PASS ?? '').replace(/\s+/g, ''), // Google affiche le mot de passe avec des espaces
+    },
+    // Option 2 : API Resend
+    resend: {
+      apiUrl: process.env.RESEND_API_URL || 'https://api.resend.com/emails',
+      apiKey: process.env.RESEND_API_KEY ?? '',
+    },
   },
   paths: {
     uploads: path.join(serverRoot, 'uploads'),

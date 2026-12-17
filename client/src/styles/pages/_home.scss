@@ -153,14 +153,9 @@
     gap: 56px;
   }
 
-  // En-tête de section (titre + sous-titre), fixe au défilement sur grand écran
+  // En-tête de section (titre + sous-titre) : reste en haut de sa carte
   &__head {
     align-self: start;
-
-    @include up(lg) {
-      position: sticky;
-      top: calc(#{$header-height} + 32px);
-    }
   }
 
   &__title {

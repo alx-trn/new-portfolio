@@ -1,6 +1,9 @@
+import { useState } from 'react'
 import { Link, useOutletContext } from 'react-router'
+import { api } from '../api/client.js'
 import { ErrorState, Loading } from '../components/States.jsx'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
+import { useApi } from '../hooks/useApi.js'
 import { formatDate } from './upload.js'
 
 const CARDS = [
@@ -73,6 +76,55 @@ export default function Dashboard() {
           </Link>
         </p>
       </section>
+      <MailPanel />
     </>
+  )
+}
+
+const PROVIDERS = { smtp: 'SMTP (Gmail)', resend: 'Resend' }
+
+/** État de l'envoi des messages de contact par e-mail, avec un bouton de test. */
+function MailPanel() {
+  const { data } = useApi('/admin/mail')
+  const [status, setStatus] = useState(null)
+  const [sending, setSending] = useState(false)
+
+  const sendTest = async () => {
+    setSending(true)
+    setStatus(null)
+    try {
+      const result = await api('/admin/mail/test', { method: 'POST' })
+      setStatus({ type: 'success', text: `E-mail de test envoyé à ${result.to}. Vérifiez votre boîte de réception (et les spams).` })
+    } catch (error) {
+      setStatus({ type: 'error', text: error.message })
+    } finally {
+      setSending(false)
+    }
+  }
+
+  return (
+    <section className="admin__panel">
+      <h2>E-mails de contact</h2>
+      {data &&
+        (data.provider ? (
+          <p className="muted" style={{ marginBottom: 16 }}>
+            Envoi actif via <strong>{PROVIDERS[data.provider]}</strong> : les messages du formulaire arrivent à{' '}
+            <strong>{data.to}</strong>.
+          </p>
+        ) : (
+          <p className="muted" style={{ marginBottom: 16 }}>
+            Envoi désactivé : les messages restent visibles ici, mais ne sont pas envoyés par e-mail. Renseignez
+            CONTACT_TO, SMTP_USER et SMTP_PASS dans <code>server/.env</code> (voir le README), puis redémarrez le serveur.
+          </p>
+        ))}
+      {status && (
+        <p className={`alert alert--${status.type}`} role="status" style={{ marginBottom: 16 }}>
+          {status.text}
+        </p>
+      )}
+      <button type="button" className="button" onClick={sendTest} disabled={sending || !data?.provider}>
+        {sending ? 'Envoi…' : 'Envoyer un e-mail de test'}
+      </button>
+    </section>
   )
 }

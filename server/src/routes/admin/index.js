@@ -1,7 +1,9 @@
 import { Router } from 'express'
 import { query, queryOne, transaction } from '../../db.js'
+import { config } from '../../config.js'
 import { requireAuth } from '../../middleware/auth.js'
 import { imageUpload, pdfUpload, removeUpload } from '../../middleware/upload.js'
+import { buildTestEmail, mailProvider, sendMail } from '../../services/mailer.js'
 import { getProject, listProjects } from '../../services/projects.js'
 import { HttpError, notFound, parseId } from '../../utils/http.js'
 import { validate } from '../../utils/validate.js'
@@ -313,6 +315,17 @@ router.delete('/admin/messages/:id', async (request, response) => {
   ])
   if (result.affectedRows === 0) throw notFound('Message')
   response.status(204).end()
+})
+
+// Envoi des e-mails de contact : état et e-mail de test ---------------------
+router.get('/admin/mail', (request, response) => {
+  response.json({ provider: mailProvider(), to: config.mail.to || null })
+})
+
+router.post('/admin/mail/test', async (request, response) => {
+  const result = await sendMail(buildTestEmail())
+  if (!result.ok) throw new HttpError(502, `L’e-mail de test n’a pas pu être envoyé : ${result.error}`)
+  response.json({ ok: true, to: config.mail.to })
 })
 
 export default router

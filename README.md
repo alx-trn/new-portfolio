@@ -129,22 +129,27 @@ npm run dev
 ## Recevoir les messages de contact par e-mail
 
 Chaque message du formulaire est enregistré dans la table `message` (visible
-dans **Administration → Messages**) et, si l'API est configurée, envoyé en copie
-par e-mail grâce à l'API [Resend](https://resend.com) :
+dans **Administration → Messages**). Pour le recevoir aussi par e-mail, le plus
+simple avec une adresse Gmail est l’envoi SMTP :
 
-1. Créer un compte gratuit sur resend.com **avec l'adresse qui doit recevoir les messages**.
-2. Menu **API Keys → Create API Key** (permission « Sending access »), copier la clé (`re_…`).
+1. Activer la **validation en deux étapes** du compte Google.
+2. Créer un **mot de passe d’application** sur
+   https://myaccount.google.com/apppasswords (16 caractères).
 3. Dans `server/.env` :
-   ```
-   RESEND_API_KEY=re_votre_cle
-   CONTACT_TO=votre.adresse@exemple.com
-   ```
-4. Redémarrer `npm run dev`. Au démarrage, le terminal signale si l'envoi est désactivé.
 
-Sans domaine vérifié, l'expéditeur est `onboarding@resend.dev` et Resend
-n'envoie qu'à l'adresse du compte, ce qui suffit ici. Le bouton « Répondre » de
-votre messagerie écrit directement au visiteur (en-tête `Reply-To`). Si l'envoi
-échoue, le message reste enregistré et l'erreur s'affiche dans le terminal.
+   ```
+   CONTACT_TO=votre.adresse@gmail.com
+   SMTP_USER=votre.adresse@gmail.com
+   SMTP_PASS=le-mot-de-passe-d-application
+   ```
+
+4. Redémarrer le serveur : la console affiche « E-mails de contact : envoi SMTP… ».
+5. Dans le tableau de bord de l’administration, cliquer sur **Envoyer un e-mail
+   de test** pour vérifier la réception.
+
+L’API Resend reste possible (`RESEND_API_KEY`) si `SMTP_USER` est vide. Le mot
+de passe d’application et la clé API ne doivent jamais être commités : ils
+restent dans `server/.env`, ignoré par Git.
 
 ## Production
 
