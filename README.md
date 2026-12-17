@@ -10,10 +10,11 @@ Portfolio full-stack avec un site public et un espace d’administration.
 
 ## Fonctionnalités
 
-**Site public** : accueil (présentation, projets récents, compétences),
-liste des projets filtrable par catégorie, page détail (labels, compétences
-utilisées, galerie et visionneuse), CV en PDF, formulaire de contact,
-thème clair/sombre, mise en page responsive, quelques easter eggs discrets.
+**Site public** : accueil (présentation, projets récents, compétences par
+niveau, contact), liste des projets filtrable par catégorie, page détail
+(labels, compétences utilisées, galerie et visionneuse), CV en PDF (affichage
+et téléchargement direct), formulaire de contact, thème clair/sombre, mise en
+page responsive, bouton « Admin » dans l’en-tête.
 
 **Administration** (`/admin`) : tableau de bord, gestion des projets (catégorie,
 labels, compétences, images), catégories, labels, compétences, images,
@@ -32,8 +33,30 @@ Le schéma suit le MCD / MLD / MPD du projet (9 tables) :
 | `projet_label`, `projet_competence` | Associations plusieurs-à-plusieurs entre projets et labels / compétences |
 | `message` | Messages du formulaire de contact, reçus par un utilisateur (`utilisateur_id`) |
 
-Le titre (« développeur web ») et la phrase d’accroche de l’accueil ne sont pas
-en base : ils se modifient dans `client/src/site.js`.
+Les textes fixes de l’accueil (titre, accroche, disponibilité, e-mail de
+contact affiché, repères « Formation / Spécialisation / Stage ») ne sont pas en
+base : ils se modifient dans `client/src/site.js`.
+
+Le CV n’est pas dans le dépôt : il s’envoie depuis **Administration → Profil & CV**.
+Le bouton « Télécharger le CV » le télécharge alors directement.
+
+## Easter eggs
+
+Quelques clins d’œil discrets à *The Legend of Zelda*, avec de petites animations :
+
+| Déclencheur | Effet |
+| --- | --- |
+| Taper `zelda` sur la page | Éclair d’épée qui balaie l’écran |
+| Taper `rubis` | Pluie de rubis |
+| Taper `ocarina` | Notes de musique qui s’envolent |
+| ↑ ↑ ↓ ↓ ← → ← → B A | Une fée traverse l’écran |
+| Survoler les lettres du nom | Elles sautillent |
+| 5 clics rapides sur le monogramme | Des cœurs jaillissent |
+| Survoler puis cliquer la Triforce du pied de page | Elle s’allume, puis pluie de Triforces |
+| Aucun clic pendant 45 s | « Hey ! Listen ! » (une fois par visite) |
+
+Les commandes sont ignorées pendant la saisie dans un formulaire, et les
+animations sont désactivées si le système demande de réduire les animations.
 
 ## Installation
 

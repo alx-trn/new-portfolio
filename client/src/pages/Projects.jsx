@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
-import ProjectRow from '../components/ProjectRow.jsx'
+import ProjectCard from '../components/ProjectCard.jsx'
 import { ErrorState, Loading } from '../components/States.jsx'
 import { useApi } from '../hooks/useApi.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
@@ -23,12 +23,9 @@ export default function Projects() {
   return (
     <div className="container" ref={revealRef}>
       <header className="page-head">
-        <div className="page-head__top">
-          <span>Index des projets</span>
-          {data && <span>{String(data.projects.length).padStart(2, '0')} projets</span>}
-        </div>
-        <h1>projets</h1>
-        <p>Projets personnels, académiques et professionnels — du prototype à la mise en ligne.</p>
+        <p className="page-head__eyebrow">Projets</p>
+        <h1>Mes réalisations</h1>
+        <p>Projets de stage, de formation et personnels — du site vitrine à l’application complète.</p>
       </header>
 
       {loading && !data && <Loading />}
@@ -36,7 +33,7 @@ export default function Projects() {
 
       {data && (
         <>
-          <div className="filters" role="group" aria-label="Filtrer par catégorie" style={{ marginBottom: 32 }}>
+          <div className="filters" role="group" aria-label="Filtrer par catégorie" style={{ marginBottom: 24 }}>
             <button type="button" className="filter-chip" aria-pressed={active === 'all'} onClick={() => select('all')}>
               Tous <span className="count">{data.projects.length}</span>
             </button>
@@ -66,11 +63,11 @@ export default function Projects() {
           {projects.length === 0 ? (
             <p className="state">Aucun projet dans cette catégorie pour le moment.</p>
           ) : (
-            <ol className="project-list">
+            <ul className="project-grid">
               {projects.map((project, index) => (
-                <ProjectRow key={project.id} project={project} index={index} />
+                <ProjectCard key={project.id} project={project} style={{ '--reveal-delay': `${(index % 3) * 80}ms` }} />
               ))}
-            </ol>
+            </ul>
           )}
         </>
       )}

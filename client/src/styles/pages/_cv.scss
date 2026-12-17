@@ -5,13 +5,13 @@
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    margin-bottom: 24px;
+    margin-bottom: 20px;
   }
 
   &__viewer {
     overflow: hidden;
     height: min(88vh, 1150px);
-    border-radius: $radius-lg;
+    border-radius: $radius-xl;
     border: 1px solid var(--border);
     background: var(--surface-2);
 

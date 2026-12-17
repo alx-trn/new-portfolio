@@ -28,6 +28,8 @@ export default function ProjectDetail() {
     ...image,
     alt: image.alt || `Capture ${index + 1} de ${project.title}`,
   }))
+  // La première image sert de couverture ; les suivantes forment la galerie.
+  const gallery = images.slice(1)
 
   return (
     <article className="project-detail container">
@@ -36,75 +38,70 @@ export default function ProjectDetail() {
       </Link>
 
       <header className="project-detail__header">
+        <p className="page-head__eyebrow">
+          {project.category.name}
+          {project.date && ` · ${formatMonth(project.date)}`}
+        </p>
         <h1>{project.title}</h1>
-      </header>
-
-      <dl className="project-detail__specs">
-        <div>
-          <dt>Catégorie</dt>
-          <dd>{project.category?.name ?? '—'}</dd>
-        </div>
-        <div>
-          <dt>Réalisation</dt>
-          <dd>{formatMonth(project.date) || '—'}</dd>
-        </div>
-        <div>
-          <dt>Labels</dt>
-          <dd>
-            {project.labels.length > 0 ? (
-              <ul className="tag-list">
-                {project.labels.map((label) => (
-                  <Tag key={label.id} label={label} />
-                ))}
-              </ul>
-            ) : (
-              '—'
-            )}
-          </dd>
-        </div>
-        <div>
-          <dt>Code</dt>
-          <dd className="project-detail__links">
-            {project.githubUrl ? (
-              <a className="text-link" href={project.githubUrl} target="_blank" rel="noreferrer">
-                Voir sur GitHub <Icon name="arrowUpRight" />
-              </a>
-            ) : (
-              '—'
-            )}
-          </dd>
-        </div>
-      </dl>
-
-      {project.coverUrl && (
-        <figure className="project-detail__cover">
-          <img src={project.coverUrl} alt="" />
-        </figure>
-      )}
-
-      <section className="project-detail__block">
-        <h2>Le projet</h2>
-        {project.description ? <Paragraphs text={project.description} /> : <p className="muted">Description à venir.</p>}
-      </section>
-
-      {project.skills.length > 0 && (
-        <section className="project-detail__block">
-          <h2>Compétences utilisées</h2>
+        {project.labels.length > 0 && (
           <ul className="tag-list">
-            {project.skills.map((skill) => (
-              <Tag key={skill.id} label={skill} />
+            {project.labels.map((label) => (
+              <Tag key={label.id} label={label} />
             ))}
           </ul>
-        </section>
+        )}
+      </header>
+
+      {project.coverUrl && (
+        <button type="button" className="project-detail__cover" onClick={() => setLightboxIndex(0)}>
+          <img src={project.coverUrl} alt={images[0]?.alt ?? ''} />
+        </button>
       )}
 
-      {images.length > 0 && (
-        <section className="project-detail__block">
+      <div className="project-detail__layout">
+        <section className="project-detail__description">
+          <h2>Le projet</h2>
+          {project.description ? <Paragraphs text={project.description} /> : <p className="muted">Description à venir.</p>}
+        </section>
+
+        <aside className="project-detail__aside">
+          <dl>
+            <div>
+              <dt>Catégorie</dt>
+              <dd>{project.category.name}</dd>
+            </div>
+            <div>
+              <dt>Réalisation</dt>
+              <dd>{formatMonth(project.date) || '—'}</dd>
+            </div>
+            {project.skills.length > 0 && (
+              <div>
+                <dt>Compétences utilisées</dt>
+                <dd>
+                  <ul className="tag-list">
+                    {project.skills.map((skill) => (
+                      <Tag key={skill.id} label={skill} />
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            )}
+          </dl>
+          {project.githubUrl && (
+            <a className="button button--primary" href={project.githubUrl} target="_blank" rel="noreferrer">
+              <Icon name="github" /> Voir le code
+            </a>
+          )}
+        </aside>
+      </div>
+
+      {gallery.length > 0 && (
+        <section className="project-detail__gallery">
           <h2>Galerie</h2>
           <ul className="gallery">
-            {images.map((image, index) => (
+            {gallery.map((image, index) => (
               <li key={image.id}>
-                <button type="button" className="gallery__item" onClick={() => setLightboxIndex(index)}>
+                <button type="button" className="gallery__item" onClick={() => setLightboxIndex(index + 1)}>
                   <img src={image.url} alt={image.alt} loading="lazy" />
                 </button>
               </li>

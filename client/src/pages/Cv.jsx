@@ -10,11 +10,9 @@ export default function Cv() {
   return (
     <div className="container">
       <header className="page-head">
-        <div className="page-head__top">
-          <span>Curriculum vitæ</span>
-          <span>PDF</span>
-        </div>
-        <h1>cv.</h1>
+        <p className="page-head__eyebrow">Curriculum vitæ</p>
+        <h1>Mon CV</h1>
+        <p>Formation, expériences et compétences en un coup d’œil.</p>
       </header>
 
       {loading && !data && <Loading />}
@@ -24,7 +22,7 @@ export default function Cv() {
         (data.profile.hasCv ? (
           <section className="cv">
             <div className="cv__toolbar">
-              <a className="button button--primary" href="/api/cv?download=1">
+              <a className="button button--primary" href="/api/cv?download=1" download>
                 <Icon name="download" /> Télécharger le PDF
               </a>
               <a className="button" href="/api/cv" target="_blank" rel="noreferrer">

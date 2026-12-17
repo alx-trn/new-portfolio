@@ -3,6 +3,7 @@ import { useOutletContext } from 'react-router'
 import { api } from '../api/client.js'
 import Icon from '../components/Icon.jsx'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
+import { CONTACT_EMAIL } from '../site.js'
 
 const EMPTY = { name: '', email: '', message: '', website: '' }
 
@@ -27,7 +28,7 @@ export default function Contact() {
       await api('/contact', { method: 'POST', body: values })
       setValues(EMPTY)
       setErrors({})
-      setStatus({ state: 'success', message: 'Merci ! Votre message a bien été envoyé.' })
+      setStatus({ state: 'success', message: 'Merci ! Votre message a bien été envoyé, je vous réponds rapidement.' })
     } catch (error) {
       setErrors(error.details ?? {})
       setStatus({ state: 'error', message: error.message })
@@ -53,36 +54,42 @@ export default function Contact() {
   return (
     <div className="container">
       <header className="page-head">
-        <div className="page-head__top">
-          <span>Contact</span>
-          <span className="dot">Réponse sous 48 h</span>
-        </div>
-        <h1>écrivons-nous.</h1>
-        <p>Une question, une opportunité ou simplement envie d’échanger ? Laissez-moi un message.</p>
+        <p className="page-head__eyebrow">Contact</p>
+        <h1>Écrivons-nous</h1>
+        <p>Une offre de stage, un projet ou une simple question ? Laissez-moi un message, je réponds rapidement.</p>
       </header>
 
       <div className="contact">
         <aside className="contact__aside">
-          <div className="contact__method">
-            <span>Formulaire</span>
-            <strong>Votre message arrive directement dans ma boîte mail.</strong>
-          </div>
-          {profile?.githubUrl && (
-            <a className="contact__method" href={profile.githubUrl} target="_blank" rel="noreferrer">
-              <span>GitHub</span>
-              <strong>Voir le profil ↗</strong>
-            </a>
-          )}
+          <a className="contact__method" href={`mailto:${CONTACT_EMAIL}`}>
+            <Icon name="mail" />
+            <span>
+              <small>E-mail</small>
+              <strong>{CONTACT_EMAIL}</strong>
+            </span>
+          </a>
           {profile?.linkedinUrl && (
             <a className="contact__method" href={profile.linkedinUrl} target="_blank" rel="noreferrer">
-              <span>LinkedIn</span>
-              <strong>Voir le profil ↗</strong>
+              <Icon name="linkedin" />
+              <span>
+                <small>LinkedIn</small>
+                <strong>alex-tiron</strong>
+              </span>
+            </a>
+          )}
+          {profile?.githubUrl && (
+            <a className="contact__method" href={profile.githubUrl} target="_blank" rel="noreferrer">
+              <Icon name="github" />
+              <span>
+                <small>GitHub</small>
+                <strong>alx-trn</strong>
+              </span>
             </a>
           )}
         </aside>
 
         <div className="contact__panel">
-          <form className="form form--line" onSubmit={submit} noValidate>
+          <form className="form" onSubmit={submit} noValidate>
             <div className="form__row">
               <div className="field">
                 <label className="field__label" htmlFor="contact-name">

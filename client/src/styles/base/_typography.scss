@@ -3,9 +3,14 @@
 body {
   font-family: $font-body;
   font-size: 1rem;
-  font-feature-settings: 'ss01', 'cv11';
+  line-height: 1.6;
   color: var(--text);
-  background: var(--bg);
+  // Deux halos très doux (violet en haut à gauche, rose en haut à droite)
+  background:
+    radial-gradient(60rem 36rem at -10% -10%, var(--halo-1), transparent 60%),
+    radial-gradient(50rem 32rem at 110% 0%, var(--halo-2), transparent 60%),
+    var(--bg);
+  background-repeat: no-repeat;
   transition: background-color $duration $ease-out, color $duration $ease-out;
 }
 
@@ -14,9 +19,9 @@ h2,
 h3,
 h4 {
   font-family: $font-display;
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
@@ -24,12 +29,12 @@ p {
   text-wrap: pretty;
 }
 
-em,
-.serif {
-  font-family: $font-serif;
+em {
   font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
+}
+
+.gradient-text {
+  @include gradient-text;
 }
 
 ::selection {

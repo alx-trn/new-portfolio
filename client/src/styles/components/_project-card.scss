@@ -1,0 +1,100 @@
+@use '../abstracts' as *;
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 20px;
+  list-style: none;
+  padding: 0;
+}
+
+.project-card {
+  &__link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    @include panel;
+    overflow: hidden;
+    color: inherit;
+    text-decoration: none;
+    @include transition(border-color, box-shadow, transform);
+    @include focus-ring;
+
+    @include hover {
+      border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+      box-shadow: var(--shadow);
+      transform: translateY(-3px);
+
+      .project-card__title svg {
+        opacity: 1;
+        transform: translate(2px, -2px);
+      }
+
+      img {
+        transform: scale(1.04);
+      }
+    }
+  }
+
+  &__cover {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    background: var(--gradient-soft);
+    overflow: hidden;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform $duration-slow $ease-out;
+    }
+  }
+
+  &__initial {
+    font-size: 3.2rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    @include gradient-text;
+  }
+
+  &__body {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    flex: 1;
+    padding: 18px 20px 20px;
+  }
+
+  &__meta {
+    @include label;
+  }
+
+  &__title {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 1.15rem;
+
+    svg {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      margin-top: 3px;
+      color: var(--accent);
+      opacity: 0;
+      @include transition(opacity, transform);
+    }
+  }
+
+  &__summary {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    @include line-clamp(3);
+  }
+
+  .tag-list {
+    margin-top: 4px;
+  }
+}

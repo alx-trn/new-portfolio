@@ -71,12 +71,12 @@
   overflow: hidden;
 }
 
-// Petit texte technique en capitales (étiquettes, index, métadonnées)
+// Petit sur-titre en capitales espacées
 @mixin label {
-  font-family: $font-mono;
+  font-family: $font-body;
   font-size: 0.72rem;
-  font-weight: 400;
-  letter-spacing: 0.06em;
+  font-weight: 600;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
@@ -86,12 +86,26 @@
   @include label;
 }
 
-// Grand titre en minuscules, très serré
+// Grand titre
 @mixin display($size) {
   font-family: $font-display;
   font-size: $size;
-  font-weight: 600;
-  line-height: 0.9;
-  letter-spacing: -0.055em;
-  text-transform: lowercase;
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+// Texte rempli par le dégradé violet → rose
+@mixin gradient-text {
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+// Carte : surface claire, bord fin, coins arrondis
+@mixin panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: $radius-lg;
 }
