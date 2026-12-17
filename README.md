@@ -65,7 +65,6 @@ Des clins d’œil discrets à *The Legend of Zelda*, chacun avec sa petite anim
 | N’importe où | ↑ ↑ ↓ ↓ ← → ← → B A | Une fée traverse l’écran |
 | N’importe où | ← ↑ → ← ↑ → | Berceuse de Zelda : notes de musique |
 | N’importe où | Ne pas cliquer pendant 45 s | « Hey ! Listen ! » (une fois par visite) |
-| Haut de page | Survoler les lettres du nom | Elles sautillent |
 | Haut de page | 5 clics rapides sur le nom | Des cœurs jaillissent |
 | En-tête | 3 clics rapides sur le bouton de thème | La lune tombe (« plus que 72 heures ! ») |
 | Projets (accueil) | Survoler un projet plus de 2,5 s | Navi apparaît : « Hey ! Regarde ! » (une fois par visite) |

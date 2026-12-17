@@ -7,7 +7,7 @@ import { revealSecret, SECRET_EVENT, THEME_EVENT } from './secret.js'
 //    « zelda », « rubis », « ocarina », « tempete » (pluie), « soleil » (jour / nuit) ;
 //  - survol prolongé d'un projet : Navi apparaît ; 10 clics sur « Portfolio »
 //    dans le pied de page : les Cocottes débarquent ;
-//  - survol : les lettres du nom sautillent, la Triforce s'allume, le masque s'anime ;
+//  - survol : la Triforce s'allume, le masque s'anime ;
 //  - clics : 5 clics rapides sur le nom, un clic sur la Triforce, 3 clics rapides
 //    sur le bouton de thème (la lune tombe), double-clic sur une compétence ;
 //  - défilement : arriver tout en bas de l'accueil réveille un Korok ;
@@ -267,7 +267,7 @@ function Particle({ effect, index }) {
   return null
 }
 
-/** Nom dont les lettres sautillent au passage de la souris. */
+/** Nom découpé en lettres (pour leur apparition une à une au chargement). */
 export function WaveText({ text }) {
   const count = text.length
   return (
