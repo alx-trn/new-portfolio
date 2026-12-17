@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router'
 import Icon from './Icon.jsx'
+import MajoraMask from './MajoraMask.jsx'
+import { revealSecret } from './secret.js'
 
 const LINKS = [
   { to: '/', label: 'Accueil', end: true },
@@ -12,6 +14,18 @@ const LINKS = [
 export default function Header({ theme, onToggleTheme }) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const themeClicks = useRef([])
+
+  // Easter egg : 3 clics rapides sur le bouton de thème font tomber la lune
+  const onThemeClick = () => {
+    onToggleTheme()
+    const now = Date.now()
+    themeClicks.current = [...themeClicks.current.filter((time) => now - time < 1500), now]
+    if (themeClicks.current.length >= 3) {
+      themeClicks.current = []
+      revealSecret('La lune tombe… Il ne te reste plus que 72 heures !', 'moon')
+    }
+  }
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
@@ -52,16 +66,13 @@ export default function Header({ theme, onToggleTheme }) {
           <button
             type="button"
             className="icon-button"
-            onClick={onToggleTheme}
+            onClick={onThemeClick}
             title="Jouer le Chant du soleil"
             aria-label={theme === 'dark' ? 'Activer le thème clair' : 'Activer le thème sombre'}
           >
             <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
           </button>
-          <Link to="/admin" className="admin-link" title="Modifier le contenu du portfolio">
-            <Icon name="lock" />
-            <span>Admin</span>
-          </Link>
+          <MajoraMask />
         </div>
       </div>
     </header>

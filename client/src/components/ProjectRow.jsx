@@ -2,9 +2,9 @@ import { Link } from 'react-router'
 import Icon from './Icon.jsx'
 
 /** Une ligne de projet : année (ou vignette) à gauche, titre, résumé et labels à droite. */
-export default function ProjectRow({ project }) {
+export default function ProjectRow({ project, delay = 0 }) {
   return (
-    <li className="project-row">
+    <li className="project-row reveal" style={{ '--reveal-delay': `${delay}ms` }}>
       <Link to={`/projets/${project.id}`} className="project-row__link">
         <div className="project-row__aside">
           {project.coverUrl ? (
@@ -23,16 +23,16 @@ export default function ProjectRow({ project }) {
             {project.coverUrl && project.year ? ` · ${project.year}` : ''}
           </p>
           {project.summary && <p className="project-row__summary">{project.summary}</p>}
-          {project.skills.length > 0 && (
-            <ul className="tag-list">
-              {project.skills.map((skill) => (
-                <li key={skill.id} className="tag">
-                  {skill.name}
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
+        {project.skills.length > 0 && (
+          <ul className="tag-list">
+            {project.skills.map((skill) => (
+              <li key={skill.id} className="tag">
+                {skill.name}
+              </li>
+            ))}
+          </ul>
+        )}
       </Link>
     </li>
   )

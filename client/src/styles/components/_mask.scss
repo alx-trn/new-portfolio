@@ -1,0 +1,152 @@
+@use '../abstracts' as *;
+
+// Masque d'accès à l'administration : en gris au repos, en couleurs au survol
+.mask-link {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: $radius-sm;
+  @include focus-ring;
+
+  .mask {
+    filter: grayscale(1) contrast(0.9);
+    opacity: 0.5;
+    transition:
+      filter 0.4s $ease-out,
+      opacity 0.4s $ease-out,
+      transform 0.5s $ease-out;
+  }
+
+  &:hover .mask,
+  &:focus-visible .mask {
+    filter: none;
+    opacity: 1;
+    transform: scale(1.18);
+    animation: mask-wobble 0.8s $ease-out;
+  }
+
+  // Au clic : le masque tournoie et grandit avant d'ouvrir l'administration
+  &.is-opening .mask {
+    filter: none;
+    opacity: 1;
+    animation: mask-open 0.7s $ease-out forwards;
+  }
+}
+
+.mask {
+  width: 32px;
+  height: 32px;
+  overflow: visible;
+
+  &__spikes path {
+    stroke: rgb(40 20 10 / 55%);
+    stroke-width: 0.5;
+    stroke-linejoin: round;
+  }
+
+  &__face {
+    fill: url(#mask-face);
+    stroke: #120c2e;
+    stroke-width: 1;
+  }
+
+  &__rim {
+    fill: none;
+    stroke: #f08a24;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+
+  &__glyphs {
+    fill: #f6d23c;
+    stroke: #f6d23c;
+    stroke-width: 0.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    path {
+      fill: none;
+    }
+  }
+
+  &__red {
+    fill: url(#mask-red);
+    stroke: #160a22;
+    stroke-width: 1.1;
+  }
+
+  &__lines {
+    fill: none;
+    stroke: #1b0d26;
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &__dots {
+    fill: #1b0d26;
+  }
+
+  &__eyeball {
+    stroke: #1b0d26;
+    stroke-width: 1;
+  }
+
+  &__pupils {
+    transform: translate(var(--px, 0), var(--py, 0));
+    transition: transform 0.12s linear;
+  }
+
+  &__pupil {
+    fill: #0c140a;
+  }
+
+  &__glint {
+    fill: #fff;
+    opacity: 0.55;
+  }
+}
+
+@keyframes mask-wobble {
+  30% {
+    transform: scale(1.22) rotate(-10deg);
+  }
+
+  60% {
+    transform: scale(1.18) rotate(7deg);
+  }
+}
+
+@keyframes mask-open {
+  40% {
+    transform: scale(1.6) rotate(200deg);
+  }
+
+  100% {
+    transform: scale(3.2) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+// Voile violet qui envahit l'écran pendant l'ouverture
+.mask-curse {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  pointer-events: none;
+  background: radial-gradient(circle at calc(100% - 60px) 32px, rgb(122 42 166 / 0%) 0%, rgb(74 20 102 / 85%) 60%);
+  animation: curse-in 0.7s ease-in forwards;
+}
+
+@keyframes curse-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mask-link .mask {
+    animation: none !important;
+  }
+}

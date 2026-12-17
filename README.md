@@ -14,12 +14,17 @@ Portfolio full-stack avec un site public et un espace d’administration.
 niveau, contact), liste des projets filtrable par catégorie, page détail
 (labels, compétences utilisées, galerie et visionneuse), CV en PDF (affichage
 et téléchargement direct), formulaire de contact, thème clair/sombre, mise en
-page responsive, bouton « Admin » dans l’en-tête.
+page responsive. L’administration s’ouvre par le petit masque (clin d’œil à
+*Majora’s Mask*) en haut à droite.
 
-L’accueil se lit comme une page : présentation (nom, rôle, liens, CV), puis
-À propos, Projets, Compétences et Contact, les uns sous les autres. Pas de bouton
-coloré : les actions sont des liens soulignés ; un halo violet et rose très doux
-suit la souris.
+L’accueil se lit de haut en bas : présentation (nom à gauche, texte et liens à
+droite), puis À propos, Projets, Compétences et Contact, chaque section avec son
+titre à gauche et son contenu à droite. Pas de bouton coloré : les actions sont
+des liens soulignés. Animations : rideau violet → rose entre les pages, lettres
+du nom au chargement, parallaxe du haut de page, compteurs, première phrase de
+l’À propos dévoilée mot à mot, grands numéros de section qui glissent, contenus
+qui apparaissent au défilement, lignes de projet surlignées au survol, anneau
+qui suit le curseur, fil de lecture et défilement fluide.
 
 **Administration** (`/admin`) : tableau de bord, gestion des projets (catégorie,
 labels, compétences, images), catégories, labels, compétences, images,
@@ -47,18 +52,24 @@ Le bouton « Télécharger le CV » le télécharge alors directement.
 
 ## Easter eggs
 
-Quelques clins d’œil discrets à *The Legend of Zelda*, avec de petites animations :
+Des clins d’œil discrets à *The Legend of Zelda*, chacun avec sa petite animation :
 
-| Déclencheur | Effet |
-| --- | --- |
-| Taper `zelda` sur la page | Éclair d’épée qui balaie l’écran |
-| Taper `rubis` | Pluie de rubis |
-| Taper `ocarina` | Notes de musique qui s’envolent |
-| ↑ ↑ ↓ ↓ ← → ← → B A | Une fée traverse l’écran |
-| Survoler les lettres du nom | Elles sautillent |
-| 5 clics rapides sur le nom | Des cœurs jaillissent |
-| Survoler puis cliquer la Triforce du pied de page | Elle s’allume, puis pluie de Triforces |
-| Aucun clic pendant 45 s | « Hey ! Listen ! » (une fois par visite) |
+| Où | Comment l’activer | Effet |
+| --- | --- | --- |
+| N’importe où | Taper `zelda` | Éclair d’épée qui balaie l’écran |
+| N’importe où | Taper `rubis` | Pluie de rubis |
+| N’importe où | Taper `ocarina` | Notes de musique qui s’envolent |
+| N’importe où | Taper `tempete` | Chant des tempêtes : il pleut sur la page |
+| N’importe où | Taper `soleil` | Chant du soleil : bascule jour / nuit |
+| N’importe où | ↑ ↑ ↓ ↓ ← → ← → B A | Une fée traverse l’écran |
+| N’importe où | Ne pas cliquer pendant 45 s | « Hey ! Listen ! » (une fois par visite) |
+| Haut de page | Survoler les lettres du nom | Elles sautillent |
+| Haut de page | 5 clics rapides sur le nom | Des cœurs jaillissent |
+| En-tête | 3 clics rapides sur le bouton de thème | La lune tombe (« plus que 72 heures ! ») |
+| En-tête | Survoler le masque en haut à droite | Il prend ses couleurs, ses yeux suivent la souris ; un clic ouvre l’administration |
+| Compétences | Double-cliquer une compétence | « Tu as obtenu : … ! » avec des étincelles |
+| Bas de l’accueil | Faire défiler jusqu’en bas | Un Korok sort : « Yahaha ! » (une fois par visite) |
+| Pied de page | Survoler puis cliquer la Triforce | Elle s’allume, puis pluie de Triforces |
 
 Les commandes sont ignorées pendant la saisie dans un formulaire, et les
 animations sont désactivées si le système demande de réduire les animations.

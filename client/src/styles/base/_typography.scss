@@ -15,9 +15,10 @@ h2,
 h3,
 h4 {
   font-family: $font-display;
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  font-weight: 400;
+  font-optical-sizing: auto;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 

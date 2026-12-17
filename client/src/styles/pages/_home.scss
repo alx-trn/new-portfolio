@@ -1,20 +1,62 @@
 @use '../abstracts' as *;
 
-// Accueil — une seule colonne de lecture, sections les unes sous les autres
+// Accueil — mise en page large : chaque section a son titre à gauche, son contenu à droite
 .home {
   display: grid;
-  gap: clamp(56px, 8vw, 88px);
-  padding-top: clamp(48px, 8vw, 96px);
+  gap: clamp(96px, 13vw, 176px);
+  padding-top: clamp(64px, 11vw, 150px);
 }
 
-// Présentation ----------------------------------------------------------------
+// Présentation : nom à gauche, texte et liens à droite -----------------------
 .intro {
   display: grid;
-  gap: 14px;
-  justify-items: start;
+  gap: 28px;
+
+  @include up(lg) {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 80px;
+    align-items: end;
+  }
+
+  &__head {
+    display: grid;
+    gap: 12px;
+    // Parallaxe pilotée par le défilement (voir Home.jsx)
+    transform: translateY(var(--parallax, 0));
+    opacity: var(--fade, 1);
+    will-change: transform;
+  }
+
+  &__stats {
+    display: flex;
+    gap: 36px;
+    margin-top: 4px;
+
+    div {
+      display: grid;
+      gap: 2px;
+    }
+
+    dt {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      order: 2;
+    }
+
+    dd {
+      font-family: $font-display;
+      font-size: 2.6rem;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+  }
 
   &__name {
-    @include display(clamp(2.8rem, 6vw, 4.2rem));
+    @include display(clamp(3.4rem, 9vw, 7.6rem));
+    line-height: 0.92;
     cursor: default;
     user-select: none;
   }
@@ -22,12 +64,20 @@
   &__role {
     font-family: $font-display;
     font-style: italic;
-    font-size: clamp(1.2rem, 2vw, 1.4rem);
+    font-size: clamp(1.25rem, 2.2vw, 1.6rem);
     color: var(--text-muted);
+    animation: fade-up 0.8s $ease-out 0.45s both;
+  }
+
+  &__side {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+    animation: fade-up 0.8s $ease-out 0.6s both;
   }
 
   &__text {
-    max-width: 58ch;
+    max-width: 46ch;
     font-size: 1.08rem;
     line-height: 1.7;
   }
@@ -54,97 +104,271 @@
     gap: 10px 24px;
     list-style: none;
     padding: 0;
-    margin-top: 10px;
+    margin-top: 6px;
   }
 }
 
-// Sections --------------------------------------------------------------------
+// Les lettres du nom montent une à une au chargement
+.intro__name .wave__letter {
+  animation: letter-in 0.7s $ease-out both;
+  animation-delay: calc(var(--i) * 45ms + 80ms);
+}
+
+@keyframes letter-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em) rotate(4deg);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+// Sections ----------------------------------------------------------------------
 .block {
+  display: grid;
+  gap: 24px;
   scroll-margin-top: calc(#{$header-height} + 24px);
 
+  @include up(lg) {
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 64px;
+  }
+
   &__title {
+    position: relative;
     display: flex;
     align-items: baseline;
     gap: 14px;
-    padding-bottom: 12px;
-    margin-bottom: 24px;
-    border-bottom: 1px solid var(--border);
-    font-size: clamp(1.5rem, 2.6vw, 1.85rem);
+    align-self: start;
+    padding-top: 18px;
+    font-size: clamp(2rem, 3.6vw, 2.9rem);
+
+    // Filet qui se trace de gauche à droite quand le titre apparaît
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2) 40%, var(--border) 70%);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 1s $ease-out 0.15s;
+    }
+
+    &.is-visible::before {
+      transform: scaleX(1);
+    }
+
+    isolation: isolate;
+
+    @include up(lg) {
+      position: sticky;
+      top: calc(#{$header-height} + 24px);
+    }
   }
 
-  // Numéro de section en petits chiffres, dans la marge sur grand écran
+  // Grand numéro fantôme derrière le titre, qui glisse au défilement
+  &__ghost {
+    position: absolute;
+    top: -0.32em;
+    left: -0.06em;
+    z-index: -1;
+    font-size: clamp(5rem, 10vw, 8.5rem);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: transparent;
+    -webkit-text-stroke: 1px color-mix(in srgb, var(--accent) 22%, transparent);
+    pointer-events: none;
+    user-select: none;
+
+    @supports (animation-timeline: view()) {
+      animation: ghost-drift linear both;
+      animation-timeline: view();
+    }
+  }
+
   &__index {
     font-family: $font-body;
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.08em;
     color: var(--accent);
+  }
 
-    @include up(xl) {
-      position: absolute;
-      transform: translateX(calc(-100% - 20px));
+  &__body {
+    min-width: 0;
+
+    @include up(lg) {
+      padding-top: 26px;
     }
   }
 
   &__about {
     display: grid;
-    gap: 16px;
+    gap: 22px;
     max-width: 68ch;
     color: var(--text-muted);
-    font-size: 1.03rem;
-    line-height: 1.75;
+    font-size: 1.08rem;
+    line-height: 1.8;
 
-    p:first-child {
+    > .words {
       color: var(--text);
+      font-family: $font-display;
+      font-size: clamp(1.45rem, 2.4vw, 1.85rem);
+      line-height: 1.42;
     }
   }
 
+  &__about-rest {
+    display: grid;
+    gap: 16px;
+  }
+
   &__more {
-    margin-top: 18px;
+    margin-top: 20px;
   }
 
   &__contact {
-    max-width: 62ch;
-    color: var(--text-muted);
-    line-height: 1.75;
+    p {
+      max-width: 60ch;
+      font-family: $font-display;
+      font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
 
     a {
       color: var(--text);
-      font-weight: 500;
       text-decoration-color: var(--accent-2);
-      text-underline-offset: 3px;
-      @include transition(color);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 5px;
+      @include transition(color, text-underline-offset);
 
       @include hover {
         color: var(--accent);
+        text-underline-offset: 7px;
       }
     }
   }
 }
 
-// Compétences : une ligne par niveau
+// Compétences : trois colonnes, une par niveau ---------------------------------
 .skills {
   display: grid;
+  gap: 40px;
 
-  &__row {
-    display: grid;
-    gap: 10px;
-    padding-block: 14px;
-    border-bottom: 1px solid var(--border);
+  @include up(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 48px;
+  }
 
-    &:first-child {
-      padding-top: 0;
+  &__group {
+    h3 {
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      font-family: $font-body;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
     }
 
-    @include up(sm) {
-      grid-template-columns: 140px minmax(0, 1fr);
-      gap: 16px;
-      align-items: baseline;
+    ul {
+      display: grid;
+      gap: 2px;
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      position: relative;
+      padding: 6px 0 6px 18px;
+      font-size: 1.02rem;
+      transition: transform $duration $ease-out, color $duration-fast;
+
+      // Petit losange devant chaque compétence
+      &::before {
+        content: '';
+        position: absolute;
+        left: 2px;
+        top: 50%;
+        width: 6px;
+        height: 6px;
+        background: var(--border-strong);
+        transform: translateY(-50%) rotate(45deg);
+        transition: background-color $duration-fast, transform $duration $ease-out;
+      }
+
+      @include hover {
+        color: var(--accent);
+        transform: translateX(4px);
+
+        &::before {
+          background: var(--accent-2);
+          transform: translateY(-50%) rotate(225deg);
+        }
+      }
     }
   }
 
-  dt {
-    font-size: 0.92rem;
-    font-weight: 600;
+  // Les compétences d'un groupe apparaissent l'une après l'autre
+  &__group.reveal li {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+
+  &__group.is-visible li {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.5s $ease-out calc(var(--i) * 60ms + 150ms),
+      transform 0.5s $ease-out calc(var(--i) * 60ms + 150ms),
+      color $duration-fast;
+  }
+}
+
+@keyframes ghost-drift {
+  from {
+    transform: translateY(40%);
+  }
+
+  to {
+    transform: translateY(-40%);
+  }
+}
+
+// Première phrase de l'À propos : les mots se dévoilent un à un
+.words {
+  span {
+    display: inline-block;
+    opacity: 0.12;
+    filter: blur(3px);
+    transform: translateY(6px);
+    transition:
+      opacity 0.6s $ease-out,
+      filter 0.6s $ease-out,
+      transform 0.6s $ease-out;
+    transition-delay: calc(var(--w) * 35ms);
+  }
+
+  &.reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  &.is-visible span {
+    opacity: 1;
+    filter: none;
+    transform: none;
   }
 }

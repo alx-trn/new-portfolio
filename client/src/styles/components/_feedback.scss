@@ -43,14 +43,17 @@
 
 .reveal {
   opacity: 0;
-  transform: translateY(28px);
+  transform: translateY(48px);
+  filter: blur(4px);
   transition:
-    opacity $duration-slow $ease-out,
-    transform $duration-slow $ease-out;
+    opacity 0.9s $ease-out,
+    transform 0.9s $ease-out,
+    filter 0.9s $ease-out;
   transition-delay: var(--reveal-delay, 0ms);
 
   &.is-visible {
     opacity: 1;
     transform: none;
+    filter: none;
   }
 }

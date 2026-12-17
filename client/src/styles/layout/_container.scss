@@ -79,3 +79,128 @@
     top: 16px;
   }
 }
+
+// Entrée de chaque page : le contenu monte pendant que le rideau se retire
+.page-enter {
+  animation: page-in 0.8s $ease-out 0.25s both;
+}
+
+// Rideau violet → rose qui balaie l'écran à chaque changement de page
+.page-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  background: linear-gradient(115deg, var(--accent), var(--accent-2));
+  transform: translateX(-101%);
+  animation: curtain 0.9s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+@keyframes curtain {
+  0% {
+    transform: translateX(-101%);
+  }
+
+  45% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(101%);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+// Anneau qui accompagne le curseur
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 500;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+
+  &.is-visible {
+    opacity: 1;
+  }
+
+  span {
+    display: block;
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    border-radius: 50%;
+    border: 1.5px solid color-mix(in srgb, var(--accent) 70%, transparent);
+    transition:
+      transform 0.35s $ease-out,
+      background-color 0.35s $ease-out,
+      border-color 0.35s $ease-out;
+  }
+
+  &.is-link span {
+    transform: scale(1.7);
+    border-color: color-mix(in srgb, var(--accent-2) 60%, transparent);
+    background: color-mix(in srgb, var(--accent-2) 10%, transparent);
+  }
+
+  &.is-down span {
+    transform: scale(0.8);
+  }
+
+  &.is-text span {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+
+// Barre de lecture : un fil violet → rose qui suit le défilement (navigateurs récents)
+.read-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+
+  @supports (animation-timeline: scroll()) {
+    animation: read-progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes read-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-curtain,
+  .cursor-ring {
+    display: none;
+  }
+
+  .page-enter,
+  .intro__name .wave__letter,
+  .intro__role,
+  .intro__side {
+    animation: none !important;
+  }
+
+  .reveal,
+  .skills__group li {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
