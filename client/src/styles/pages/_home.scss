@@ -14,8 +14,8 @@
   margin-bottom: clamp(24px, 4vw, 56px);
 
   &__name {
-    // Taille calculée pour que le nom occupe toute la largeur du contenu
-    @include display(min(25vw, 23.5rem));
+    // Grand, mais sans écraser le reste de la page (environ 3/4 de la largeur)
+    @include display(min(17vw, 15.5rem));
     line-height: 0.8;
     letter-spacing: -0.035em;
     white-space: nowrap;
