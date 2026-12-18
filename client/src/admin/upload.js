@@ -1,6 +1,5 @@
 import { api } from '../api/client.js'
 
-/** Envoie une image d'un projet (une image appartient toujours à un projet). */
 export function uploadImage(file, { alt = '', projectId }) {
   const form = new FormData()
   form.append('image', file)
@@ -9,7 +8,6 @@ export function uploadImage(file, { alt = '', projectId }) {
   return api('/admin/images', { method: 'POST', body: form })
 }
 
-/** Envoie la photo de profil (stockée dans utilisateur.image_profil). */
 export function uploadAvatar(file) {
   const form = new FormData()
   form.append('image', file)

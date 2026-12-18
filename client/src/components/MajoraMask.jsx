@@ -1,15 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 
-// Accès discret à l'administration, déguisé en masque de Majora (Majora's Mask).
-// Dessin vectoriel fait main : cœur indigo bordé d'orange, zone rouge, grands
-// yeux orange à iris vert, cornes jaunes et pointes aux couleurs de l'arc-en-ciel.
-// En gris au repos, il prend ses couleurs au survol ; ses yeux suivent la souris
-// et un clic le fait tournoyer avant d'ouvrir l'administration (sans voile coloré).
-
-// Pointes autour du masque : [x, y de la base, angle en degrés, longueur, largeur, couleur]
-// Les deux grandes cornes jaunes en haut, puis des pointes qui passent
-// du jaune à l'orange, au rouge, au vert et au bleu en descendant.
 const SPIKES = [
   [21.5, 16, -100, 15, 8, 'yellow'],
   [42.5, 16, -80, 15, 8, 'yellow'],
@@ -113,14 +104,12 @@ export default function MajoraMask({ variant }) {
             </radialGradient>
           </defs>
 
-          {/* Pointes et cornes */}
           <g className="mask__spikes">
             {SPIKES.map((spike) => (
               <path key={`${spike[0]}-${spike[1]}`} d={spikePath(spike)} fill={`url(#mask-spike-${spike[5]})`} />
             ))}
           </g>
 
-          {/* Visage indigo en forme de cœur, bordé d'orange en haut */}
           <path
             className="mask__face"
             d="M32 58C20 51 9 41.5 9 29.5 9 20.5 15.2 14.2 22.6 14.2c4.3 0 7.4 2 9.4 4.9 2-2.9 5.1-4.9 9.4-4.9C48.8 14.2 55 20.5 55 29.5 55 41.5 44 51 32 58Z"
@@ -129,7 +118,6 @@ export default function MajoraMask({ variant }) {
             className="mask__rim"
             d="M11.4 25.5c1.2-6.2 5.6-9.6 11.2-9.6 4 0 7 1.9 9.4 5.2 2.4-3.3 5.4-5.2 9.4-5.2 5.6 0 10 3.4 11.2 9.6"
           />
-          {/* Motifs jaunes du front */}
           <g className="mask__glyphs">
             <ellipse cx="17.6" cy="22.6" rx="1.7" ry="1" />
             <ellipse cx="21.4" cy="21.6" rx="1.7" ry="1" />
@@ -139,12 +127,10 @@ export default function MajoraMask({ variant }) {
             <path d="M39.4 21.2l-1.4 1.4-1.4-1.4-1.2 1.2" />
           </g>
 
-          {/* Grande zone rouge autour des yeux et du bas du visage */}
           <path
             className="mask__red"
             d="M13.4 31.6C13.4 26.4 17.2 23.6 21.8 23.6c4.2 0 7.6 2.2 10.2 5.4 2.6-3.2 6-5.4 10.2-5.4 4.6 0 8.4 2.8 8.4 8 0 9.4-8 17.2-18.6 23-10.6-5.8-18.6-13.6-18.6-23Z"
           />
-          {/* Arête centrale en V et lignes des joues */}
           <path className="mask__lines" d="M26.4 33.8 32 45.2l5.6-11.4M32 29.4v5.2M17.6 43.4c3 .6 5.6 2 7.4 4.6M46.4 43.4c-3 .6-5.6 2-7.4 4.6" />
           <g className="mask__dots">
             <circle cx="30.6" cy="36.4" r="0.6" />
@@ -154,7 +140,6 @@ export default function MajoraMask({ variant }) {
             <circle cx="33.4" cy="50.8" r="0.6" />
           </g>
 
-          {/* Yeux : globes orange-rouge, iris vert et pupille noire qui suivent la souris */}
           <g className="mask__eyes">
             <circle cx="23.2" cy="32.4" r="7.6" fill="url(#mask-eye)" className="mask__eyeball" />
             <circle cx="40.8" cy="32.4" r="7.6" fill="url(#mask-eye)" className="mask__eyeball" />

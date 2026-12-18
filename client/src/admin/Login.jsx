@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
-import { useAuth } from '../context/AuthContext.jsx'
+import { useAuth } from '../hooks/useAuth.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { Spotlight } from '../components/Secrets.jsx'
 import { useTheme } from '../hooks/useTheme.js'
@@ -13,7 +13,6 @@ export default function Login() {
   const navigate = useNavigate()
   const location = useLocation()
   const [values, setValues] = useState({ email: '', password: '', code: '' })
-  // Ticket reçu après le mot de passe quand un code à 6 chiffres est demandé
   const [ticket, setTicket] = useState(null)
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
@@ -43,7 +42,6 @@ export default function Login() {
       }
       goToAdmin()
     } catch (loginError) {
-      // Ticket expiré : on revient à l'étape du mot de passe
       if (ticket && loginError.status === 401 && /expirée/.test(loginError.message)) setTicket(null)
       setError(loginError.message)
       setSending(false)

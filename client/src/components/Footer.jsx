@@ -8,7 +8,6 @@ const YEAR = new Date().getFullYear()
 export default function Footer({ profile }) {
   const clicks = useRef([])
 
-  // Easter egg : 10 clics rapides sur « Portfolio » et les Cocottes débarquent
   const onNameClick = () => {
     const now = Date.now()
     clicks.current = [...clicks.current.filter((time) => now - time < 5000), now]

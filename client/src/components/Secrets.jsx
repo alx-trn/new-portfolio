@@ -1,20 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { revealSecret, SECRET_EVENT, THEME_EVENT } from './secret.js'
 
-// Petits clins d'œil à The Legend of Zelda, volontairement discrets.
-// Ils ne se déclenchent que sous certaines conditions :
-//  - commandes tapées : ↑ ↑ ↓ ↓ ← → ← → B A, ← ↑ → ← ↑ → (Berceuse de Zelda),
-//    « zelda », « rubis », « ocarina », « tempete » (pluie), « soleil » (jour / nuit) ;
-//  - survol prolongé d'un projet : Navi apparaît ; 10 clics sur « Portfolio »
-//    dans le pied de page : les Cocottes débarquent ;
-//  - survol : la Triforce s'allume, le masque s'anime ;
-//  - clics : 5 clics rapides sur le nom, un clic sur la Triforce, 3 clics rapides
-//    sur le bouton de thème (la lune tombe), double-clic sur une compétence ;
-//  - défilement : arriver tout en bas de l'accueil réveille un Korok ;
-//  - absence de clic : après 45 s sans aucun clic, une fée passe dire bonjour.
-
 const KONAMI = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a']
-// Berceuse de Zelda à l'ocarina : ← ↑ → ← ↑ →
 const LULLABY = ['arrowleft', 'arrowup', 'arrowright', 'arrowleft', 'arrowup', 'arrowright']
 const WORDS = {
   zelda: ['Un éclair d’épée traverse la page… Le héros est passé par ici.', 'sweep'],
@@ -28,7 +15,6 @@ const EFFECT_DURATION = 3200
 const random = (min, max) => min + Math.random() * (max - min)
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** Génère les particules d'un effet (positions et délais aléatoires). */
 function makeParticles(effect, origin) {
   const count = { rupees: 26, notes: 16, triforce: 18, hearts: 12, sparkle: 10, rain: 70, cucco: 12 }[effect] ?? 0
   return Array.from({ length: count }, (_, index) => ({
@@ -71,7 +57,6 @@ export default function Secrets() {
       }
     }
 
-    // Commandes tapées au clavier (hors champs de formulaire)
     let konami = 0
     let lullaby = 0
     let typed = ''
@@ -109,7 +94,6 @@ export default function Secrets() {
       }
     }
 
-    // Aucun clic pendant 45 s : une fée vient dire « Hey ! Listen ! » (une fois par visite)
     let idleTimer = null
     const armIdle = () => {
       clearTimeout(idleTimer)
@@ -121,7 +105,6 @@ export default function Secrets() {
     }
     armIdle()
 
-    // Tout en bas de l'accueil, un Korok se cache (une fois par visite)
     const onScroll = () => {
       if (window.location.pathname !== '/' || sessionStorage.getItem('portfolio-korok')) return
       const bottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
@@ -131,7 +114,6 @@ export default function Secrets() {
       }
     }
 
-    // Double-clic sur une compétence : « Tu as obtenu… »
     const onDoubleClick = (event) => {
       const skill = event.target.closest?.('.skills__group li')
       if (!skill) return
@@ -267,7 +249,6 @@ function Particle({ effect, index }) {
   return null
 }
 
-/** Nom découpé en lettres (pour leur apparition une à une au chargement). */
 export function WaveText({ text }) {
   const count = text.length
   return (
@@ -287,7 +268,6 @@ export function WaveText({ text }) {
   )
 }
 
-/** Halo violet et rose très doux qui suit la souris (statique sur écran tactile). */
 export function Spotlight() {
   const ref = useRef(null)
   useEffect(() => {
@@ -309,7 +289,6 @@ export function Spotlight() {
   return <div className="spotlight" ref={ref} aria-hidden="true" />
 }
 
-/** Triforce minuscule : s'allume au survol, un clic déclenche une pluie de triangles. */
 export function Triforce() {
   return (
     <button

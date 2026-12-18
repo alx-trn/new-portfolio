@@ -1,7 +1,6 @@
 import { useRef } from 'react'
 import { revealSecret } from '../components/secret.js'
 
-/** Compte les clics rapides : 5 clics en moins de 2 s libèrent des cœurs. */
 export function useHeartClicks() {
   const clicks = useRef([])
   return (event) => {

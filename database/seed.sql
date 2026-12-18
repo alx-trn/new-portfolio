@@ -1,14 +1,3 @@
--- =====================================================================
---  Données de démonstration — à importer APRÈS schema.sql,
---  dans la même base (sélectionnée dans phpMyAdmin).
---
---  L'utilisateur n'a pas encore de mot de passe : il ne peut pas se
---  connecter tant que vous n'avez pas lancé
---      cd server && npm run create-admin -- votre@email.fr "MotDePasseSolide"
---  (le script reprend ce compte et lui donne votre e-mail et votre mot de passe).
---  Le CV (PDF) s'ajoute ensuite dans Administration → Profil & CV.
--- =====================================================================
-
 SET NAMES utf8mb4;
 
 INSERT INTO utilisateur (id_utilisateur, nom, prenom, email, mot_de_passe, description, lien_github, lien_linkedin)

@@ -5,10 +5,6 @@ import net from 'node:net'
 import { uploadPath } from '../middleware/upload.js'
 import { HttpError } from '../utils/http.js'
 
-// Captures d'écran automatiques du site en ligne d'un projet, avec un navigateur
-// invisible (Puppeteer). Trois images : ordinateur (haut de page), ordinateur
-// (suite de la page) et mobile.
-
 const SHOTS = [
   { label: 'page d’accueil (ordinateur)', viewport: { width: 1440, height: 900, deviceScaleFactor: 1 }, scroll: 0 },
   { label: 'suite de la page (ordinateur)', viewport: { width: 1440, height: 900, deviceScaleFactor: 1 }, scroll: 900 },
@@ -22,7 +18,6 @@ const SHOTS = [
 const TIMEOUT = 30_000
 let busy = false
 
-/** Adresse locale ou privée (on refuse de les capturer : protection du réseau du serveur). */
 function isPrivateAddress(address) {
   if (net.isIPv4(address)) {
     const [a, b] = address.split('.').map(Number)
@@ -32,7 +27,6 @@ function isPrivateAddress(address) {
   return value === '::' || value === '::1' || value.startsWith('fc') || value.startsWith('fd') || value.startsWith('fe80') || value.startsWith('::ffff:127.') || value.startsWith('::ffff:10.') || value.startsWith('::ffff:192.168.')
 }
 
-/** Vérifie que l'adresse est un site public en http(s). */
 export async function assertPublicUrl(rawUrl) {
   let url
   try {
@@ -59,10 +53,6 @@ async function loadPuppeteer() {
   }
 }
 
-/**
- * Prend les captures du site et les enregistre dans server/uploads.
- * Renvoie [{ filename, label }].
- */
 export async function captureSite(rawUrl) {
   if (busy) throw new HttpError(429, 'Une capture est déjà en cours : réessayez dans quelques secondes.')
   const url = await assertPublicUrl(rawUrl)
@@ -74,7 +64,6 @@ export async function captureSite(rawUrl) {
   try {
     browser = await puppeteer.launch({
       headless: true,
-      // Nécessaire quand le serveur tourne en administrateur (Linux / Docker)
       args: process.getuid?.() === 0 ? ['--no-sandbox', '--disable-dev-shm-usage'] : [],
     })
     const page = await browser.newPage()
@@ -86,7 +75,6 @@ export async function captureSite(rawUrl) {
       await new Promise((resolve) => setTimeout(resolve, 800))
 
       if (shot.scroll > 0) {
-        // On ne prend la « suite » que si la page est assez longue
         const height = await page.evaluate(() => document.documentElement.scrollHeight)
         if (height < shot.viewport.height + shot.scroll / 2) continue
         await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), shot.scroll)
@@ -99,7 +87,6 @@ export async function captureSite(rawUrl) {
     }
     return saved
   } catch (error) {
-    // On supprime les captures déjà prises si l'une échoue
     await Promise.all(saved.map(({ filename }) => fs.rm(uploadPath(filename), { force: true })))
     if (error instanceof HttpError) throw error
     throw new HttpError(502, `Impossible de capturer le site : ${error.message.split('\n')[0]}`)

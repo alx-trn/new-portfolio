@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
 
-/** Ajoute la classe `is-visible` aux éléments `.reveal` du conteneur lorsqu'ils apparaissent. */
 export function useReveal(dependency) {
   const ref = useRef(null)
 

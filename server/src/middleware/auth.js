@@ -22,7 +22,6 @@ export function clearSession(response) {
   response.clearCookie(SESSION_COOKIE, cookieOptions)
 }
 
-/** Lit la session si elle existe, sans bloquer la requête. */
 export function readSession(request) {
   const token = request.cookies?.[SESSION_COOKIE]
   if (!token) return null
@@ -34,7 +33,6 @@ export function readSession(request) {
   }
 }
 
-/** Bloque la requête si l'administrateur n'est pas connecté. */
 export function requireAuth(request, response, next) {
   const user = readSession(request)
   if (!user) {

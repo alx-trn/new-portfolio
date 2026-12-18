@@ -1,6 +1,5 @@
 @use '../abstracts' as *;
 
-// Liste de projets : année · titre et résumé · compétences, sur toute la largeur
 .project-list {
   display: grid;
   list-style: none;
@@ -26,7 +25,6 @@
       grid-template-columns: 72px minmax(0, 1.4fr) minmax(0, 1fr);
     }
 
-    // Surlignage qui glisse depuis la gauche au survol
     &::before {
       content: '';
       position: absolute;
@@ -123,7 +121,6 @@
     line-height: 1.6;
   }
 
-  // Sur grand écran, les compétences passent dans une troisième colonne
   .tag-list {
     align-content: start;
     margin-top: 4px;

@@ -3,8 +3,6 @@ import { Link } from 'react-router'
 import Icon from './Icon.jsx'
 import { revealSecret } from './secret.js'
 
-/** Une ligne de projet : année (ou vignette) à gauche, titre, résumé et labels à droite. */
-// Easter egg : survoler un projet plus de 2,5 s fait apparaître Navi (une fois par visite)
 const NAVI_DELAY = 2500
 
 export default function ProjectRow({ project, delay = 0 }) {

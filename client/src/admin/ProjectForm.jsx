@@ -40,7 +40,6 @@ export default function ProjectForm() {
   if (!isNew && project.error) return <ErrorState error={project.error} onRetry={project.reload} />
   if (!isNew && !project.data) return <Loading />
 
-  // La clé recrée le formulaire quand on passe d'un projet à un autre.
   return <ProjectEditor key={id ?? 'new'} id={id} project={project} />
 }
 
@@ -63,7 +62,6 @@ function ProjectEditor({ id, project }) {
     setErrors((previous) => ({ ...previous, [name]: undefined }))
   }
 
-  // Coche / décoche un label ou une compétence (listes d'identifiants).
   const toggle = (key, itemId) =>
     setValues((previous) => ({
       ...previous,
@@ -74,7 +72,6 @@ function ProjectEditor({ id, project }) {
 
   const [capturing, setCapturing] = useState(false)
 
-  // Captures automatiques du site en ligne (ordinateur + mobile)
   const capture = async (projectId) => {
     setCapturing(true)
     setMessage({ type: 'success', text: 'Captures du site en ligne en cours… (10 à 30 secondes)' })
@@ -99,7 +96,6 @@ function ProjectEditor({ id, project }) {
         method: isNew ? 'POST' : 'PUT',
         body: values,
       })
-      // Site en ligne et aucune image : les captures sont ajoutées automatiquement
       const autoCapture = Boolean(saved.siteUrl) && saved.images.length === 0
       if (isNew) {
         if (autoCapture) await capture(saved.id)

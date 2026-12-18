@@ -1,6 +1,5 @@
 @use '../abstracts' as *;
 
-// Administration — même identité que le site : Fraunces, encre, violet et rose discrets
 .admin {
   display: grid;
   min-height: 100vh;
@@ -80,7 +79,6 @@
       @include transition(color, background-color);
       @include focus-ring;
 
-      // Trait rose devant la page active
       &::before {
         content: '';
         position: absolute;
@@ -186,7 +184,6 @@
   }
 }
 
-// Compteurs du tableau de bord : grands chiffres comme sur l'accueil
 .stats {
   display: grid;
   gap: 1px;
@@ -434,7 +431,6 @@
   }
 }
 
-// Activation de la double authentification : QR code + clé
 .two-factor__setup {
   display: flex;
   flex-wrap: wrap;

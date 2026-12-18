@@ -4,19 +4,12 @@ import path from 'node:path'
 import QRCode from 'qrcode'
 import { config } from '../config.js'
 
-// Sécurité de la connexion à l'administration :
-//  - verrouillage du compte après plusieurs échecs (quelle que soit l'adresse IP) ;
-//  - double authentification par code à 6 chiffres (TOTP, RFC 6238), compatible
-//    avec Google Authenticator, Microsoft Authenticator, 2FAS, etc.
-// L'état est conservé dans server/data/security.json (ignoré par Git), pour ne pas
-// modifier le schéma de la base de données.
-
 const FILE = path.join(config.paths.data, 'security.json')
 
-const MAX_FAILURES = 5 // échecs avant verrouillage
-const BASE_LOCK_MS = 15 * 60 * 1000 // 15 minutes, doublé à chaque nouveau verrouillage
-const MAX_LOCK_MS = 24 * 60 * 60 * 1000 // 24 heures au maximum
-const MAX_ENTRIES = 1000 // limite le nombre d'adresses suivies
+const MAX_FAILURES = 5
+const BASE_LOCK_MS = 15 * 60 * 1000
+const MAX_LOCK_MS = 24 * 60 * 60 * 1000
+const MAX_ENTRIES = 1000
 
 const DEFAULT_STATE = { twoFactor: { enabled: false, secret: null, pendingSecret: null, lastCounter: null }, lockouts: {} }
 
@@ -36,21 +29,17 @@ function save() {
   fs.writeFileSync(FILE, JSON.stringify(state, null, 2), { mode: 0o600 })
 }
 
-// Verrouillage -----------------------------------------------------------------
-
 const keyFor = (email) => String(email ?? '').trim().toLowerCase()
 
-/** Millisecondes restantes de verrouillage pour cet e-mail (0 si libre). */
 export function lockRemaining(email) {
-  state = load() // relu à chaque fois : prend en compte le script de secours sans redémarrage
+  state = load()
   const entry = state.lockouts[keyFor(email)]
   if (!entry?.lockedUntil) return 0
   return Math.max(0, entry.lockedUntil - Date.now())
 }
 
-/** Enregistre un échec ; renvoie la durée de verrouillage si le compte vient d'être bloqué. */
 export function registerFailure(email) {
-  state = load() // relu à chaque fois : prend en compte le script de secours sans redémarrage
+  state = load()
   const key = keyFor(email)
   const entry = state.lockouts[key] ?? { failures: 0, level: 0, lockedUntil: 0 }
   entry.failures += 1
@@ -68,18 +57,16 @@ export function registerFailure(email) {
   return lockedFor
 }
 
-/** Connexion réussie : on oublie les échecs passés. */
 export function registerSuccess(email) {
-  state = load() // relu à chaque fois : prend en compte le script de secours sans redémarrage
+  state = load()
   if (state.lockouts[keyFor(email)]) {
     delete state.lockouts[keyFor(email)]
     save()
   }
 }
 
-/** Débloque un compte (ou tous, sans argument). */
 export function unlock(email) {
-  state = load() // relu à chaque fois : prend en compte le script de secours sans redémarrage
+  state = load()
   if (email) delete state.lockouts[keyFor(email)]
   else state.lockouts = {}
   save()
@@ -101,8 +88,6 @@ export function formatDuration(ms) {
   const hours = Math.ceil(minutes / 60)
   return `${hours} heure${hours > 1 ? 's' : ''}`
 }
-
-// Double authentification (TOTP) ---------------------------------------------
 
 const BASE32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
 
@@ -128,7 +113,6 @@ function base32Decode(text) {
   return Buffer.from(bytes)
 }
 
-/** Code à 6 chiffres pour un compteur donné (RFC 4226). */
 export function hotp(secret, counter) {
   const buffer = Buffer.alloc(8)
   buffer.writeBigUInt64BE(BigInt(counter))
@@ -140,7 +124,6 @@ export function hotp(secret, counter) {
 
 const currentCounter = () => Math.floor(Date.now() / 1000 / 30)
 
-/** Vérifie un code (tolère ±30 s de décalage d'horloge). Renvoie le compteur reconnu ou null. */
 function matchCode(secret, code) {
   const clean = String(code ?? '').replace(/\s+/g, '')
   if (!/^\d{6}$/.test(clean)) return null
@@ -153,13 +136,12 @@ function matchCode(secret, code) {
 }
 
 export function twoFactorEnabled() {
-  state = load() // relu à chaque fois : prend en compte le script de secours sans redémarrage
+  state = load()
   return Boolean(state.twoFactor.enabled && state.twoFactor.secret)
 }
 
-/** Démarre l'activation : nouveau secret + QR code à scanner. */
 export async function startTwoFactorSetup(email) {
-  state = load() // relu à chaque fois : prend en compte le script de secours sans redémarrage
+  state = load()
   const secret = base32Encode(crypto.randomBytes(20))
   state.twoFactor.pendingSecret = secret
   save()
@@ -169,9 +151,8 @@ export async function startTwoFactorSetup(email) {
   return { secret, otpauthUrl, qrCode }
 }
 
-/** Termine l'activation si le code saisi correspond au secret en attente. */
 export function confirmTwoFactorSetup(code) {
-  state = load() // relu à chaque fois : prend en compte le script de secours sans redémarrage
+  state = load()
   const secret = state.twoFactor.pendingSecret
   if (!secret) return false
   const counter = matchCode(secret, code)
@@ -181,9 +162,8 @@ export function confirmTwoFactorSetup(code) {
   return true
 }
 
-/** Vérifie un code de connexion ; un même code ne peut servir qu'une fois. */
 export function verifyTwoFactorCode(code) {
-  state = load() // relu à chaque fois : prend en compte le script de secours sans redémarrage
+  state = load()
   if (!twoFactorEnabled()) return false
   const counter = matchCode(state.twoFactor.secret, code)
   if (counter === null || (state.twoFactor.lastCounter !== null && counter <= state.twoFactor.lastCounter)) return false

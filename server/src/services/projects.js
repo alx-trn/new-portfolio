@@ -8,7 +8,6 @@ const PROJECT_COLUMNS = `
 const FROM = 'FROM projet p JOIN categorie c ON c.id_categorie = p.categorie_id'
 const ORDER = 'ORDER BY p.date_realisation IS NULL, p.date_realisation DESC, p.id_projet DESC'
 
-/** Premières phrases de la description, pour les listes. */
 export function excerpt(text, max = 180) {
   const firstParagraph = String(text ?? '').split(/\n\s*\n/)[0].trim()
   if (firstParagraph.length <= max) return firstParagraph
@@ -83,7 +82,6 @@ export async function getProject(id) {
   return toProject(row, await relatedFor([id]))
 }
 
-/** Projets précédent / suivant pour la navigation de la page détail. */
 export async function getSiblings(id) {
   const projects = await query(`SELECT p.id_projet AS id, p.titre AS title FROM projet p ${ORDER}`)
   const index = projects.findIndex((project) => project.id === id)

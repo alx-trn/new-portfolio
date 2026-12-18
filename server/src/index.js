@@ -20,7 +20,6 @@ app.use(
   helmet({
     contentSecurityPolicy: {
       directives: {
-        // Le CV (PDF) est affiché dans un <iframe> du site lui-même.
         'frame-ancestors': ["'self'"],
         'img-src': ["'self'", 'data:', 'blob:', 'https:'],
         'font-src': ["'self'", 'https://fonts.gstatic.com'],
@@ -34,7 +33,6 @@ app.use(
 app.use(express.json({ limit: '200kb' }))
 app.use(cookieParser())
 
-// Fichiers téléversés (images, CV) : jamais exécutés, uniquement servis.
 app.use(
   '/uploads',
   express.static(config.paths.uploads, {
@@ -49,7 +47,6 @@ app.use('/api', authRouter)
 app.use('/api', adminRouter)
 app.use('/api', notFoundHandler)
 
-// En production, le serveur Node sert aussi l'application React compilée.
 if (fs.existsSync(config.paths.clientDist)) {
   app.use(express.static(config.paths.clientDist, { index: false, maxAge: '1h' }))
   app.get(/^\/(?!api|uploads).*/, (request, response) => {

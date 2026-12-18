@@ -18,12 +18,10 @@
   padding-bottom: clamp(56px, 7vw, 88px);
 }
 
-// Sections : espacement régulier, sans grands vides
 .section {
   padding-top: clamp(56px, 7vw, 88px);
 }
 
-// En-tête de section : sur-titre en dégradé, titre, lien facultatif à droite
 .section-head {
   display: flex;
   flex-wrap: wrap;
@@ -42,7 +40,6 @@
   }
 }
 
-// En-tête des pages intérieures (Projets, Contact, CV)
 .page-head {
   display: grid;
   gap: 10px;
@@ -80,7 +77,6 @@
   }
 }
 
-// Changement de page : simple fondu rapide
 .page-enter {
   animation: page-in 0.3s ease-out both;
 }
@@ -91,7 +87,6 @@
   }
 }
 
-// Barre de lecture : un fil violet → rose qui suit le défilement (navigateurs récents)
 .read-progress {
   position: fixed;
   top: 0;

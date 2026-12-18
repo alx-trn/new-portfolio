@@ -20,7 +20,6 @@ function createUploader(allowedTypes, maxSize) {
   return multer({
     storage: multer.diskStorage({
       destination: config.paths.uploads,
-      // Nom aléatoire : jamais le nom fourni par le navigateur.
       filename: (request, file, callback) => {
         callback(null, `${Date.now()}-${crypto.randomBytes(8).toString('hex')}${EXTENSIONS[file.mimetype]}`)
       },

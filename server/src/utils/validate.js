@@ -1,12 +1,5 @@
 import { HttpError } from './http.js'
 
-/**
- * Validation minimale d'un corps de requête.
- *
- * Chaque champ du schéma décrit : type ('string' | 'text' | 'int' | 'bool' |
- * 'url' | 'email' | 'date' | 'ids'), required, max, min.
- * Retourne un objet ne contenant que les champs connus, nettoyés.
- */
 export function validate(body, schema, { partial = false } = {}) {
   const input = body && typeof body === 'object' ? body : {}
   const output = {}
@@ -17,7 +10,6 @@ export function validate(body, schema, { partial = false } = {}) {
     const missing = value === undefined || value === null || value === ''
 
     if (missing) {
-      // En mise à jour partielle, un champ absent est laissé tel quel.
       if (partial && value === undefined) continue
       if (rules.required) {
         errors[field] = 'Ce champ est obligatoire.'
@@ -91,7 +83,6 @@ function isValidDate(value) {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value)
 }
 
-/** Accepte les URL http(s) et les chemins locaux commençant par « / ». */
 function isSafeUrl(value) {
   if (value.startsWith('/') && !value.startsWith('//')) return true
   try {

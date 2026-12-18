@@ -20,7 +20,6 @@ export default function Dashboard() {
   const { data, error, reload } = useOutletContext()
 
   if (error) return <ErrorState error={error} onRetry={reload} />
-  // Juste après la connexion, les compteurs ne sont pas encore chargés.
   if (!data) return <Loading />
 
   return (
@@ -83,7 +82,6 @@ export default function Dashboard() {
 
 const PROVIDERS = { smtp: 'SMTP (Gmail)', resend: 'Resend' }
 
-/** État de l'envoi des messages de contact par e-mail, avec un bouton de test. */
 function MailPanel() {
   const { data } = useApi('/admin/mail')
   const [status, setStatus] = useState(null)

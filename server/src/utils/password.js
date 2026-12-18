@@ -1,9 +1,5 @@
-// Règle de mot de passe fort pour le compte administrateur.
-
-// Mots trop courants (ou liés au site) interdits dans le mot de passe
 const FORBIDDEN = ['password', 'motdepasse', 'admin', 'azerty', 'qwerty', '123456', 'portfolio', 'soleil', 'bonjour', 'zelda']
 
-/** Renvoie la liste des problèmes (vide si le mot de passe est assez fort). */
 export function passwordProblems(password, email = '') {
   const problems = []
   const value = String(password ?? '')

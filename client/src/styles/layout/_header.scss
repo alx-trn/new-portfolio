@@ -1,6 +1,5 @@
 @use '../abstracts' as *;
 
-// En-tête : « Portfolio » · navigation en texte · thème + accès admin
 .site-header {
   position: sticky;
   top: 0;
@@ -31,7 +30,6 @@
     @include focus-ring;
   }
 
-  // « Portfolio » suivi de la Triforce en guise de point
   &__brand-wrap {
     display: inline-flex;
     align-items: baseline;
@@ -42,7 +40,6 @@
       height: 8px;
       margin-left: 1px;
 
-      // Au repos, la Triforce a la couleur d'un petit point rose
       path {
         fill: var(--accent-2);
       }
@@ -129,7 +126,6 @@
   }
 }
 
-// Triforce : point final de « Portfolio » (easter egg)
 .triforce {
   display: inline-flex;
   width: 14px;

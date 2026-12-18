@@ -19,7 +19,6 @@ export async function queryOne(sql, params = []) {
   return rows[0] ?? null
 }
 
-/** Exécute `work(connection)` dans une transaction. */
 export async function transaction(work) {
   const connection = await pool.getConnection()
   try {

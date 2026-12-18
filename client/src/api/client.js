@@ -6,10 +6,6 @@ export class ApiError extends Error {
   }
 }
 
-/**
- * Appelle l'API Node.js. Les objets sont envoyés en JSON, les FormData tels quels.
- * Les cookies de session sont envoyés automatiquement (même origine).
- */
 export async function api(path, { method = 'GET', body, signal } = {}) {
   const options = { method, signal, credentials: 'same-origin', headers: {} }
 

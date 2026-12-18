@@ -21,10 +21,8 @@ const router = Router()
 router.use('/admin', requireAuth)
 
 const uploadUrl = (filename) => `/uploads/${filename}`
-// Seuls les fichiers téléversés (/uploads/…) sont supprimés du disque, jamais une adresse externe.
 const removeLocal = (link) => (link?.startsWith('/uploads/') ? removeUpload(link) : undefined)
 
-// Tableau de bord ---------------------------------------------------------
 router.get('/admin/dashboard', async (request, response) => {
   const counts = await queryOne(`
     SELECT
@@ -42,7 +40,6 @@ router.get('/admin/dashboard', async (request, response) => {
   response.json({ stats, latestMessages, user: request.user })
 })
 
-// Projets -----------------------------------------------------------------
 const projectSchema = {
   title: { type: 'string', required: true, max: 150 },
   description: { type: 'text' },
@@ -76,7 +73,6 @@ async function saveProject(connection, id, data, userId) {
   let projectId = id
 
   if (id === null) {
-    // Association « Publie » : le projet est publié par l'utilisateur connecté.
     const [result] = await connection.execute(
       `INSERT INTO projet (${keys.map((key) => projectColumns[key]).join(', ')}, utilisateur_id)
        VALUES (${keys.map(() => '?').join(', ')}, ?)`,
@@ -124,14 +120,12 @@ router.put('/admin/projects/:id', async (request, response) => {
 router.delete('/admin/projects/:id', async (request, response) => {
   const id = parseId(request.params.id)
   const images = await query('SELECT chemin FROM image WHERE projet_id = ?', [id])
-  // Les images et les liens (labels, compétences) sont supprimés en cascade.
   const result = await query('DELETE FROM projet WHERE id_projet = ?', [id])
   if (result.affectedRows === 0) throw notFound('Projet')
   await Promise.all(images.map((image) => removeLocal(image.chemin)))
   response.status(204).end()
 })
 
-// Captures automatiques du site en ligne d'un projet -----------------------------
 router.post('/admin/projects/:id/screenshots', async (request, response) => {
   const id = parseId(request.params.id)
   const project = await getProject(id)
@@ -149,7 +143,6 @@ router.post('/admin/projects/:id/screenshots', async (request, response) => {
   response.json(await getProject(id))
 })
 
-// Catégories, compétences, labels ---------------------------------------
 router.use(
   crudRouter({
     path: '/admin/categories',
@@ -192,7 +185,6 @@ router.use(
   }),
 )
 
-// Images (association « Contient » : chaque image appartient à un projet) --
 const IMAGE_SELECT = `i.id_image AS id, i.chemin AS url, i.alt, i.projet_id AS projectId, p.titre AS projectTitle
   FROM image i JOIN projet p ON p.id_projet = i.projet_id`
 
@@ -248,7 +240,6 @@ router.delete('/admin/images/:id', async (request, response) => {
   response.status(204).end()
 })
 
-// Profil (table utilisateur) -------------------------------------------------
 const profileSchema = {
   firstName: { type: 'string', required: true, max: 100 },
   lastName: { type: 'string', required: true, max: 100 },
@@ -271,7 +262,6 @@ const profileColumns = {
   cvLink: 'lien_cv',
 }
 
-// L'administrateur connecté modifie son propre profil.
 async function getProfileOf(userId) {
   const row = await queryOne(
     `SELECT id_utilisateur AS id, prenom AS firstName, nom AS lastName, email, image_profil AS avatarUrl,
@@ -326,7 +316,6 @@ router.delete('/admin/profile/cv', async (request, response) => {
   response.json(await getProfileOf(request.user.id))
 })
 
-// Messages de contact (reçus par l'utilisateur connecté) ---------------------
 router.get('/admin/messages', async (request, response) => {
   response.json(
     await query(
@@ -346,7 +335,6 @@ router.delete('/admin/messages/:id', async (request, response) => {
   response.status(204).end()
 })
 
-// Envoi des e-mails de contact : état et e-mail de test ---------------------
 router.get('/admin/mail', (request, response) => {
   response.json({ provider: mailProvider(), to: config.mail.to || null })
 })
@@ -357,7 +345,6 @@ router.post('/admin/mail/test', async (request, response) => {
   response.json({ ok: true, to: config.mail.to })
 })
 
-// Double authentification (code à 6 chiffres) ---------------------------------
 const codeSchema = { code: { type: 'string', required: true, max: 10 } }
 
 router.get('/admin/2fa', (request, response) => {
