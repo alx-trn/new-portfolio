@@ -6,7 +6,6 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import Field from './Field.jsx'
 import { uploadAvatar as sendAvatar } from './upload.js'
 
-// Colonnes de la table utilisateur (hors mot de passe et CV).
 const FIELDS = ['firstName', 'lastName', 'email', 'about', 'githubUrl', 'linkedinUrl', 'avatarUrl']
 
 export default function AdminProfile() {
@@ -161,7 +160,6 @@ function ProfileEditor({ profile }) {
   )
 }
 
-/** Activation / désactivation de la double authentification (code à 6 chiffres). */
 function TwoFactorPanel() {
   const status = useApi('/admin/2fa')
   const [setup, setSetup] = useState(null)

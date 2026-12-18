@@ -22,7 +22,6 @@ router.get('/portfolio', async (request, response) => {
     profile: toPublicProfile(owner),
     skills,
     categories,
-    // Les projets les plus récents (par date de réalisation)
     latestProjects: projects.slice(0, 3),
     projectCount: projects.length,
   })
@@ -43,7 +42,6 @@ router.get('/projects/:id', async (request, response) => {
 router.get('/cv', async (request, response) => {
   const { cvLink, fullName } = await getOwner()
   if (!cvLink) throw notFound('CV')
-  // lien_cv peut pointer vers un fichier téléversé (/uploads/…) ou vers une adresse externe.
   if (/^https?:\/\//i.test(cvLink)) {
     response.redirect(cvLink)
     return
@@ -69,7 +67,6 @@ const contactLimiter = rateLimit({
 })
 
 router.post('/contact', contactLimiter, async (request, response) => {
-  // Champ « website » invisible : rempli uniquement par les robots.
   if (request.body?.website) {
     response.status(201).json({ ok: true })
     return
@@ -79,18 +76,15 @@ router.post('/contact', contactLimiter, async (request, response) => {
     email: { type: 'email', required: true, max: 255 },
     message: { type: 'text', required: true, max: 5000 },
   })
-  // Le message est reçu par le propriétaire du portfolio (association « Recoit »).
   const { id: ownerId } = await getOwner()
   if (!ownerId) throw new HttpError(503, 'Le portfolio n’a pas encore d’utilisateur : lancez npm run create-admin.')
 
-  // 1. Le message est toujours enregistré (visible dans Administration → Messages).
   await query('INSERT INTO message (nom, email, contenu, utilisateur_id) VALUES (?, ?, ?, ?)', [
     data.name,
     data.email,
     data.message,
     ownerId,
   ])
-  // 2. Une copie est envoyée par e-mail si l'API est configurée ; un échec n'empêche pas l'enregistrement.
   void sendContactEmail(data)
   response.status(201).json({ ok: true })
 })

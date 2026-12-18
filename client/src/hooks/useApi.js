@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api/client.js'
 
-/** Charge `path` au montage et à chaque changement ; `reload()` relance la requête. */
 export function useApi(path) {
   const [state, setState] = useState({ data: null, error: null, loading: true })
   const [version, setVersion] = useState(0)

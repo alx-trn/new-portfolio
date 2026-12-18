@@ -3,19 +3,6 @@ import { query, queryOne } from '../../db.js'
 import { notFound, parseId } from '../../utils/http.js'
 import { validate } from '../../utils/validate.js'
 
-/**
- * Crée les routes GET / POST / PUT / DELETE d'une table simple.
- *
- * @param {object} options
- * @param {string} options.path     Chemin de base, ex. « /categories ».
- * @param {string} options.table    Nom de la table MySQL.
- * @param {string} options.idColumn Clé primaire, ex. « id_categorie ».
- * @param {string} options.select   Colonnes renvoyées (avec alias éventuels).
- * @param {string} options.orderBy  Tri de la liste.
- * @param {object} options.schema   Schéma de validation (clés = champs JSON).
- * @param {object} options.columns  Correspondance champ JSON → colonne SQL.
- * @param {string} options.label    Nom affiché dans les erreurs.
- */
 export function crudRouter({ path, table, idColumn, select, orderBy, schema, columns, label }) {
   const router = Router()
   const findOne = (id) => queryOne(`SELECT ${select} FROM ${table} WHERE ${idColumn} = ?`, [id])

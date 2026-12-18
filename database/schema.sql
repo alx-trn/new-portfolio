@@ -1,21 +1,6 @@
--- =====================================================================
---  Portfolio — schéma de la base de données (MySQL 8 / MariaDB 10.6+)
---  Conforme au MCD / MLD / MPD du projet :
---    Utilisateur, Projet, Image, Competence, Categorie, Message, Label,
---    Projet_Label, Projet_Competence.
---
---  Dans phpMyAdmin : cliquez d'abord sur VOTRE base dans la colonne de
---  gauche (ex. « new-portfolio »), puis onglet « Importer » > ce fichier.
---  Les tables sont créées dans la base sélectionnée.
---  Le nom de la base doit être le même que DB_NAME dans server/.env.
---
---  ATTENTION : l'import supprime les tables existantes et leurs données.
--- =====================================================================
-
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
--- Tables du modèle
 DROP TABLE IF EXISTS projet_competence;
 DROP TABLE IF EXISTS projet_label;
 DROP TABLE IF EXISTS image;
@@ -26,7 +11,6 @@ DROP TABLE IF EXISTS competence;
 DROP TABLE IF EXISTS categorie;
 DROP TABLE IF EXISTS utilisateur;
 
--- Anciennes tables (versions précédentes du portfolio)
 DROP TABLE IF EXISTS project_labels;
 DROP TABLE IF EXISTS project_images;
 DROP TABLE IF EXISTS images;
@@ -41,9 +25,6 @@ DROP TABLE IF EXISTS users;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
--- Utilisateur ------------------------------------------------------------
--- Le propriétaire du portfolio : ses informations de profil et son compte
--- d'administration (mot_de_passe = empreinte bcrypt, jamais le mot de passe).
 CREATE TABLE utilisateur (
   id_utilisateur INT          NOT NULL AUTO_INCREMENT,
   nom            VARCHAR(100) NOT NULL,
@@ -59,7 +40,6 @@ CREATE TABLE utilisateur (
   UNIQUE KEY uq_utilisateur_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Categorie --------------------------------------------------------------
 CREATE TABLE categorie (
   id_categorie INT          NOT NULL AUTO_INCREMENT,
   nom          VARCHAR(100) NOT NULL,
@@ -67,7 +47,6 @@ CREATE TABLE categorie (
   UNIQUE KEY uq_categorie_nom (nom)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Competence -------------------------------------------------------------
 CREATE TABLE competence (
   id_competence INT          NOT NULL AUTO_INCREMENT,
   nom           VARCHAR(100) NOT NULL,
@@ -76,7 +55,6 @@ CREATE TABLE competence (
   UNIQUE KEY uq_competence_nom (nom)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Label ------------------------------------------------------------------
 CREATE TABLE label (
   id_label INT          NOT NULL AUTO_INCREMENT,
   nom      VARCHAR(100) NOT NULL,
@@ -84,15 +62,12 @@ CREATE TABLE label (
   UNIQUE KEY uq_label_nom (nom)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Projet -----------------------------------------------------------------
--- Publie   : un projet est publié par 1 et 1 seul utilisateur (1,1).
--- Appartient : un projet appartient à 1 et 1 seule catégorie (1,1).
 CREATE TABLE projet (
   id_projet        INT          NOT NULL AUTO_INCREMENT,
   titre            VARCHAR(150) NOT NULL,
   description      TEXT         NULL,
   lien_github      VARCHAR(255) NULL,
-  lien_site        VARCHAR(255) NULL, -- site en ligne (ajout au MPD d'origine)
+  lien_site        VARCHAR(255) NULL,
   date_realisation DATE         NULL,
   utilisateur_id   INT          NOT NULL,
   categorie_id     INT          NOT NULL,
@@ -105,8 +80,6 @@ CREATE TABLE projet (
     REFERENCES categorie (id_categorie) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Image ------------------------------------------------------------------
--- Contient : une image appartient à 1 et 1 seul projet (1,1).
 CREATE TABLE image (
   id_image  INT          NOT NULL AUTO_INCREMENT,
   chemin    VARCHAR(255) NOT NULL,
@@ -118,8 +91,6 @@ CREATE TABLE image (
     REFERENCES projet (id_projet) ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Message ----------------------------------------------------------------
--- Recoit : un message est reçu par 1 et 1 seul utilisateur (1,1).
 CREATE TABLE message (
   id_message     INT          NOT NULL AUTO_INCREMENT,
   nom            VARCHAR(100) NOT NULL,
@@ -133,7 +104,6 @@ CREATE TABLE message (
     REFERENCES utilisateur (id_utilisateur) ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Projet_Label (association « Associe », 0,N — 0,N) ----------------------
 CREATE TABLE projet_label (
   projet_id INT NOT NULL,
   label_id  INT NOT NULL,
@@ -145,7 +115,6 @@ CREATE TABLE projet_label (
     REFERENCES label (id_label) ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Projet_Competence (association « Utilise », 0,N — 0,N) ----------------
 CREATE TABLE projet_competence (
   projet_id     INT NOT NULL,
   competence_id INT NOT NULL,

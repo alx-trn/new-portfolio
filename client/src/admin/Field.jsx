@@ -1,4 +1,3 @@
-/** Champ de formulaire de l'administration (input, textarea, select, checkbox). */
 export default function Field({ label, name, error, hint, as = 'input', optional, children, ...props }) {
   const id = `field-${name}`
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined

@@ -16,7 +16,6 @@ export default function Header({ theme, onToggleTheme }) {
   const [scrolled, setScrolled] = useState(false)
   const themeClicks = useRef([])
 
-  // Easter egg : 3 clics rapides sur le bouton de thème font tomber la lune
   const onThemeClick = () => {
     onToggleTheme()
     const now = Date.now()
@@ -37,7 +36,6 @@ export default function Header({ theme, onToggleTheme }) {
   return (
     <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
       <div className="container site-header__inner">
-        {/* La Triforce sert de point final à « Portfolio » (easter egg) */}
         <span className="site-header__brand-wrap">
           <Link to="/" className="site-header__brand">
             Portfolio

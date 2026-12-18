@@ -1,9 +1,5 @@
-// Jetons de design — minimaliste : blanc, violet et rose en dégradés doux ----
-// Thème clair par défaut ; le thème sombre redéfinit les variables CSS.
-
-// Clair
-$paper: #ece6f2; // fond moins lumineux, teinté violet-rose
-$paper-raised: #f5f1f7; // cartes : légèrement assombries
+$paper: #ece6f2;
+$paper-raised: #f5f1f7;
 $paper-sunken: #e8e1ef;
 $ink: #2b2238;
 $ink-muted: #6f6680;
@@ -12,7 +8,6 @@ $line-strong: #cbbcd9;
 $violet: #7f5ae0;
 $pink: #e2709f;
 
-// Sombre
 $night: #15111d;
 $night-raised: #1d1828;
 $night-sunken: #261f33;
@@ -27,13 +22,11 @@ $color-success: #4f9a7a;
 $color-warning: #d99a1e;
 $color-danger: #c4506a;
 
-// Typographie
 $font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 $font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
 $font-serif: $font-display;
 $font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, monospace;
 
-// Points de rupture
 $breakpoints: (
   sm: 576px,
   md: 768px,
@@ -41,7 +34,6 @@ $breakpoints: (
   xl: 1280px,
 );
 
-// Espacements, rayons, animations
 $radius-sm: 6px;
 $radius-md: 10px;
 $radius-lg: 16px;

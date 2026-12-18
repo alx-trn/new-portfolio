@@ -1,11 +1,3 @@
-// Crée (ou met à jour) le compte de l'utilisateur propriétaire du portfolio.
-// Usage : npm run create-admin -- admin@exemple.fr "MotDePasseSolide" [prénom] [nom]
-//    ou : npm run create-admin   (les valeurs sont alors demandées)
-//
-// - Si l'e-mail existe déjà, seul le mot de passe est changé.
-// - Sinon, si les données de démonstration ont créé un utilisateur sans mot de passe,
-//   ce compte est repris (nouvel e-mail + mot de passe).
-// - Sinon, un nouvel utilisateur est créé.
 import readline from 'node:readline/promises'
 import bcrypt from 'bcryptjs'
 import { pool, query } from '../db.js'

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 
-/** Nombre qui compte de 0 à `value` quand il apparaît à l'écran. */
 export default function Counter({ value, duration = 1200 }) {
   const ref = useRef(null)
   const [shown, setShown] = useState(0)
@@ -18,7 +17,6 @@ export default function Counter({ value, duration = 1200 }) {
       const start = performance.now()
       const step = (now) => {
         const progress = Math.min(1, (now - start) / duration)
-        // Démarrage rapide, fin en douceur
         setShown(Math.round(value * (1 - (1 - progress) ** 3)))
         if (progress < 1) frame = requestAnimationFrame(step)
       }

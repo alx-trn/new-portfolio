@@ -1,4 +1,3 @@
-/** Affiche un texte brut en paragraphes (séparés par une ligne vide). */
 export default function Paragraphs({ text, className = 'prose' }) {
   const paragraphs = String(text ?? '')
     .split(/\n\s*\n/)

@@ -1,18 +1,11 @@
 import nodemailer from 'nodemailer'
 import { config } from '../config.js'
 
-// Envoi des messages de contact par e-mail. Deux possibilités (voir server/.env.example) :
-//  - SMTP (par exemple Gmail avec un mot de passe d'application) : SMTP_USER + SMTP_PASS ;
-//  - API Resend : RESEND_API_KEY.
-// Sans configuration, l'envoi est ignoré : le message reste enregistré en base.
-
 const escapeHtml = (value) =>
   String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char])
 
-// Empêche l'injection de retours à la ligne dans l'objet du mail.
 const oneLine = (value) => String(value ?? '').replace(/[\r\n]+/g, ' ').trim()
 
-/** Moyen d'envoi configuré : 'smtp', 'resend' ou null. */
 export function mailProvider() {
   if (!config.mail.to) return null
   if (config.mail.smtp.user && config.mail.smtp.pass) return 'smtp'
@@ -26,7 +19,6 @@ export function isMailerConfigured() {
 
 function sender() {
   if (config.mail.from) return config.mail.from
-  // Gmail impose d'envoyer depuis l'adresse du compte connecté
   if (mailProvider() === 'smtp') return `Portfolio <${config.mail.smtp.user}>`
   return 'Portfolio <onboarding@resend.dev>'
 }
@@ -75,10 +67,6 @@ Répondez directement à cet e-mail pour écrire à ${name}.`,
   }
 }
 
-/**
- * Envoie un e-mail avec le moyen configuré.
- * Ne lève jamais d'erreur : renvoie { ok: true } ou { ok: false, error }.
- */
 export async function sendMail(message) {
   const provider = mailProvider()
   if (!provider) return { ok: false, error: 'Envoi d’e-mails non configuré (voir server/.env).' }
@@ -115,7 +103,6 @@ export async function sendMail(message) {
   }
 }
 
-/** Envoie le message de contact par e-mail. Renvoie true/false, sans lever d'erreur. */
 export async function sendContactEmail(contact) {
   if (!isMailerConfigured()) return false
   const result = await sendMail(buildContactEmail(contact))
@@ -123,7 +110,6 @@ export async function sendContactEmail(contact) {
   return result.ok
 }
 
-/** E-mail de test envoyé depuis l'administration. */
 export function buildTestEmail() {
   return {
     from: sender(),

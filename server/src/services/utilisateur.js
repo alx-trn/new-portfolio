@@ -1,6 +1,5 @@
 import { query, queryOne } from '../db.js'
 
-// Le portfolio présente un seul utilisateur : le premier de la table (le propriétaire).
 const PROFILE_COLUMNS = `id_utilisateur AS id, nom AS lastName, prenom AS firstName, email,
   image_profil AS avatarUrl, description AS about, lien_cv AS cvLink,
   lien_github AS githubUrl, lien_linkedin AS linkedinUrl`
@@ -19,7 +18,6 @@ export async function getOwner() {
   return profile
 }
 
-/** Profil visible par tous : sans e-mail de connexion ni chemin du fichier CV. */
 export function toPublicProfile({ email, cvLink, ...profile }) {
   return { ...profile, hasCv: Boolean(cvLink) }
 }

@@ -1,4 +1,3 @@
-// Petites icônes SVG en ligne (traits 1.75px, 24×24).
 const PATHS = {
   arrowRight: <path d="M5 12h14M13 6l6 6-6 6" />,
   arrowUpRight: <path d="M7 17 17 7M8 7h9v9" />,

@@ -3,7 +3,7 @@ import { Navigate, NavLink, Outlet, useLocation } from 'react-router'
 import Icon from '../components/Icon.jsx'
 import { Spotlight } from '../components/Secrets.jsx'
 import { Loading } from '../components/States.jsx'
-import { useAuth } from '../context/AuthContext.jsx'
+import { useAuth } from '../hooks/useAuth.js'
 import { useApi } from '../hooks/useApi.js'
 import { useTheme } from '../hooks/useTheme.js'
 
@@ -27,7 +27,6 @@ export default function AdminLayout() {
   const { reload } = dashboard
 
   useEffect(() => {
-    // Rafraîchit les compteurs (messages…) à chaque changement de page.
     if (user) reload()
   }, [location.pathname, user, reload])
 

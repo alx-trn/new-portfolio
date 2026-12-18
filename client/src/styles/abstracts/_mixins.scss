@@ -71,7 +71,6 @@
   overflow: hidden;
 }
 
-// Petit sur-titre en capitales espacées
 @mixin label {
   font-family: $font-body;
   font-size: 0.72rem;
@@ -81,12 +80,10 @@
   color: var(--text-muted);
 }
 
-// Compatibilité avec les écrans d'administration
 @mixin eyebrow {
   @include label;
 }
 
-// Grand titre
 @mixin display($size) {
   font-family: $font-display;
   font-size: $size;
@@ -95,7 +92,6 @@
   letter-spacing: -0.02em;
 }
 
-// Texte rempli par le dégradé violet → rose
 @mixin gradient-text {
   background: var(--gradient);
   -webkit-background-clip: text;
@@ -103,7 +99,6 @@
   color: transparent;
 }
 
-// Carte : surface claire, bord fin, coins arrondis
 @mixin panel {
   background: var(--surface);
   border: 1px solid var(--border);

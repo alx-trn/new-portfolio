@@ -6,7 +6,6 @@ import { useApi } from '../hooks/useApi.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { uploadImage } from './upload.js'
 
-// Chaque image appartient à un projet (association « Contient »).
 export default function AdminImages() {
   useDocumentTitle('Images')
   const images = useApi('/admin/images')

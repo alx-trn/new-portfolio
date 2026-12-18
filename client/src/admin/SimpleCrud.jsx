@@ -5,12 +5,6 @@ import { useApi } from '../hooks/useApi.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import Field from './Field.jsx'
 
-/**
- * Écran générique liste + formulaire pour une ressource simple
- * (catégories, labels, compétences).
- *
- * fields : [{ name, label, type, default, render? , ...props }]
- */
 export default function SimpleCrud({ title, endpoint, fields, columns, itemName }) {
   useDocumentTitle(title)
   const { data, error, loading, reload } = useApi(endpoint)

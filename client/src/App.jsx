@@ -30,7 +30,6 @@ export default function App() {
             <Route path="*" element={<NotFound />} />
           </Route>
 
-          {/* La session n'est vérifiée que dans l'espace d'administration. */}
           <Route
             element={
               <AuthProvider>

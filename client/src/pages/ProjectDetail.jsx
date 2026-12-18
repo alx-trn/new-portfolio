@@ -28,7 +28,6 @@ export default function ProjectDetail() {
     ...image,
     alt: image.alt || `Capture ${index + 1} de ${project.title}`,
   }))
-  // La première image sert de couverture ; les suivantes forment la galerie.
   const gallery = images.slice(1)
 
   return (

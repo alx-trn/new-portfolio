@@ -1,6 +1,5 @@
 @use '../abstracts' as *;
 
-// Masque d'accès à l'administration : en gris au repos, en couleurs au survol
 .mask-link {
   display: inline-grid;
   place-items: center;
@@ -28,7 +27,6 @@
     animation: mask-wobble 0.8s $ease-out;
   }
 
-  // Au clic : le masque tournoie et grandit avant d'ouvrir l'administration
   &.is-opening .mask {
     filter: none;
     opacity: 1;
@@ -131,7 +129,6 @@
   }
 }
 
-// Variante « point » : le masque remplace le point final du nom en haut de page
 .mask-link--dot {
   width: 0.24em;
   height: 0.24em;

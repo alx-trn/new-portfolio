@@ -1,20 +1,17 @@
 @use '../abstracts' as *;
 
-// Accueil — mise en page large : chaque section a son titre à gauche, son contenu à droite
 .home {
   display: grid;
   gap: clamp(28px, 4vw, 40px);
   padding-top: clamp(40px, 7vw, 96px);
 }
 
-// Présentation : nom très grand sur toute la largeur, puis deux colonnes -----
 .intro {
   display: grid;
   gap: clamp(28px, 4vw, 48px);
   margin-bottom: clamp(24px, 4vw, 56px);
 
   &__name {
-    // Grand, mais sans écraser le reste de la page (environ 3/4 de la largeur)
     @include display(min(17vw, 15.5rem));
     line-height: 0.8;
     letter-spacing: -0.035em;
@@ -22,7 +19,6 @@
     margin-left: -0.04em;
     cursor: default;
     user-select: none;
-    // Parallaxe pilotée par le défilement (voir Home.jsx)
     transform: translateY(var(--parallax, 0));
     opacity: var(--fade, 1);
     will-change: transform;
@@ -116,7 +112,6 @@
   }
 }
 
-// Les lettres du nom montent une à une au chargement
 .intro__name .wave__letter {
   animation: letter-in 0.7s $ease-out both;
   animation-delay: calc(var(--i) * 45ms + 80ms);
@@ -136,14 +131,12 @@
   }
 }
 
-// Sections ----------------------------------------------------------------------
 .block {
   display: grid;
   gap: 24px;
   padding: clamp(24px, 4vw, 52px);
   border: 1px solid var(--border);
   border-radius: $radius-xl;
-  // La teinte est passée au fond de page ; la carte est unie et légèrement assombrie
   background: var(--card);
   scroll-margin-top: calc(#{$header-height} + 24px);
 
@@ -152,7 +145,6 @@
     gap: 56px;
   }
 
-  // En-tête de section (titre + sous-titre) : reste en haut de sa carte
   &__head {
     align-self: start;
   }
@@ -207,7 +199,6 @@
     margin-top: 20px;
   }
 
-  // Bloc contact : phrase courte, grande adresse e-mail, liens secondaires
   &__contact {
     display: grid;
     gap: 18px;
@@ -260,7 +251,6 @@
   }
 }
 
-// Compétences : trois colonnes, une par niveau ---------------------------------
 .skills {
   display: grid;
   gap: 40px;
@@ -296,7 +286,6 @@
       font-size: 1.02rem;
       transition: transform $duration $ease-out, color $duration-fast;
 
-      // Petit losange devant chaque compétence
       &::before {
         content: '';
         position: absolute;
@@ -321,7 +310,6 @@
     }
   }
 
-  // Les compétences d'un groupe apparaissent l'une après l'autre
   &__group.reveal li {
     opacity: 0;
     transform: translateX(-8px);
@@ -337,8 +325,6 @@
   }
 }
 
-
-// Première phrase de l'À propos : les mots se dévoilent un à un
 .words {
   span {
     display: inline-block;

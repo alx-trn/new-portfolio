@@ -12,7 +12,6 @@ import { useReveal } from '../hooks/useReveal.js'
 import { useHeartClicks } from '../hooks/useHeartClicks.js'
 import { AVAILABILITY, CONTACT_EMAIL, JOB_TITLE, SITE_NAME, TAGLINE } from '../site.js'
 
-// Ordre d'affichage des niveaux de compétence (les autres viennent après).
 const LEVELS = ['Avancé', 'Intermédiaire', 'Notions']
 
 function groupByLevel(skills) {
@@ -32,7 +31,6 @@ export default function Home() {
   const revealRef = useReveal(data)
   const introRef = useRef(null)
 
-  // Parallaxe : le haut de page glisse plus lentement et s'estompe au défilement
   useEffect(() => {
     const intro = introRef.current
     if (!intro || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
@@ -65,7 +63,6 @@ export default function Home() {
       <section className="intro" aria-labelledby="intro-name" ref={introRef}>
         <h1 className="intro__name" id="intro-name" onClick={onNameClick}>
           <WaveText text={name} />
-          {/* Le masque de Majora sert de point final au nom (accès à l'administration) */}
           <MajoraMask variant="dot" />
         </h1>
         <div className="intro__grid">
@@ -214,7 +211,6 @@ export default function Home() {
   )
 }
 
-/** À propos : la première phrase se dévoile mot à mot, le reste apparaît ensuite. */
 function About({ text }) {
   const [first, ...rest] = String(text).split(/\n\s*\n/)
   return (
@@ -231,7 +227,6 @@ function About({ text }) {
   )
 }
 
-/** Titre de section : numéro, intitulé et courte phrase d'introduction. */
 function BlockTitle({ index, title, subtitle }) {
   return (
     <div className="block__head reveal">

@@ -5,7 +5,6 @@ export function notFoundHandler(request, response) {
   response.status(404).json({ error: 'Route API introuvable.' })
 }
 
-// eslint-disable-next-line no-unused-vars
 export function errorHandler(error, request, response, next) {
   if (error instanceof HttpError) {
     response.status(error.status).json({ error: error.message, details: error.details })

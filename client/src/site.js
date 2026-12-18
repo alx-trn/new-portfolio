@@ -1,5 +1,3 @@
-// Textes fixes du site (ils ne sont pas stockés en base de données).
-// Modifiez-les ici si besoin.
 export const SITE_NAME = 'alex tiron'
 export const JOB_TITLE = 'Étudiant développeur web full-stack'
 export const TAGLINE =

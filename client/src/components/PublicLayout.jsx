@@ -16,7 +16,6 @@ export default function PublicLayout() {
     window.scrollTo(0, 0)
   }, [pathname])
 
-  // Easter egg : taper « soleil » échange le jour et la nuit
   useEffect(() => {
     window.addEventListener(THEME_EVENT, toggle)
     return () => window.removeEventListener(THEME_EVENT, toggle)
@@ -31,7 +30,6 @@ export default function PublicLayout() {
       </a>
       <Header theme={theme} onToggleTheme={toggle} />
       <main id="contenu" className="app__main">
-        {/* La clé relance l'animation d'entrée à chaque changement de page. */}
         <div className="page-enter" key={pathname}>
           <Outlet context={portfolio} />
         </div>

@@ -18,15 +18,11 @@ import { validate } from '../utils/validate.js'
 
 const router = Router()
 
-// Empreinte factice : la vérification prend le même temps que l'e-mail existe ou non.
 const DUMMY_HASH = bcrypt.hashSync('dummy-password', 12)
 
-// Le « ticket » prouve que le mot de passe est bon en attendant le code à 6 chiffres.
-// Il est signé avec une clé différente de celle des sessions : il ne peut pas servir de session.
 const TICKET_SECRET = `${config.jwtSecret}:double-authentification`
-const TICKET_DURATION = 5 * 60 // 5 minutes
+const TICKET_DURATION = 5 * 60
 
-// Limite par adresse IP (en plus du verrouillage par compte)
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
@@ -57,7 +53,6 @@ function openSession(response, user) {
   response.json({ user: { id: user.id, email: user.email } })
 }
 
-// Étape 1 : e-mail + mot de passe
 router.post('/auth/login', loginLimiter, async (request, response) => {
   const { email, password } = validate(request.body, {
     email: { type: 'email', required: true },
@@ -70,7 +65,6 @@ router.post('/auth/login', loginLimiter, async (request, response) => {
     'SELECT id_utilisateur AS id, email, mot_de_passe AS passwordHash FROM utilisateur WHERE email = ?',
     [normalizedEmail],
   )
-  // Un compte sans mot de passe (données de démonstration) ne peut pas se connecter.
   const valid = await bcrypt.compare(password, user?.passwordHash || DUMMY_HASH)
   if (!user?.passwordHash || !valid) failure(normalizedEmail, 'E-mail ou mot de passe incorrect.')
 
@@ -82,7 +76,6 @@ router.post('/auth/login', loginLimiter, async (request, response) => {
   openSession(response, user)
 })
 
-// Étape 2 (si la double authentification est activée) : code à 6 chiffres
 router.post('/auth/login/code', loginLimiter, async (request, response) => {
   const { ticket, code } = validate(request.body, {
     ticket: { type: 'string', required: true, max: 2000 },
@@ -104,7 +97,6 @@ router.post('/auth/logout', (request, response) => {
   response.json({ ok: true })
 })
 
-// Renvoie `user: null` (et non une erreur) quand personne n'est connecté.
 router.get('/auth/me', (request, response) => {
   response.json({ user: readSession(request) })
 })

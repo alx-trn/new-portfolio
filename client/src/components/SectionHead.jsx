@@ -1,4 +1,3 @@
-/** En-tête de section : sur-titre en dégradé, titre et lien facultatif à droite. */
 export default function SectionHead({ eyebrow, title, children }) {
   return (
     <div className="section-head">

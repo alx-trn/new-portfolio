@@ -1,8 +1,3 @@
-// Outils de secours pour la sécurité de l'administration (à lancer sur le serveur).
-//   npm run security -- unlock [email]   débloque un compte verrouillé (ou tous)
-//   npm run security -- disable-2fa      désactive la double authentification
-//                                        (téléphone perdu, appli supprimée…)
-//   npm run security -- status           affiche l'état actuel
 import { disableTwoFactor, lockRemaining, twoFactorEnabled, unlock } from '../services/security.js'
 
 const [command, email] = process.argv.slice(2)
