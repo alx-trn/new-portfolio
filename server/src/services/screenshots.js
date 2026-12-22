@@ -4,12 +4,14 @@ import fs from 'node:fs/promises'
 import net from 'node:net'
 import { uploadPath } from '../middleware/upload.js'
 import { HttpError } from '../utils/http.js'
+import { slugify } from '../utils/slug.js'
 
 const SHOTS = [
-  { label: 'page d’accueil (ordinateur)', viewport: { width: 1440, height: 900, deviceScaleFactor: 1 }, scroll: 0 },
-  { label: 'suite de la page (ordinateur)', viewport: { width: 1440, height: 900, deviceScaleFactor: 1 }, scroll: 900 },
+  { label: 'page d’accueil (ordinateur)', name: 'accueil-ordinateur', viewport: { width: 1440, height: 900, deviceScaleFactor: 1 }, scroll: 0 },
+  { label: 'suite de la page (ordinateur)', name: 'suite-ordinateur', viewport: { width: 1440, height: 900, deviceScaleFactor: 1 }, scroll: 900 },
   {
     label: 'version mobile',
+    name: 'mobile',
     viewport: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
     scroll: 0,
   },
@@ -53,7 +55,7 @@ async function loadPuppeteer() {
   }
 }
 
-export async function captureSite(rawUrl) {
+export async function captureSite(rawUrl, title = '') {
   if (busy) throw new HttpError(429, 'Une capture est déjà en cours : réessayez dans quelques secondes.')
   const url = await assertPublicUrl(rawUrl)
   const puppeteer = await loadPuppeteer()
@@ -81,7 +83,7 @@ export async function captureSite(rawUrl) {
         await new Promise((resolve) => setTimeout(resolve, 600))
       }
 
-      const filename = `${Date.now()}-${crypto.randomBytes(8).toString('hex')}.webp`
+      const filename = `${[slugify(title, 50), shot.name].filter(Boolean).join('-')}-${crypto.randomBytes(4).toString('hex')}.webp`
       await page.screenshot({ path: uploadPath(filename), type: 'webp', quality: 82 })
       saved.push({ filename, label: shot.label })
     }

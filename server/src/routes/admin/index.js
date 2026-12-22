@@ -132,11 +132,11 @@ router.post('/admin/projects/:id/screenshots', async (request, response) => {
   if (!project) throw notFound('Projet')
   if (!project.siteUrl) throw new HttpError(422, 'Renseignez d’abord le lien du site en ligne.')
 
-  const shots = await captureSite(project.siteUrl)
+  const shots = await captureSite(project.siteUrl, project.title)
   for (const shot of shots) {
     await query('INSERT INTO image (chemin, alt, projet_id) VALUES (?, ?, ?)', [
       uploadUrl(shot.filename),
-      `${project.title} — ${shot.label}`.slice(0, 255),
+      `Capture d’écran du projet « ${project.title} » : ${shot.label}`.slice(0, 255),
       id,
     ])
   }
@@ -199,9 +199,11 @@ router.post('/admin/images', imageUpload.single('image'), async (request, respon
       alt: { type: 'string', max: 255, default: null },
       projectId: { type: 'int', min: 1, required: true },
     })
+    const project = await queryOne('SELECT titre FROM projet WHERE id_projet = ?', [data.projectId])
+    const alt = data.alt?.trim() || (project ? `Capture du projet ${project.titre}`.slice(0, 255) : null)
     const result = await query('INSERT INTO image (chemin, alt, projet_id) VALUES (?, ?, ?)', [
       uploadUrl(request.file.filename),
-      data.alt,
+      alt,
       data.projectId,
     ])
     response.status(201).json(await queryOne(`SELECT ${IMAGE_SELECT} WHERE i.id_image = ?`, [result.insertId]))

@@ -3,12 +3,14 @@ import { useSearchParams } from 'react-router'
 import ProjectRow from '../components/ProjectRow.jsx'
 import { ErrorState, Loading } from '../components/States.jsx'
 import { useApi } from '../hooks/useApi.js'
-import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
+import { useSeo } from '../hooks/useSeo.js'
 import { useReveal } from '../hooks/useReveal.js'
+import { projectsMeta } from '../seo.js'
+import { useSiteUrl } from '../ssr.js'
 
 export default function Projects() {
-  useDocumentTitle('Projets')
   const { data, error, loading, reload } = useApi('/projects')
+  useSeo(projectsMeta(useSiteUrl(), data))
   const [params, setParams] = useSearchParams()
   const active = params.get('categorie') ?? 'all'
 

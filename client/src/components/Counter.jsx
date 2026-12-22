@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 export default function Counter({ value, duration = 1200 }) {
   const ref = useRef(null)
-  const [shown, setShown] = useState(0)
+  const [shown, setShown] = useState(() => (typeof window === 'undefined' ? value : 0))
 
   useEffect(() => {
     const element = ref.current

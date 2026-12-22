@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 const STORAGE_KEY = 'portfolio-theme'
 
 function initialTheme() {
+  if (typeof window === 'undefined') return 'light'
   const saved = localStorage.getItem(STORAGE_KEY)
   if (saved === 'light' || saved === 'dark') return saved
   return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'

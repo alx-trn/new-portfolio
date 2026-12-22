@@ -7,10 +7,12 @@ import Paragraphs from '../components/Paragraphs.jsx'
 import ProjectRow from '../components/ProjectRow.jsx'
 import { WaveText } from '../components/Secrets.jsx'
 import { ErrorState, Loading } from '../components/States.jsx'
-import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
+import { useSeo } from '../hooks/useSeo.js'
 import { useReveal } from '../hooks/useReveal.js'
 import { useHeartClicks } from '../hooks/useHeartClicks.js'
+import { homeMeta } from '../seo.js'
 import { AVAILABILITY, CONTACT_EMAIL, JOB_TITLE, SITE_NAME, TAGLINE } from '../site.js'
+import { useSiteUrl } from '../ssr.js'
 
 const LEVELS = ['Avancé', 'Intermédiaire', 'Notions']
 
@@ -50,7 +52,8 @@ export default function Home() {
       cancelAnimationFrame(frame)
     }
   }, [data])
-  useDocumentTitle('')
+  const site = useSiteUrl()
+  useSeo(homeMeta(site, data))
 
   if (loading && !data) return <Loading />
   if (error) return <ErrorState error={error} onRetry={reload} />

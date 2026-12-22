@@ -195,6 +195,36 @@ Le serveur Node sert alors l’API **et** l’application React compilée sur le
 même port. Les fichiers envoyés (images, CV) sont stockés dans `server/uploads/`
 (à sauvegarder avec la base de données).
 
+`npm run build` compile aussi la version « serveur » des pages
+(`client/dist-ssr/`) : le serveur Node écrit le texte de chaque page publique
+directement dans le HTML envoyé (lisible par Google et par les aperçus de
+liens). L’hébergeur doit donc faire tourner Node.js, comme avant.
+
+## Référencement (SEO)
+
+Une fois le nom de domaine connu, ajoutez-le dans `server/.env` puis
+redémarrez le serveur :
+
+```
+SITE_URL=https://mon-domaine.fr
+```
+
+Cette adresse sert aux liens « officiels » de chaque page, au plan du site et
+aux aperçus de liens. En production, toute autre adresse (www ou non, http)
+redirige vers elle.
+
+| Élément | Où |
+| --- | --- |
+| Titres, descriptions, aperçus de liens, données structurées | `client/src/seo.js` |
+| Plan du site (mis à jour automatiquement avec les projets) | `/sitemap.xml` |
+| Consignes pour les robots | `/robots.txt` |
+| Image d’aperçu par défaut (1200 × 630) | `client/public/og-image.jpg` |
+| Icônes de l’onglet | `client/public/favicon.ico`, `favicon-32.png`, `apple-touch-icon.png` |
+
+L’image d’aperçu d’un projet est sa première image si elle est en PNG ou JPEG ;
+sinon l’image par défaut est utilisée. Les pages d’administration ne sont
+jamais indexées.
+
 ## Organisation
 
 ```

@@ -39,3 +39,10 @@ d’erreur : `{ "error": "message", "details": { "champ": "message" } }`.
 | POST, DELETE | `/admin/profile/cv` | Envoyer (multipart : `cv`, PDF 10 Mo max) / retirer le CV |
 | GET | `/admin/messages` | Messages reçus |
 | DELETE | `/admin/messages/:id` | Supprimer un message |
+
+## Hors API (référencement)
+
+| Méthode | Route | Rôle |
+| --- | --- | --- |
+| GET | `/sitemap.xml` | Plan du site : pages publiques et projets |
+| GET | `/robots.txt` | Consignes pour les robots, avec l’adresse du plan du site |

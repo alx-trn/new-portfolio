@@ -1,12 +1,25 @@
-import { useCallback, useEffect, useState } from 'react'
-import { api } from '../api/client.js'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { ApiError, api } from '../api/client.js'
+import { takeInitialData, useServerContext } from '../ssr.js'
+
+function initialState(entry) {
+  if (entry?.data) return { data: entry.data, error: null, loading: false }
+  if (entry?.error) return { data: null, error: new ApiError(entry.error.status, entry.error.message), loading: false }
+  return { data: null, error: null, loading: true }
+}
 
 export function useApi(path) {
-  const [state, setState] = useState({ data: null, error: null, loading: true })
+  const server = useServerContext()
+  const [state, setState] = useState(() => initialState(takeInitialData(server, path)))
   const [version, setVersion] = useState(0)
+  const primed = useRef(!state.loading)
 
   useEffect(() => {
     if (!path) return undefined
+    if (primed.current) {
+      primed.current = false
+      return undefined
+    }
     const controller = new AbortController()
     setState((previous) => ({ ...previous, loading: true, error: null }))
 
