@@ -4,6 +4,7 @@ import path from 'node:path'
 import multer from 'multer'
 import { config } from '../config.js'
 import { HttpError } from '../utils/http.js'
+import { slugify } from '../utils/slug.js'
 
 fs.mkdirSync(config.paths.uploads, { recursive: true })
 
@@ -16,12 +17,18 @@ const EXTENSIONS = {
   'application/pdf': '.pdf',
 }
 
+function originalName(name = '') {
+  const decoded = Buffer.from(name, 'latin1').toString('utf8')
+  return decoded.includes('\uFFFD') ? name : decoded
+}
+
 function createUploader(allowedTypes, maxSize) {
   return multer({
     storage: multer.diskStorage({
       destination: config.paths.uploads,
       filename: (request, file, callback) => {
-        callback(null, `${Date.now()}-${crypto.randomBytes(8).toString('hex')}${EXTENSIONS[file.mimetype]}`)
+        const base = slugify(path.parse(originalName(file.originalname)).name) || 'fichier'
+        callback(null, `${base}-${crypto.randomBytes(4).toString('hex')}${EXTENSIONS[file.mimetype]}`)
       },
     }),
     limits: { fileSize: maxSize, files: 1 },

@@ -11,8 +11,15 @@ if (isProduction && (jwtSecret.length < 32 || jwtSecret === 'change-me')) {
   throw new Error('JWT_SECRET doit être défini (32 caractères minimum) en production.')
 }
 
+const siteUrl = (process.env.SITE_URL ?? '').trim().replace(/\/+$/, '')
+
+if (siteUrl && !/^https?:\/\/[^/\s]+$/i.test(siteUrl)) {
+  throw new Error('SITE_URL doit être une adresse de la forme https://mon-domaine.fr (sans chemin).')
+}
+
 export const config = {
   isProduction,
+  siteUrl,
   port: Number(process.env.PORT ?? 3001),
   jwtSecret: jwtSecret || 'dev-only-secret-ne-pas-utiliser-en-production',
   sessionDuration: 60 * 60 * 8,
@@ -41,5 +48,6 @@ export const config = {
     uploads: path.join(serverRoot, 'uploads'),
     data: path.join(serverRoot, 'data'),
     clientDist: path.resolve(serverRoot, '..', 'client', 'dist'),
+    clientSsr: path.resolve(serverRoot, '..', 'client', 'dist-ssr', 'entry-server.js'),
   },
 }

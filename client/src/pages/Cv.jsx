@@ -1,10 +1,12 @@
 import { Link, useOutletContext } from 'react-router'
 import Icon from '../components/Icon.jsx'
 import { ErrorState, Loading } from '../components/States.jsx'
-import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
+import { useSeo } from '../hooks/useSeo.js'
+import { cvMeta } from '../seo.js'
+import { useSiteUrl } from '../ssr.js'
 
 export default function Cv() {
-  useDocumentTitle('CV')
+  useSeo(cvMeta(useSiteUrl()))
   const { data, error, loading, reload } = useOutletContext()
 
   return (

@@ -82,4 +82,14 @@
     max-width: 46ch;
     color: var(--text-muted);
   }
+
+  &__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px 28px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
 }

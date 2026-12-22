@@ -4,39 +4,25 @@ import { rateLimit } from 'express-rate-limit'
 import { query } from '../db.js'
 import { uploadPath } from '../middleware/upload.js'
 import { sendContactEmail } from '../services/mailer.js'
-import { getOwner, listCategories, listSkills, toPublicProfile } from '../services/utilisateur.js'
-import { getProject, getSiblings, listProjects } from '../services/projects.js'
+import { getOwner } from '../services/utilisateur.js'
+import { portfolioPayload, projectPayload, projectsPayload } from '../services/publicData.js'
 import { HttpError, notFound, parseId } from '../utils/http.js'
 import { validate } from '../utils/validate.js'
 
 const router = Router()
 
 router.get('/portfolio', async (request, response) => {
-  const [owner, skills, categories, projects] = await Promise.all([
-    getOwner(),
-    listSkills(),
-    listCategories(),
-    listProjects(),
-  ])
-  response.json({
-    profile: toPublicProfile(owner),
-    skills,
-    categories,
-    latestProjects: projects.slice(0, 3),
-    projectCount: projects.length,
-  })
+  response.json(await portfolioPayload())
 })
 
 router.get('/projects', async (request, response) => {
-  const [projects, categories] = await Promise.all([listProjects(), listCategories()])
-  response.json({ projects, categories })
+  response.json(await projectsPayload())
 })
 
 router.get('/projects/:id', async (request, response) => {
-  const id = parseId(request.params.id)
-  const project = await getProject(id)
-  if (!project) throw notFound('Projet')
-  response.json({ project, ...(await getSiblings(id)) })
+  const payload = await projectPayload(parseId(request.params.id))
+  if (!payload) throw notFound('Projet')
+  response.json(payload)
 })
 
 router.get('/cv', async (request, response) => {

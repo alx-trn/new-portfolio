@@ -1,12 +1,14 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useOutletContext, useParams } from 'react-router'
 import Icon from '../components/Icon.jsx'
 import Lightbox from '../components/Lightbox.jsx'
 import Paragraphs from '../components/Paragraphs.jsx'
 import { ErrorState, Loading } from '../components/States.jsx'
 import Tag from '../components/Tag.jsx'
 import { useApi } from '../hooks/useApi.js'
-import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
+import { useSeo } from '../hooks/useSeo.js'
+import { notFoundMeta, projectMeta } from '../seo.js'
+import { useSiteUrl } from '../ssr.js'
 
 function formatMonth(date) {
   if (!date) return ''
@@ -18,7 +20,16 @@ export default function ProjectDetail() {
   const { id } = useParams()
   const { data, error, loading, reload } = useApi(`/projects/${encodeURIComponent(id)}`)
   const [lightboxIndex, setLightboxIndex] = useState(null)
-  useDocumentTitle(data?.project.title ?? 'Projet')
+  const portfolio = useOutletContext()
+  const site = useSiteUrl()
+  const { pathname } = useLocation()
+  useSeo(
+    data
+      ? projectMeta(site, data, portfolio?.data?.profile)
+      : error?.status === 404 || error?.status === 400
+        ? notFoundMeta(site, pathname)
+        : null,
+  )
 
   if (loading && !data) return <Loading />
   if (error) return <ErrorState error={error} onRetry={reload} />
@@ -26,7 +37,7 @@ export default function ProjectDetail() {
   const { project, previous, next } = data
   const images = project.images.map((image, index) => ({
     ...image,
-    alt: image.alt || `Capture ${index + 1} de ${project.title}`,
+    alt: image.alt || `Capture d’écran ${index + 1} du projet « ${project.title} »`,
   }))
   const gallery = images.slice(1)
 

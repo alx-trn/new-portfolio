@@ -2,15 +2,17 @@ import { useState } from 'react'
 import { useOutletContext } from 'react-router'
 import { api } from '../api/client.js'
 import Icon from '../components/Icon.jsx'
-import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
+import { useSeo } from '../hooks/useSeo.js'
+import { contactMeta } from '../seo.js'
 import { CONTACT_EMAIL } from '../site.js'
+import { useSiteUrl } from '../ssr.js'
 
 const EMPTY = { name: '', email: '', message: '', website: '' }
 
 export default function Contact() {
-  useDocumentTitle('Contact')
   const { data } = useOutletContext()
   const profile = data?.profile
+  useSeo(contactMeta(useSiteUrl(), profile))
   const [values, setValues] = useState(EMPTY)
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState({ state: 'idle', message: '' })

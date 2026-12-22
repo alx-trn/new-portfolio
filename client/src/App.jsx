@@ -1,4 +1,4 @@
-import { BrowserRouter, Outlet, Route, Routes } from 'react-router'
+import { Outlet, Route, Routes } from 'react-router'
 import AdminImages from './admin/AdminImages.jsx'
 import AdminLayout from './admin/AdminLayout.jsx'
 import AdminMessages from './admin/AdminMessages.jsx'
@@ -19,8 +19,7 @@ import Projects from './pages/Projects.jsx'
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
+    <Routes>
           <Route element={<PublicLayout />}>
             <Route index element={<Home />} />
             <Route path="projets" element={<Projects />} />
@@ -51,7 +50,6 @@ export default function App() {
             <Route path="profil" element={<AdminProfile />} />
             </Route>
           </Route>
-        </Routes>
-    </BrowserRouter>
+    </Routes>
   )
 }

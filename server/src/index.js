@@ -1,5 +1,4 @@
 import fs from 'node:fs'
-import path from 'node:path'
 import cookieParser from 'cookie-parser'
 import express from 'express'
 import helmet from 'helmet'
@@ -10,6 +9,7 @@ import { mailProvider } from './services/mailer.js'
 import adminRouter from './routes/admin/index.js'
 import authRouter from './routes/auth.js'
 import healthRouter from './routes/health.js'
+import pagesRouter, { canonicalRedirect } from './routes/pages.js'
 import portfolioRouter from './routes/portfolio.js'
 
 const app = express()
@@ -30,6 +30,7 @@ app.use(
     crossOriginResourcePolicy: { policy: 'same-origin' },
   }),
 )
+app.use(canonicalRedirect)
 app.use(express.json({ limit: '200kb' }))
 app.use(cookieParser())
 
@@ -49,10 +50,8 @@ app.use('/api', notFoundHandler)
 
 if (fs.existsSync(config.paths.clientDist)) {
   app.use(express.static(config.paths.clientDist, { index: false, maxAge: '1h' }))
-  app.get(/^\/(?!api|uploads).*/, (request, response) => {
-    response.sendFile(path.join(config.paths.clientDist, 'index.html'))
-  })
 }
+app.use(pagesRouter)
 
 app.use(errorHandler)
 
